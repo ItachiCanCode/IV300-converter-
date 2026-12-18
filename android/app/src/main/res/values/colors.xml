@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="crystal_black">#000000</color>
+    <color name="obsidian_panel">#07090D</color>
+    <color name="obsidian_rail">#0A0D14</color>
+    <color name="obsidian_surface">#0F141D</color>
+    <color name="ice_white">#FFFFFF</color>
+    <color name="silver_text">#F2F5F8</color>
+    <color name="chrome_text">#D4DCE6</color>
+    <color name="muted_steel">#9AA3AE</color>
+    <color name="dim_slate">#4A525C</color>
+    <color name="amber_alert">#FFB000</color>
+    <color name="ic_launcher_background">#04060A</color>
+</resources>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="IV300 Converter"
+           Manufacturer="IV300 Converter Contributors"
+           Version="2.3.0.0"
+           UpgradeCode="7A9E3001-4C2B-4D1F-9B6A-300400500600"
+           Scope="perUser"
+           Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of IV300 Converter is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="IV300AppIcon" SourceFile="iv300.ico" />
+    <Property Id="ARPPRODUCTICON" Value="IV300AppIcon" />
+
+    <WixVariable Id="WixUILicenseRtf" Value="LICENSE.rtf" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="IV300 Converter" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="IV300 Converter" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="B8C1E300-2D44-4E81-A102-91D300220001">
+        <File Id="IV300ConverterExe" Source="dist\IV300 Converter.exe" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\IV300Converter" Name="Installed" Type="integer" Value="1" />
+      </Component>
+      <Component Id="AppIcon" Guid="B8C1E300-2D44-4E81-A102-91D300220002">
+        <File Id="IV300Icon" Source="iv300.ico" KeyPath="yes" />
+      </Component>
+      <Component Id="LegalDocs" Guid="B8C1E300-2D44-4E81-A102-91D300220003">
+        <File Id="LicenseFile" Source="LICENSE" KeyPath="yes" />
+        <File Id="TermsFile" Source="TERMS.md" />
+        <File Id="PrivacyFile" Source="PRIVACY.md" />
+        <File Id="ReadmeFile" Source="README.md" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ShortcutComponents">
+      <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="B8C1E300-2D44-4E81-A102-91D300220004">
+        <Shortcut Id="StartMenuIV300"
+                  Name="IV300 Converter"
+                  Description="Convert videos to H.264 High@L4.1 for Sony HT-IV300 USB playback"
+                  Target="[INSTALLFOLDER]IV300 Converter.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="IV300AppIcon" />
+        <RemoveFolder Id="RemoveAppProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\IV300Converter" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="B8C1E300-2D44-4E81-A102-91D300220005">
+        <Shortcut Id="DesktopIV300"
+                  Name="IV300 Converter"
+                  Description="Convert videos for Sony HT-IV300 USB playback"
+                  Target="[INSTALLFOLDER]IV300 Converter.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="IV300AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\IV300Converter" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="ProductFeature" Title="IV300 Converter" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="ShortcutComponents" />
+    </Feature>
+  </Package>
+</Wix>

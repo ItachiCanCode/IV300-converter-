@@ -1,0 +1,7 @@
+# Copy this file to local.properties (do NOT commit real keys).
+sdk.dir=/path/to/android-sdk
+
+# Optional: Google Cloud OAuth 2.0 Web Client ID for live Credential Manager Google Sign-In.
+# Create an OAuth 2.0 Web Client ID in Google Cloud Console (plus an Android OAuth client
+# matching package com.iv300.converter and your signing certificate SHA-1).
+IV300_GOOGLE_WEB_CLIENT_ID=

@@ -1,0 +1,811 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/crystal_black">
+
+    <!-- Full-Bleed 120Hz Sony Crystal + PS3 XMB Silk Wave Backdrop -->
+    <com.iv300.converter.ui.CrystalBackdropView
+        android:id="@+id/crystalBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- 1px Chrome Specular Filament -->
+        <View
+            android:id="@+id/topFilament"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#B0E8EEF5" />
+
+        <!-- Uncluttered Top Rail with safe-area padding injected at runtime + 48x48dp Settings target -->
+        <LinearLayout
+            android:id="@+id/topHeaderRail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
+            android:background="#EA07090E"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/tvAppTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="0.14"
+                android:text="IV300 CONVERTER"
+                android:textColor="@color/silver_text"
+                android:textSize="13.5sp" />
+
+            <ImageButton
+                android:id="@+id/btnOpenSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:background="@drawable/bg_sony_secondary_btn"
+                android:contentDescription="System Settings"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings_gear" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/topHeaderDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#26FFFFFF" />
+
+        <!-- Decluttered Material 3 Scrollable Workbench Body -->
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Sony HT-IV300 Front-Panel VFD Display Cavity (116dp for 4 clean non-overlapping rows) -->
+                <com.iv300.converter.ui.VfdPanelView
+                    android:id="@+id/vfdPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="116dp" />
+
+                <!-- PROMINENT PRIMARY CALL-TO-ACTION: Material 3 Hero Upload Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardHeroUpload"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="#E8090C13"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#38FFFFFF"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPrimaryUpload"
+                            android:layout_width="match_parent"
+                            android:layout_height="58dp"
+                            android:letterSpacing="0.09"
+                            android:text="UPLOAD VIDEOS"
+                            android:textColor="#040507"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/ice_white"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_upload_hero"
+                            app:iconGravity="textStart"
+                            app:iconPadding="10dp"
+                            app:iconSize="22dp"
+                            app:iconTint="#040507" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="4dp">
+
+                            <TextView
+                                android:id="@+id/tvSaveToSummary"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="middle"
+                                android:fontFamily="monospace"
+                                android:singleLine="true"
+                                android:text="SAVE TO · Movies/IV300 Library"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="10.5sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickFolder"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
+                                android:fontFamily="monospace"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="10dp"
+                                android:text="FOLDER"
+                                android:textColor="@color/ice_white"
+                                android:textSize="10.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Open Horizontal PS3 XMB Category Bar with macOS Dock Hover Magnification -->
+                <com.iv300.converter.ui.XmbBarView
+                    android:id="@+id/xmbBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="94dp"
+                    android:layout_marginTop="6dp" />
+
+                <!-- Material Design 3 XMB Settings Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardXmbSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:cardBackgroundColor="#DF07090E"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#26FFFFFF"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/tvPanelTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.12"
+                            android:text="VIDEO SETTINGS"
+                            android:textColor="@color/ice_white"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvPanelSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:layout_marginBottom="10dp"
+                            android:text="Encoder &amp; 1080p Settings"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginBottom="12dp"
+                            android:background="#1AFFFFFF" />
+
+                        <!-- TAB 1: VIDEO -->
+                        <LinearLayout
+                            android:id="@+id/panelVideo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="ENCODING PRESET"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segPresetRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnPresetFast"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="FAST"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnPresetBalanced"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="BALANCED"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnPresetBest"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="BEST"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:letterSpacing="0.08"
+                                    android:text="CONSTANT QUALITY (CQ 14-30)"
+                                    android:textColor="@color/chrome_text"
+                                    android:textSize="10sp" />
+
+                                <TextView
+                                    android:id="@+id/tvCqValue"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="20 (~8.0 Mbps)"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <SeekBar
+                                android:id="@+id/seekCq"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:max="16"
+                                android:progress="6"
+                                android:progressTint="@color/ice_white"
+                                android:thumbTint="@color/ice_white" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:letterSpacing="0.08"
+                                android:text="1080P SCALING MODE (NO PADDING)"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segScaleRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnScaleMax"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="MAX 1080P"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnScaleAlways"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="ALWAYS 1080P"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:letterSpacing="0.08"
+                                android:text="TARGET FRAME RATE"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segFpsRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnFpsSource"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="SOURCE"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnFps60"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="60 FPS"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnFps120"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="120 FPS"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+                        </LinearLayout>
+
+                        <!-- TAB 2: AUDIO -->
+                        <LinearLayout
+                            android:id="@+id/panelAudio"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="AUDIO TRACK MODE"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segAudioModeRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnAudAuto"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="AUTO"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnAudAac"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="CONVERT AAC"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnAudKeep"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="KEEP ORIG"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:letterSpacing="0.08"
+                                android:text="TARGET BITRATE"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segAudioBrRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnAudBrStd"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="STANDARD (384K)"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnAudBrMax"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="MAXIMUM (512K)"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/cbDownmixStereo"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:checked="false"
+                                android:text="Downmix 5.1 surround to Stereo 2.0 AAC"
+                                android:textColor="@color/silver_text"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
+
+                        <!-- TAB 3: SUBTITLES -->
+                        <LinearLayout
+                            android:id="@+id/panelSubtitles"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="SUBTITLE MODE"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segSubRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnSubKeep"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="KEEP + EXTERNAL"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnSubStrip"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="VIDEO + AUDIO ONLY"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:lineSpacingExtra="3dp"
+                                android:text="External .srt/.ass sidecars in the same folder remain matched to the Plex output name; Video + Audio Only produces pure single-video/audio MP4 streams for strict HT-IV300 USB firmware."
+                                android:textColor="@color/muted_steel"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- TAB 4: OUTPUT & PLEX PARSER -->
+                        <LinearLayout
+                            android:id="@+id/panelOutput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="PLEX FILENAME PARSER PREVIEW"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <EditText
+                                android:id="@+id/etPlexSample"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_seg_idle"
+                                android:fontFamily="monospace"
+                                android:hint="Movie.2024.2160p.BluRay.x265.mkv"
+                                android:inputType="textNoSuggestions"
+                                android:paddingHorizontal="10dp"
+                                android:singleLine="true"
+                                android:text=""
+                                android:textColor="@color/silver_text"
+                                android:textColorHint="@color/dim_slate"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvPlexResolved"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_seg_idle"
+                                android:fontFamily="monospace"
+                                android:padding="10dp"
+                                android:text="Type a filename above to preview Plex output path"
+                                android:textColor="@color/ice_white"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Zero-Lag Material 3 DiffUtil Conversion Queue Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardQueue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="#DF07090E"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#26FFFFFF"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                android:id="@+id/tvQueueHeader"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:letterSpacing="0.12"
+                                android:text="CONVERSION QUEUE"
+                                android:textColor="@color/ice_white"
+                                android:textSize="11.5sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQueueAdd"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:fontFamily="monospace"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="12dp"
+                                android:text="+ ADD"
+                                android:textColor="@color/ice_white"
+                                android:textSize="10sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="#38FFFFFF" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQueueClear"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:layout_marginStart="4dp"
+                                android:fontFamily="monospace"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:paddingHorizontal="10dp"
+                                android:text="CLEAR"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="#1AFFFFFF" />
+
+                        <TextView
+                            android:id="@+id/tvQueueEmpty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:paddingVertical="18dp"
+                            android:text="Queue empty · Tap UPLOAD VIDEOS above to select movies"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="11.5sp" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvQueue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Smooth Material 3 Current File + Overall Batch Progress Strip -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#26FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/progressStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#EE04060A"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvCurrentFileStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:singleLine="true"
+                    android:text="CURRENT FILE // IDLE"
+                    android:textColor="@color/muted_steel"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/tvBatchMeta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="BATCH 0 / 0"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pbCurrentFile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:max="1000"
+                android:progress="0"
+                app:indicatorColor="@color/ice_white"
+                app:trackColor="#26FFFFFF"
+                app:trackCornerRadius="2dp"
+                app:trackThickness="4dp" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pbOverallBatch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:max="1000"
+                android:progress="0"
+                app:indicatorColor="@color/chrome_text"
+                app:trackColor="#1AFFFFFF"
+                app:trackCornerRadius="2dp"
+                app:trackThickness="3dp" />
+        </LinearLayout>
+
+        <!-- Minimal Bottom Hardware Transport Rail -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#1FFFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/bottomTransportRail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="62dp"
+            android:background="#F005070B"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewLog"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.06"
+                android:paddingHorizontal="14dp"
+                android:text="LOG"
+                android:textColor="@color/silver_text"
+                android:textSize="11sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="#33FFFFFF" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartStop"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:letterSpacing="0.09"
+                android:text="▶ START CONVERSION"
+                android:textColor="#040507"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/ice_white"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:app="http://schemas.android.com/apk/res-auto">
+    <style name="Theme.IV300Converter" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/crystal_black</item>
+        <item name="android:colorBackground">@color/crystal_black</item>
+        <item name="android:statusBarColor">@color/crystal_black</item>
+        <item name="android:navigationBarColor">@color/crystal_black</item>
+        <item name="android:textColorPrimary">@color/silver_text</item>
+        <item name="android:textColorSecondary">@color/muted_steel</item>
+        <item name="colorPrimary">@color/ice_white</item>
+        <item name="colorOnPrimary">@color/crystal_black</item>
+        <item name="colorSecondary">@color/chrome_text</item>
+        <item name="colorOnSecondary">@color/crystal_black</item>
+        <item name="colorSurface">@color/obsidian_panel</item>
+        <item name="colorSurfaceContainer">@color/obsidian_rail</item>
+        <item name="colorSurfaceContainerHigh">@color/obsidian_surface</item>
+        <item name="colorOnSurface">@color/silver_text</item>
+        <item name="colorOnSurfaceVariant">@color/muted_steel</item>
+        <item name="colorOutline">#33FFFFFF</item>
+        <item name="colorOutlineVariant">#1EFFFFFF</item>
+        <item name="colorAccent">@color/ice_white</item>
+    </style>
+
+    <!-- Crisp single-line auto-sizing segmented button that never gets auto-inflated to white MaterialButton -->
+    <style name="Widget.IV300.SegButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">6.5sp</item>
+        <item name="autoSizeMaxTextSize">10sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+    </style>
+</resources>

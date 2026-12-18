@@ -1,0 +1,1064 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_obsidian"
+    android:clipToPadding="false"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.14"
+            android:text="IV300 SYSTEM SETTINGS"
+            android:textColor="@color/ice_white"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <!-- SECTION 1: GOOGLE ACCOUNT SYNC -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="#0A0E16"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#2AFFFFFF"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="GOOGLE ACCOUNT SYNC"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvGoogleAccountName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Not signed in"
+                    android:textColor="@color/ice_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvGoogleAccountMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="monospace"
+                    android:text="Sign in to back up preferences &amp; presets across sessions"
+                    android:textColor="@color/muted_steel"
+                    android:textSize="10.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoogleSyncAction"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:text="Sign in with Google"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ice_white"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="10dp"
+                        app:icon="@drawable/ic_google_sync"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconTint="@color/ice_white"
+                        app:strokeColor="#44FFFFFF" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoogleSignOut"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:text="Sign Out"
+                        android:textAllCaps="false"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- SECTION 1B: THEMES & PER-THEME CUSTOMIZATION -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="#0A0E16"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#2AFFFFFF"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="THEMES (SONY DEFAULT · EXCLUSIVE LIQUID GLASS ON APPLE)"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="9.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnThemeSony"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_active"
+                        android:text="SONY"
+                        android:textColor="@color/ice_white"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnThemeApple"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="APPLE"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnThemeDark"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="DARK"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnThemeLight"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="LIGHT"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <!-- Expandable Customize [Theme Name] Panel -->
+                <LinearLayout
+                    android:id="@+id/panelThemeCustomize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_seg_idle"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvCustomizeThemeTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:letterSpacing="0.08"
+                            android:text="CUSTOMIZE SONY"
+                            android:textColor="@color/ice_white"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResetThemeDefaults"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="32dp"
+                            android:fontFamily="monospace"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="8dp"
+                            android:text="RESET DEFAULTS"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="9sp" />
+                    </LinearLayout>
+
+                    <!-- SONY CUSTOMIZER -->
+                    <LinearLayout
+                        android:id="@+id/customizerSony"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvSonyWaveLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="XMB Ambient Wave Intensity: 68%"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="10sp" />
+
+                        <SeekBar
+                            android:id="@+id/seekSonyWave"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:max="90"
+                            android:progress="58"
+                            android:progressTint="@color/ice_white"
+                            android:thumbTint="@color/ice_white" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnSonyAccentBlue"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_active"
+                                android:text="SONY BLUE"
+                                android:textColor="@color/ice_white"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnSonyAccentPulse"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="PS PULSE"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnSonyAccentAmber"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="3dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="WALKMAN"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swSonyElevated"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Elevated Card Shadow Depth"
+                            android:textColor="@color/silver_text"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- APPLE LIQUID GLASS CUSTOMIZER (EXCLUSIVE) -->
+                    <LinearLayout
+                        android:id="@+id/customizerApple"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvAppleGlassOpacity"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="Glass Opacity (10%-95%): 45%"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="10sp" />
+
+                        <SeekBar
+                            android:id="@+id/seekAppleOpacity"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:max="85"
+                            android:progress="35"
+                            android:progressTint="@color/ice_white"
+                            android:thumbTint="@color/ice_white" />
+
+                        <TextView
+                            android:id="@+id/tvAppleSpecular"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:text="Specular Edge &amp; Refraction: 75%"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="10sp" />
+
+                        <SeekBar
+                            android:id="@+id/seekAppleSpecular"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:max="100"
+                            android:progress="75"
+                            android:progressTint="@color/ice_white"
+                            android:thumbTint="@color/ice_white" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swAppleFrosted"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Frosted Frost Tint (off = Adaptive Clear)"
+                            android:textColor="@color/silver_text"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- DARK CUSTOMIZER -->
+                    <LinearLayout
+                        android:id="@+id/customizerDark"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swDarkOled"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Pure OLED Black Mode (#000000)"
+                            android:textColor="@color/silver_text"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvDarkContrast"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:text="Surface Contrast: 55%"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="10sp" />
+
+                        <SeekBar
+                            android:id="@+id/seekDarkContrast"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:max="100"
+                            android:progress="55"
+                            android:progressTint="@color/ice_white"
+                            android:thumbTint="@color/ice_white" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnDarkAcc0"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_active"
+                                android:text="SILVER"
+                                android:textColor="@color/ice_white"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnDarkAcc1"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="EMERALD"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnDarkAcc2"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="CRIMSON"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnDarkAcc3"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="INDIGO"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- LIGHT CUSTOMIZER -->
+                    <LinearLayout
+                        android:id="@+id/customizerLight"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvLightWarmth"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="Daylight Warmth: 30%"
+                            android:textColor="@color/chrome_text"
+                            android:textSize="10sp" />
+
+                        <SeekBar
+                            android:id="@+id/seekLightWarmth"
+                            android:layout_width="match_parent"
+                            android:layout_height="38dp"
+                            android:max="100"
+                            android:progress="30"
+                            android:progressTint="@color/ice_white"
+                            android:thumbTint="@color/ice_white" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swLightHighBorder"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="High-Contrast Outdoor Borders"
+                            android:textColor="@color/silver_text"
+                            android:textSize="11.5sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnLightAcc0"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_active"
+                                android:text="SKY"
+                                android:textColor="@color/ice_white"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnLightAcc1"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="CORAL"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnLightAcc2"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="SAGE"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                                android:id="@+id/btnLightAcc3"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="2dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_seg_idle"
+                                android:text="GRAPHITE"
+                                android:textColor="@color/muted_steel"
+                                android:textSize="8.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- SECTION 1C: HARDWARE-AWARE CPU & GPU PERFORMANCE PRESETS -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="#0A0E16"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#2AFFFFFF"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="CPU &amp; GPU PERFORMANCE PRESET"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvRecommendedPresetBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="Recommended for your device: High"
+                    android:textColor="@color/ice_white"
+                    android:textSize="10.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnPerfLow"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="LOW"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnPerfMedium"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="MEDIUM"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnPerfHigh"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_active"
+                        android:text="HIGH"
+                        android:textColor="@color/ice_white"
+                        android:textSize="9.5sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                        android:id="@+id/btnPerfExtreme"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:text="EXTREME"
+                        android:textColor="@color/muted_steel"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvPerfPresetDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="monospace"
+                    android:text="60fps fluid waves, full glass refraction &amp; springs · Watchdog auto-step-down active"
+                    android:textColor="@color/muted_steel"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- SECTION 2: DEVICE HARDWARE & AUTO-OPTIMIZATION -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="#0A0E16"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#2AFFFFFF"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="DEVICE HARDWARE &amp; OPTIMIZATION"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvSocTelemetry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="monospace"
+                    android:text="Detecting device specifications..."
+                    android:textColor="@color/ice_white"
+                    android:textSize="11sp" />
+
+                <!-- 2x2 Hardware Spec Telemetry Grid -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:orientation="vertical"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="MEMORY (RAM)"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvSpecRam"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:text="-- GB"
+                            android:textColor="@color/ice_white"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:orientation="vertical"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="CPU CORES"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvSpecCpu"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:text="-- Cores"
+                            android:textColor="@color/ice_white"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:orientation="vertical"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="FREE STORAGE"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvSpecStorage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:text="-- GB"
+                            android:textColor="@color/ice_white"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_seg_idle"
+                        android:orientation="vertical"
+                        android:padding="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="GPU / ARCH"
+                            android:textColor="@color/muted_steel"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvSpecGpu"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="monospace"
+                            android:singleLine="true"
+                            android:text="Detecting..."
+                            android:textColor="@color/ice_white"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvActiveTuningMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="monospace"
+                    android:text="ACTIVE TUNING: 4 threads · 64 MB cache · 120Hz Full Fluid"
+                    android:textColor="@color/chrome_text"
+                    android:textSize="10sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOptimizeApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:letterSpacing="0.08"
+                    android:text="OPTIMIZE APP"
+                    android:textColor="#040507"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/ice_white"
+                    app:cornerRadius="10dp"
+                    app:icon="@drawable/ic_tune_hardware"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconTint="#040507" />
+
+                <TextView
+                    android:id="@+id/tvOptimizeConfirmation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_seg_active"
+                    android:fontFamily="monospace"
+                    android:padding="10dp"
+                    android:text=""
+                    android:textColor="@color/ice_white"
+                    android:textSize="10.5sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- SECTION 3: AUDIO, DISPLAY & OUTPUT -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swPs5Sfx"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="PS5 Sound Effects (UI SFX)"
+                android:textColor="@color/silver_text"
+                android:textSize="12.5sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTestSfx"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:fontFamily="monospace"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="TEST"
+                android:textColor="@color/ice_white"
+                android:textSize="9.5sp"
+                app:cornerRadius="8dp"
+                app:strokeColor="#38FFFFFF" />
+        </LinearLayout>
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swLock120Hz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="120Hz High-Refresh Smooth UI (Nothing 3a/4a)"
+            android:textColor="@color/silver_text"
+            android:textSize="12.5sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swHdrTonemap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Tone-map 10-bit HDR to 8-bit SDR H.264"
+            android:textColor="@color/silver_text"
+            android:textSize="12.5sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swPlexFolders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Organize outputs into Plex IV300 Library folders"
+            android:textColor="@color/silver_text"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:letterSpacing="0.08"
+            android:text="HARDWARE ENCODER ENGINE"
+            android:textColor="@color/chrome_text"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                android:id="@+id/btnSetEncQti"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_seg_active"
+                android:text="SNAPDRAGON QTI"
+                android:textColor="@color/ice_white"
+                android:textSize="10sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                android:id="@+id/btnSetEncCompat"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_seg_idle"
+                android:text="COMPAT AVC"
+                android:textColor="@color/muted_steel"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:letterSpacing="0.08"
+            android:text="OUTPUT DESTINATION &amp; ONBOARDING"
+            android:textColor="@color/chrome_text"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                android:id="@+id/btnSetPickFolder"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sony_secondary_btn"
+                android:text="CHOOSE USB / FOLDER"
+                android:textColor="@color/ice_white"
+                android:textSize="10sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Widget.IV300.SegButton"
+                android:id="@+id/btnSetResetFolder"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_sony_secondary_btn"
+                android:paddingHorizontal="12dp"
+                android:text="DEFAULT"
+                android:textColor="@color/muted_steel"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReplayWelcome"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:fontFamily="monospace"
+            android:text="REPLAY WELCOME SCREEN"
+            android:textColor="@color/muted_steel"
+            android:textSize="10.5sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnViewLegal"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:fontFamily="monospace"
+            android:text="LICENSE, TERMS &amp; PRIVACY"
+            android:textColor="@color/muted_steel"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSetResetAll"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="RESET"
+                android:textColor="@color/muted_steel"
+                android:textSize="10.5sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="#33FFFFFF" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSetDone"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="DONE"
+                android:textColor="#040507"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/ice_white"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
