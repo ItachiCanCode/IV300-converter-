@@ -287,6 +287,7 @@ interface ThemePerfContextValue {
   theme: AppThemeId;
   configs: AllThemeConfigs;
   preset: PerformancePreset;
+  manualPreset: PerformancePreset | null;
   presetSpec: PresetRuntimeConfig;
   recommendedPreset: PerformancePreset;
   hardwareProfile: DetectedHardwareProfile | null;
@@ -547,6 +548,7 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
       theme,
       configs,
       preset,
+      manualPreset: manualOverride,
       presetSpec: PERF_PRESET_SPECS[preset],
       recommendedPreset,
       hardwareProfile,
@@ -565,6 +567,7 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
       theme,
       configs,
       preset,
+      manualOverride,
       recommendedPreset,
       hardwareProfile,
       watchdogToast,

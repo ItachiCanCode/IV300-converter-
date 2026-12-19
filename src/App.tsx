@@ -42,10 +42,13 @@ import {
   AERO_SPRING,
   AeroClipReveal,
   ContourTrackDivider,
+  HeroContourLines,
+  KineticHeroTitle,
   KineticLineReveal,
   LaunchCurtain,
   LiquidCursorField,
   MagneticWrap,
+  ScrollScrubBand,
   ScrollTelemetryRail,
   TelemetryStage3D,
   VelocityTicker,
@@ -493,7 +496,7 @@ const Segmented = memo(function Segmented<T extends string>({
 }) => React.ReactElement;
 
 export default function App() {
-  const { presetSpec, watchdogToast, dismissWatchdogToast, theme } = useThemePerf();
+  const { manualPreset, watchdogToast, dismissWatchdogToast, theme } = useThemePerf();
   const [cfg, setCfg] = useState<WorkbenchConfig>(() => loadDesktopConfig());
   const [previewMode, setPreviewMode] = useState<'android' | 'desktop'>('android');
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('Video');
@@ -663,8 +666,8 @@ export default function App() {
   const activeMeta = XMB_CATEGORIES.find((c) => c.id === activeTab) ?? XMB_CATEGORIES[0];
 
   return (
-    <MotionConfig reducedMotion={presetSpec.enableMicroAnimations ? 'user' : 'always'}>
-      <div className="relative min-h-screen flex flex-col theme-text-primary">
+    <MotionConfig reducedMotion={manualPreset === 'low' ? 'always' : 'user'}>
+      <div className="relative min-h-screen flex flex-col theme-text-primary overflow-x-clip">
         {/* Fast non-blocking split-wipe arrival curtain */}
         <LaunchCurtain />
         {/* Universal GPU-Accelerated Animated Ambient Background (Adapts to All 4 Themes & Perf Presets) */}
@@ -772,20 +775,17 @@ export default function App() {
           id="top"
           className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-10"
         >
-          {/* Clean Unboxed Hero Intro with Masked Split-Line Typography & Magnetic CTAs */}
-          <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-2 pb-1">
-            <div className="space-y-2.5">
-              <KineticLineReveal delay={0.18}>
-                <div className="text-[10px] tracking-[0.2em] uppercase theme-text-secondary">
+          {/* Bold Kinetic Hero Intro with Flowing Telemetry Contours, Dual-Line Parallax Title & Magnetic CTAs */}
+          <section className="relative flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4 pb-4">
+            <HeroContourLines />
+            <div className="space-y-3">
+              <KineticLineReveal delay={0.48}>
+                <div className="text-[10px] font-mono tracking-[0.22em] uppercase theme-accent-text">
                   SONY HT-IV300 · UNIVERSAL ANDROID V2.3 &amp; WINDOWS CONVERTER
                 </div>
               </KineticLineReveal>
-              <KineticLineReveal delay={0.26}>
-                <h1 className="text-4xl sm:text-6xl font-light tracking-[-0.03em] theme-text-primary leading-[1.04]">
-                  IV300 Converter
-                </h1>
-              </KineticLineReveal>
-              <KineticLineReveal delay={0.34}>
+              <KineticHeroTitle />
+              <KineticLineReveal delay={0.78}>
                 <p className="text-sm font-light theme-text-secondary max-w-2xl leading-relaxed">
                   Zero-lag media preparation for every Android 7.0–17 phone, tablet, foldable, and Chromebook (Snapdragon · Tensor · Exynos · MediaTek · Kirin · x86) and every laptop or PC (Windows x64/ARM64/x86 · macOS · Linux).
                 </p>
@@ -793,9 +793,9 @@ export default function App() {
             </div>
 
             <motion.div
-              initial={presetSpec.enableMicroAnimations ? { opacity: 0, y: 18 } : false}
+              initial={manualPreset !== 'low' ? { opacity: 0, y: 24 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.36, ease: AERO_EASE }}
+              transition={{ duration: 0.65, delay: 0.72, ease: AERO_EASE }}
               className="flex flex-wrap items-center gap-3 shrink-0"
             >
               <MagneticWrap>
@@ -808,7 +808,7 @@ export default function App() {
                   onSelect={handleVerifiedDownload}
                 />
               </MagneticWrap>
-              <MagneticWrap strength={0.18}>
+              <MagneticWrap strength={0.2}>
                 <VersionDownloadDropdown
                   label="Download Windows"
                   variant="secondary"
@@ -1408,7 +1408,7 @@ export default function App() {
             </AnimatePresence>
           </section>
 
-          <ContourTrackDivider variant="a" />
+          <ScrollScrubBand />
 
           {/* Plex Filename Parser */}
           <AeroClipReveal>
@@ -1604,10 +1604,10 @@ export default function App() {
                   {TEST_MATRIX.map((row, idx) => (
                     <motion.tr
                       key={row.suite}
-                      initial={presetSpec.enableMicroAnimations ? { opacity: 0, x: -12 } : false}
+                      initial={manualPreset !== 'low' ? { opacity: 0, x: -16 } : false}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: 'some' }}
-                      transition={{ duration: 0.36, delay: Math.min(idx * 0.045, 0.32), ease: AERO_EASE }}
+                      transition={{ duration: 0.42, delay: Math.min(idx * 0.05, 0.35), ease: AERO_EASE }}
                     >
                       <td className="py-2.5 pr-4 theme-text-primary whitespace-nowrap font-medium">{row.suite}</td>
                       <td className="py-2.5 pr-4 theme-text-secondary">{row.scope}</td>
