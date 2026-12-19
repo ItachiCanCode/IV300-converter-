@@ -905,7 +905,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="120Hz High-Refresh Smooth UI (Nothing 3a/4a)"
+            android:text="High-Refresh Smooth UI (All 90/120Hz+ Displays)"
             android:textColor="@color/silver_text"
             android:textSize="12.5sp" />
 

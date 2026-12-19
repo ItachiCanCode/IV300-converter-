@@ -18,8 +18,8 @@ import kotlin.math.roundToInt
 
 /**
  * Inspects real Android device hardware (RAM, CPU cores, available storage, GPU/SoC/ABI,
- * and Qualcomm QTI hardware codecs) off the main thread and computes an optimal
- * runtime tuning profile for IV300 Converter.
+ * and hardware H.264 codecs across Snapdragon, Tensor, Exynos, MediaTek, Kirin, and x86)
+ * off the main thread and computes an optimal runtime tuning profile for IV300 Converter.
  */
 object HardwareOptimizer {
 
@@ -82,7 +82,7 @@ object HardwareOptimizer {
 
     /**
      * Pure deterministic hardware tuning heuristic — unit-tested across low-end,
-     * mid-range (Nothing Phone 3a/4a 8-core 8–12GB Snapdragon), and flagship tiers.
+     * mid-range (8-core 8–12GB Android devices), and flagship tiers.
      */
     fun computeOptimization(report: DeviceHardwareReport): OptimizationRecommendation {
         val ramGb = report.totalRamMb / 1024.0

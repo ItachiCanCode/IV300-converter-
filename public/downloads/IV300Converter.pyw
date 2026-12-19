@@ -533,7 +533,7 @@ def detect_available_hw_encoders(ffmpeg_exe: str | None = None) -> tuple[str, ..
         )
         if res.returncode == 0 and res.stdout:
             out = res.stdout
-            for enc in ("h264_nvenc", "h264_qsv", "h264_amf", "h264_mf"):
+            for enc in ("h264_nvenc", "h264_qsv", "h264_amf", "h264_mf", "h264_videotoolbox", "h264_vaapi"):
                 if re.search(rf"\b{re.escape(enc)}\b", out):
                     found.append(enc)
     except Exception:
@@ -567,6 +567,8 @@ class SystemProfile:
                 "h264_qsv": "Intel QSV",
                 "h264_amf": "AMD AMF",
                 "h264_mf": "Windows MF",
+                "h264_videotoolbox": "Apple VideoToolbox",
+                "h264_vaapi": "VAAPI",
             }
             gpu_str = " / ".join(gpu_labels.get(e, e) for e in self.available_hw_encoders)
         else:
@@ -637,11 +639,11 @@ def detect_system_profile() -> SystemProfile:
         except Exception:
             pass
 
-    # Leave 2 threads free on 4C/8T+ so Windows UI/USB stays responsive while saturating encode cores
+    # Leave 2 threads free on 6+ thread CPUs so UI/audio stays responsive across all laptops & PCs
     encode_threads = max(2, cpu_threads - 2) if cpu_threads >= 6 else max(1, cpu_threads - 1)
-    # Keep 4K HDR 32-bit float filter memory tight on <= 10 GB RAM systems (8 GB laptop)
+    # Keep 4K HDR 32-bit float filter memory tight on <= 10 GB RAM laptops/PCs
     filter_threads = 2 if ram_gb <= 10.5 else 4
-    # Scale CUDA/QSV surface pool to GPU VRAM (4 GB GTX 1650 -> 3, 6-8 GB -> 6, >9 GB -> 8)
+    # Scale CUDA/QSV surface pool automatically to GPU VRAM (<=4 GB -> 3, 6-8 GB -> 6, >9 GB -> 8)
     if gpu_vram_mb == 0 or gpu_vram_mb <= 4608:
         extra_hw_frames = 3
     elif gpu_vram_mb <= 9216:
@@ -855,8 +857,16 @@ def download_ffmpeg(
     """Download architecture-matched FFmpeg binaries (x64 or native ARM64) into AppData."""
     dest_dir = (target_root or (get_app_data_dir() / "ffmpeg")) / "bin"
     dest_dir.mkdir(parents=True, exist_ok=True)
+    if not is_windows():
+        if sys.platform == "darwin":
+            raise RuntimeError(
+                "macOS detected: install FFmpeg with Homebrew (`brew install ffmpeg`) and re-launch IV300 Converter."
+            )
+        raise RuntimeError(
+            "Linux detected: install FFmpeg with your package manager (e.g. `sudo apt install ffmpeg`) and re-launch IV300 Converter."
+        )
     host_arch = detect_windows_arch()
-    if sys.platform == "win32" and host_arch == "x86":
+    if host_arch == "x86":
         raise RuntimeError(
             "32-bit (x86) Windows detected: automatic FFmpeg downloads are 64-bit only. "
             "Place 32-bit ffmpeg.exe and ffprobe.exe in the IV300 Converter folder or PATH."
@@ -1692,14 +1702,14 @@ def build_pipeline_attempts(
 ) -> list[tuple[str, list[str], str | None]]:
     """
     Return ordered list of (pipeline_display_name, cmd, cwd).
-    Tuned for Windows + i5-10300H (4C/8T) + GTX 1650 (4 GB VRAM) + 8 GB RAM:
+    Universally tuned for every laptop & PC (Windows x64/ARM64/x86, macOS, Linux):
       - Caps -filter_threads (2 on <=10 GB RAM) to prevent 4K HDR 32-bit float paging
-      - Caps -threads (cpu - 2) to keep Windows UI/audio responsive
-      - Caps -extra_hw_frames (3 on <=4 GB VRAM) on full-GPU CUDA path
+      - Caps -threads (cpu - 2 on 6+ thread CPUs) to keep UI/audio responsive
+      - Caps -extra_hw_frames (3 on <=4 GB VRAM) on full-GPU CUDA/QSV paths
       - Enforces HT-IV300 H.264 High@L4.1/4.2 DPB compliance (-dpb_size 4 on NVENC, -refs 4 on x264)
     """
     prof = profile or SystemProfile(
-        cpu_threads=8, ram_gb=8.0, gpu_name="GTX 1650", gpu_vram_mb=4096,
+        cpu_threads=os.cpu_count() or 8, ram_gb=8.0, gpu_name="", gpu_vram_mb=0,
         encode_threads=6, filter_threads=2, extra_hw_frames=3,
     )
     avail_hw = set(prof.available_hw_encoders) if prof.available_hw_encoders else set(detect_available_hw_encoders(ffmpeg_exe))
@@ -1862,6 +1872,22 @@ def build_pipeline_attempts(
             attempts.append((
                 "MF GPU",
                 _assemble([], cpu_vf, mf_base, include_pix_fmt=True, use_filter_threads=True),
+                cwd,
+            ))
+
+        # 3e. macOS VideoToolbox hardware fallback (Apple Silicon & Intel Macs)
+        if sys.platform == "darwin" and "h264_videotoolbox" in avail_hw:
+            vt_bitrate = "14M" if settings.preset == "Best" else ("10M" if settings.preset == "Balanced" else "7M")
+            vt_base = [
+                "-c:v", "h264_videotoolbox",
+                "-b:v", vt_bitrate,
+                "-maxrate", "20M",
+                "-profile:v", "high",
+                "-level", level,
+            ]
+            attempts.append((
+                "Apple VideoToolbox",
+                _assemble([], cpu_vf, vt_base, include_pix_fmt=True, use_filter_threads=True),
                 cwd,
             ))
 

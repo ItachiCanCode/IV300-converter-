@@ -10,10 +10,10 @@ A free Android (`android/`) and Windows desktop (`IV300Converter.pyw`) app that 
   - **NVENC**: `GPU FAST PATH` (`scale_cuda` full-GPU pipeline, when no burn-in or HDR tone-map) -> `GPU` (CUDA decode, CPU filters, NVENC) -> `GPU - SW DECODE` -> `CPU` (`libx264` at `crf = quality + 2`).
   - **x264**: `GPU` (CUDA decode -> `libx264`) -> `CPU` (`libx264`).
   - Presets: `Fast`/`Balanced`/`Best` map to NVENC `p2`/`p4`/`p6` and x264 `veryfast`/`medium`/`slow`.
-- **Windows Hardware Tuning (i5-10300H / GTX 1650 4 GB / 8 GB RAM)**:
-  - **8 GB RAM Protection**: Downscales 4K to 1080p *before* 32-bit float `zscale`/`gbrpf32le` HDR tone-mapping and caps `-filter_threads 2` (on <= 10 GB RAM systems) so Windows stays out of swap.
-  - **4 GB VRAM Cap**: Uses `-extra_hw_frames 3` on CUDA full-GPU pipeline and `-rc-lookahead 8` / `-bf 2` / `-dpb_size 4` for Turing GTX 1650 NVENC + strict HT-IV300 Level 4.1 DPB compliance.
-  - **4C/8T Responsiveness**: Leaves 2 threads free (`-threads 6` on 8T CPUs) and runs FFmpeg at `BELOW_NORMAL_PRIORITY_CLASS` (`CREATE_NO_WINDOW`) so Windows desktop/USB audio never stutters during batch runs.
+- **Universal Laptop & PC Hardware Tuning (Windows x64/ARM64/x86, macOS, Linux)**:
+  - **Adaptive RAM Protection**: Downscales 4K to 1080p *before* 32-bit float `zscale`/`gbrpf32le` HDR tone-mapping and caps `-filter_threads 2` (on <= 10 GB RAM systems) so laptops stay out of swap.
+  - **Universal GPU Auto-Detection**: Supports NVIDIA NVENC (`-extra_hw_frames` scaled to VRAM), Intel QuickSync (`h264_qsv`), AMD AMF (`h264_amf`), Windows Media Foundation (`h264_mf` for Snapdragon X ARM64 & integrated GPUs), Apple VideoToolbox (`h264_videotoolbox` for Apple Silicon & Intel Macs), and CPU `libx264` fallback.
+  - **Responsive UI**: Leaves 2 CPU threads free on 6+ thread systems and runs FFmpeg at `BELOW_NORMAL_PRIORITY_CLASS` on Windows so desktop/USB audio never stutters during batch runs.
 - **Sony HT-IV300 Audio Compatibility**:
   - Global or per-track modes: `Keep original`, `Convert`, `Convert and keep the original` (converted track placed first and marked `default`, original's `default` flag cleared).
   - Target formats with Standard/Maximum bitrate presets:
@@ -38,6 +38,10 @@ A free Android (`android/`) and Windows desktop (`IV300Converter.pyw`) app that 
 1. Ensure Python 3.10+ (with `tkinter`) is installed.
 2. Double-click `run_without_building.bat` (or `IV300Converter.pyw`).
 3. On first launch, if `ffmpeg.exe` / `ffprobe.exe` are missing from AppData, script folder, `PATH`, or WinGet, IV300 Converter offers a one-click HTTPS download into `%LOCALAPPDATA%\IV300 Converter\ffmpeg`.
+
+### Option 1b: macOS & Linux Laptops / PCs
+1. Install Python 3.10+ (with `tkinter`) and FFmpeg (`brew install ffmpeg` on macOS, `sudo apt install ffmpeg python3-tk` on Ubuntu/Debian, or your distro's package manager).
+2. Run `python3 IV300Converter.pyw` (automatically uses Apple VideoToolbox on Mac, or Intel QSV / NVENC / AMD AMF / CPU x264 on Linux).
 
 ### Option 2: Windows — Build Standalone `.exe` & `.msi`
 1. Run `build_exe.bat` (installs PyInstaller automatically if needed and builds `dist\IV300 Converter.exe`).

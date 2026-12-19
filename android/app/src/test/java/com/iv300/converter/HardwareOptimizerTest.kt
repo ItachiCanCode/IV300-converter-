@@ -14,9 +14,9 @@ import org.junit.Test
 class HardwareOptimizerTest {
 
     @Test
-    fun optimizesFlagshipNothingPhone12GbSnapdragon() {
+    fun optimizesFlagship12GbAndroidPhone() {
         val report = DeviceHardwareReport(
-            deviceName = "Nothing Phone (3a)",
+            deviceName = "Android Flagship (8-core)",
             socName = "SM7635",
             gpuAndArch = "Adreno GPU · arm64-v8a",
             cpuCores = 8,
@@ -47,7 +47,7 @@ class HardwareOptimizerTest {
     @Test
     fun optimizesMidRange8GbSnapdragonPhone() {
         val report = DeviceHardwareReport(
-            deviceName = "Nothing Phone (4a)",
+            deviceName = "Android Mid-Range (8-core)",
             socName = "SM7550",
             gpuAndArch = "Adreno GPU · arm64-v8a",
             cpuCores = 8,
@@ -100,7 +100,7 @@ class HardwareOptimizerTest {
     @Test
     fun recommendsPerformancePresetAndStepsDownGracefully() {
         val flagship = DeviceHardwareReport(
-            deviceName = "Nothing Phone (3a)",
+            deviceName = "Android Flagship (8-core)",
             socName = "SM7635",
             gpuAndArch = "Adreno GPU · arm64-v8a",
             cpuCores = 8,

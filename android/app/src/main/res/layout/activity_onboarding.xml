@@ -59,7 +59,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:lineSpacingExtra="4dp"
-                android:text="Fast hardware-accelerated 1080p H.264 &amp; 5.1 surround media preparation engineered for 120Hz Snapdragon phones."
+                android:text="Fast hardware-accelerated 1080p H.264 &amp; 5.1 surround media preparation engineered for all Android phones, tablets, foldables, and Chromebooks."
                 android:textColor="@color/chrome_text"
                 android:textSize="13sp" />
 
@@ -128,7 +128,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Detects your device RAM, CPU cores, free storage, and Snapdragon GPU to tune thread count, I/O cache, and 120Hz animations with one tap."
+                        android:text="Detects your device RAM, CPU cores, free storage, and SoC/GPU (Snapdragon, Tensor, Exynos, MediaTek, Kirin, x86) to tune thread count, I/O cache, and smooth animations with one tap."
                         android:textColor="@color/muted_steel"
                         android:textSize="12sp" />
                 </LinearLayout>

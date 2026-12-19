@@ -76,7 +76,7 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Android-v2.3.zip',
         label: 'v2.3 Hardened Source (Build APK/AAB)',
         href: '/downloads/IV300-Android-v2.3.zip',
-        meta: '328 KB · Light Mode + Security + Legal',
+        meta: '329 KB · Light Mode + Security + Legal',
         badge: 'LATEST',
       },
     ],
@@ -126,20 +126,20 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (64-bit)',
         href: '/downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '295 KB · Intel / AMD · Includes MSI builder',
+        meta: '296 KB · Intel / AMD · Includes MSI builder',
         badge: 'LATEST',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64',
         href: '/downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '295 KB · Snapdragon X · Includes MSI builder',
+        meta: '296 KB · Snapdragon X · Includes MSI builder',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (32-bit)',
         href: '/downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '295 KB · 32-bit · Includes MSI builder',
+        meta: '296 KB · 32-bit · Includes MSI builder',
       },
       {
         name: 'IV300-Converter.zip',
@@ -764,7 +764,7 @@ export default function App() {
                 IV300 Converter
               </h1>
               <p className="text-sm font-light theme-text-secondary max-w-2xl">
-                Zero-lag media preparation for all Android 7.0–17 devices (Snapdragon · Tensor · Exynos · MediaTek · Phones, Tablets &amp; Foldables · Sony / Apple Liquid Glass / Dark / Light themes) and Windows desktop (x64, ARM64 &amp; x86).
+                Zero-lag media preparation for every Android 7.0–17 phone, tablet, foldable, and Chromebook (Snapdragon · Tensor · Exynos · MediaTek · Kirin · x86) and every laptop or PC (Windows x64/ARM64/x86 · macOS · Linux).
               </p>
             </div>
 
@@ -820,8 +820,8 @@ export default function App() {
               <div>
                 <div className="text-[11px] tracking-[0.14em] uppercase theme-text-primary font-medium">
                   {previewMode === 'android'
-                    ? 'Exact 1:1 Android APK Live Preview (Nothing Phone 3a / 4a)'
-                    : 'Windows Desktop XMB Workbench Preview'}
+                    ? 'Exact 1:1 Android APK Live Preview (All Android Phones & Tablets)'
+                    : 'Universal Desktop XMB Workbench Preview'}
                 </div>
                 <p className="text-xs theme-text-secondary mt-0.5">
                   {previewMode === 'android'
@@ -914,7 +914,7 @@ export default function App() {
                           className="sony-btn-primary inline-flex items-center gap-2 px-4 py-2 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                         >
                           <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                          Download v2.3 Source (328 KB)
+                          Download v2.3 Source (329 KB)
                         </a>
                       </span>
                       <a
@@ -1475,10 +1475,10 @@ export default function App() {
               <div className="pt-4 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l theme-border">
                 <div className="flex items-center gap-2 text-[11px] tracking-[0.1em] uppercase theme-text-primary font-medium mb-1.5">
                   <Play className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.5} aria-hidden="true" />
-                  Windows · Run Without Building
+                  Every Laptop &amp; PC (No Build)
                 </div>
                 <p>
-                  Extract your Windows v2.3 zip (x64, ARM64, or x86) and launch <code className="theme-text-primary">run_without_building.bat</code> (Python 3.10+ with tkinter). Auto-downloads native FFmpeg on x64 &amp; ARM64; on 32-bit x86 place a 32-bit <code className="theme-text-primary">ffmpeg.exe</code> in the folder.
+                  Extract the v2.3 zip: on Windows (x64, ARM64, x86) run <code className="theme-text-primary">run_without_building.bat</code>; on macOS or Linux run <code className="theme-text-primary">python3 IV300Converter.pyw</code> (auto-uses NVENC, Intel QSV, AMD AMF, Windows MF, Apple VideoToolbox, or CPU x264).
                 </p>
               </div>
               <div className="pt-4 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l theme-border">

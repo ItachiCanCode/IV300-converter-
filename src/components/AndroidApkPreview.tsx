@@ -707,7 +707,7 @@ export function AndroidApkPreview({
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
     '[BOOT] IV300 Converter Android v2.3 Universal ready (Android 7–16 · M3 + WorkManager)',
-    '[DEVICE] Nothing Phone (3a)/(4a) · SM7635 · 8c · 12GB RAM · 120Hz OLED',
+    '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 
   const showQueueNotice = useCallback((msg: string) => {
@@ -1024,7 +1024,7 @@ export function AndroidApkPreview({
     setAnimTierLabel('120Hz Full Fluid');
     setGlobalPerfPreset(recommendedPreset);
     const summary =
-      'Tuned for 8-core · 12GB RAM: 6 threads, 192MB cache, Snapdragon QTI, 120Hz Full Fluid';
+      'Tuned for Universal Android: auto thread count, adaptive cache, HW AVC, Smooth UI';
     setOptimizeConfirmation(summary);
     setLogs((l) => [...l.slice(-18), `[OPTIMIZE] FLAGSHIP · 120HZ: ${summary}`]);
   };
@@ -1823,7 +1823,7 @@ export function AndroidApkPreview({
                   DEVICE HARDWARE &amp; OPTIMIZATION
                 </div>
                 <div className="font-mono text-[9.5px] theme-text-primary">
-                  Nothing Phone (3a)/(4a) · SoC SM7635 · {lock120Hz ? '120Hz' : '60Hz'} · c2.qti.avc.encoder
+                  Universal Android · Auto-Detected SoC · {lock120Hz ? 'High-Refresh' : '60Hz'} · HW AVC
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 font-mono">
                   {[
@@ -1912,7 +1912,7 @@ export function AndroidApkPreview({
                     }}
                     className="accent-[var(--accent-color)]"
                   />
-                  120Hz High-Refresh Smooth UI (Nothing 3a/4a)
+                  High-Refresh Smooth UI (All 90/120Hz+ Displays)
                 </label>
 
                 <label className="flex items-center gap-2 text-[11px] theme-text-primary cursor-pointer">
@@ -2027,7 +2027,7 @@ export function AndroidApkPreview({
                 Welcome to IV300 Converter
               </div>
               <p className="text-center text-[11px] leading-relaxed theme-text-secondary">
-                Fast hardware-accelerated 1080p H.264 &amp; 5.1 surround media preparation engineered for 120Hz Snapdragon phones.
+                Fast hardware-accelerated 1080p H.264 &amp; 5.1 surround media preparation engineered for all Android phones, tablets, foldables, and Chromebooks.
               </p>
 
               <div className="space-y-2 pt-2">

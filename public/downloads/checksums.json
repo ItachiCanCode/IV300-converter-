@@ -14,8 +14,8 @@
       "size": 335363
     },
     "IV300-Android-v2.3.zip": {
-      "sha256": "e72396579663cc2bea306fb62d9007c882ec5de35d825f4dec7b8951472d16ba",
-      "size": 335367
+      "sha256": "cc23825c4f9863f43ec3b231be5bfa973a247dd947cf559235b7fbfe62fc7790",
+      "size": 336690
     },
     "IV300-Converter-v2.0.apk": {
       "sha256": "fedcdda90d94b0bbf6694ac985480de361f2b34ef0ea01d1a1b17bcf83bc0787",
@@ -46,24 +46,24 @@
       "size": 300377
     },
     "IV300-Converter-v2.3-win-arm64.zip": {
-      "sha256": "0b816e3d887aea9d375508b25c81c876251663f73ad18986b98f49093db28cc6",
-      "size": 302164
+      "sha256": "e5258c8c9c5aebadecd78953cf7cb37a796b3fb893b3a64769f31d933583b15b",
+      "size": 302593
     },
     "IV300-Converter-v2.3-win-x64.zip": {
-      "sha256": "eb5ecf807cd61b7e80686860af99e3a1db314ca7ad7583b208367bbfc36808df",
-      "size": 302190
+      "sha256": "94f56c0913bd78b0221a0c2833873b71b52c364943303e3a772fa32b557b3d64",
+      "size": 302619
     },
     "IV300-Converter-v2.3-win-x86.zip": {
-      "sha256": "19c83790c1b391bb24f0458ac464a89da3a85e5bc20349f6dbe292b39d58ee89",
-      "size": 302166
+      "sha256": "8c7f0a949a51d77bc1ee512b8c63650bbe89febc4e45992a74d246fdd7954198",
+      "size": 302595
     },
     "IV300-Converter.zip": {
-      "sha256": "31b8f8c12f76a5766217971689bae8adc06b3408f7a38ec94ff9de683828b025",
-      "size": 301786
+      "sha256": "c1755af28855ead75d053ff003041cb154f614b51ac1e4c73c975860238fc94c",
+      "size": 302215
     },
     "IV300Converter.pyw": {
-      "sha256": "f1bc8309dc6e6af31a559d9372a8657a362497c3ea072b86ff60cc4746a6b5e4",
-      "size": 631661
+      "sha256": "93422a2258fe4ec426b952cd22c90da403233caac7a3df46790df4717c50f4af",
+      "size": 632881
     },
     "IV300Converter.wxs": {
       "sha256": "9e760aac8fc84d3755dccf7feb48805a65cc31e26ae9980b24307c5f4a349219",
@@ -82,8 +82,8 @@
       "size": 1636
     },
     "README.md": {
-      "sha256": "45785f9370a2db0c928044538bd35798cca4ff39ca375a25c6dac1a3a019db6c",
-      "size": 6518
+      "sha256": "a45ab1187d9c2797c0d4facdc960d460f67d730d822418bbe1fc85926296b1de",
+      "size": 6999
     },
     "TERMS.md": {
       "sha256": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43",
