@@ -17,14 +17,14 @@ import {
 } from 'motion/react';
 import { useThemePerf } from '../context/ThemePerfContext';
 
-/** Aggressive fast-out deceleration curve evoking precision racing telemetry. */
-export const AERO_EASE = [0.16, 1, 0.3, 1] as const;
+/** Smooth, zero-bounce deceleration curve for seamless editorial choreography. */
+export const AERO_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const AERO_SPRING = {
   type: 'spring' as const,
-  stiffness: 340,
-  damping: 28,
-  mass: 0.65,
+  stiffness: 290,
+  damping: 30,
+  mass: 0.72,
 };
 
 /**
@@ -58,9 +58,10 @@ export function ScrollTelemetryRail() {
   const canAnimate = useCanAnimateRich();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
+    stiffness: 180,
+    damping: 30,
+    mass: 0.35,
+    restDelta: 0.0005,
   });
 
   if (!canAnimate) return null;
@@ -85,88 +86,8 @@ export function ScrollTelemetryRail() {
 }
 
 /**
- * Unmistakable dual-layer liquid cursor lens (crisp kinetic ring + soft morphing blob)
- * sitting in the foreground layer (z-40, pointer-events-none) so it glides visibly across
- * every card, headline, and button — expanding magnetically when hovering interactive targets.
- */
-export function LiquidCursorField() {
-  const canAnimate = useCanAnimateRich();
-  const isFine = useIsFinePointer();
-  const { theme } = useThemePerf();
-
-  const rawX = useMotionValue(-300);
-  const rawY = useMotionValue(-300);
-  const visible = useMotionValue(0);
-  const ringScaleRaw = useMotionValue(1);
-
-  const dotX = useSpring(rawX, { stiffness: 680, damping: 38, mass: 0.25 });
-  const dotY = useSpring(rawY, { stiffness: 680, damping: 38, mass: 0.25 });
-  const blobX = useSpring(rawX, { stiffness: 120, damping: 22, mass: 0.65 });
-  const blobY = useSpring(rawY, { stiffness: 120, damping: 22, mass: 0.65 });
-  const smoothOpacity = useSpring(visible, { stiffness: 200, damping: 26 });
-  const ringScale = useSpring(ringScaleRaw, { stiffness: 320, damping: 24 });
-
-  useEffect(() => {
-    if (!canAnimate || !isFine) return;
-    const onMove = (e: PointerEvent) => {
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
-      visible.set(1);
-      const target = e.target as HTMLElement | null;
-      const isInteractive = Boolean(
-        target?.closest('a, button, input, select, [role="tab"], [role="button"]')
-      );
-      ringScaleRaw.set(isInteractive ? 1.85 : 1);
-    };
-    const onLeave = () => visible.set(0);
-    window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerleave', onLeave);
-    };
-  }, [canAnimate, isFine, rawX, rawY, visible, ringScaleRaw]);
-
-  if (!canAnimate || !isFine) return null;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
-    >
-      {/* Trailing soft liquid blob aura */}
-      <motion.div
-        className="liquid-blob-cursor absolute left-0 top-0 -ml-[130px] -mt-[130px] h-[260px] w-[260px] will-change-transform"
-        style={{
-          x: blobX,
-          y: blobY,
-          opacity: smoothOpacity,
-          mixBlendMode: theme === 'light' ? 'multiply' : 'screen',
-          background:
-            theme === 'light'
-              ? 'radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--accent-rgb), 0.04) 48%, transparent 72%)'
-              : 'radial-gradient(circle, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--accent-rgb), 0.09) 45%, transparent 72%)',
-        }}
-      />
-      {/* Snappy precision ring that expands over buttons & links */}
-      <motion.div
-        className="absolute left-0 top-0 -ml-[18px] -mt-[18px] h-[36px] w-[36px] rounded-full will-change-transform"
-        style={{
-          x: dotX,
-          y: dotY,
-          scale: ringScale,
-          opacity: smoothOpacity,
-          border: '1.5px solid var(--accent-color)',
-          boxShadow: '0 0 18px rgba(var(--accent-rgb), 0.35)',
-        }}
-      />
-    </div>
-  );
-}
-
-/**
- * Dramatic non-blocking dual-panel diagonal launch curtain (~1.05s total).
- * Displays a crisp drawing contour line & "00 → 100" count, then sweeps diagonally open.
+ * Smooth non-blocking diagonal launch curtain (~0.98s total).
+ * Draws a crisp contour line with a quick "00 → 100" count, then sweeps cleanly upward.
  */
 export function LaunchCurtain() {
   const canAnimate = useCanAnimateRich();
@@ -179,7 +100,7 @@ export function LaunchCurtain() {
       return;
     }
     const start = performance.now();
-    const countDuration = 420;
+    const countDuration = 380;
     let raf = 0;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / countDuration);
@@ -187,7 +108,7 @@ export function LaunchCurtain() {
       if (t < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    const doneTimer = window.setTimeout(() => setDone(true), 1250);
+    const doneTimer = window.setTimeout(() => setDone(true), 1100);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(doneTimer);
@@ -201,16 +122,25 @@ export function LaunchCurtain() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[70] overflow-hidden"
     >
-      {/* Top diagonal shutter */}
+      {/* Subtle fading backdrop veil */}
       <motion.div
-        initial={{ y: '0%' }}
-        animate={{ y: '-112%' }}
-        transition={{ duration: 0.68, delay: 0.48, ease: AERO_EASE }}
-        className="absolute inset-0 flex flex-col items-center justify-center gap-4"
+        initial={{ opacity: 0.45 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.65, delay: 0.36, ease: AERO_EASE }}
+        className="absolute inset-0"
+        style={{ backgroundColor: 'var(--app-canvas)' }}
+      />
+      {/* Sweeping diagonal shutter */}
+      <motion.div
+        initial={{ y: '0%', opacity: 1 }}
+        animate={{ y: '-114%', opacity: 0.98 }}
+        transition={{ duration: 0.64, delay: 0.36, ease: AERO_EASE }}
+        className="absolute inset-0 flex flex-col items-center justify-center gap-4 will-change-transform"
         style={{
           backgroundColor: 'var(--app-canvas)',
-          clipPath: 'polygon(0 0, 100% 0, 100% 88%, 0 100%)',
-          borderBottom: '2px solid var(--accent-color)',
+          clipPath: 'polygon(0 0, 100% 0, 100% 90%, 0 100%)',
+          borderBottom: '1.5px solid var(--accent-color)',
+          boxShadow: '0 18px 48px rgba(var(--accent-rgb), 0.18)',
         }}
       >
         <div className="flex items-end gap-4">
@@ -255,54 +185,73 @@ export function LaunchCurtain() {
 export function HeroContourLines() {
   const canAnimate = useCanAnimateRich();
   const { scrollYProgress } = useScroll();
-  const yShift = useTransform(scrollYProgress, [0, 0.5], [0, -80]);
+  const yShiftRaw = useTransform(scrollYProgress, [0, 0.55], [0, -90]);
+  const yShift = useSpring(yShiftRaw, { stiffness: 120, damping: 28, mass: 0.4 });
+  const yShiftDeepRaw = useTransform(scrollYProgress, [0, 0.55], [0, -42]);
+  const yShiftDeep = useSpring(yShiftDeepRaw, { stiffness: 110, damping: 26, mass: 0.45 });
 
   if (!canAnimate) return null;
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      style={{ y: yShift }}
-      className="pointer-events-none absolute -inset-x-6 -top-10 bottom-0 -z-10 overflow-hidden will-change-transform"
+      className="pointer-events-none absolute -inset-x-6 -top-10 bottom-0 -z-10 overflow-hidden"
     >
-      <svg
-        viewBox="0 0 1200 320"
-        preserveAspectRatio="none"
-        className="w-full h-full opacity-90"
-        fill="none"
-      >
-        {/* Base subtle wireframe contours */}
-        <path
-          d="M-20 260 C220 240, 380 40, 680 120 C940 190, 1060 30, 1230 60"
-          stroke="rgba(var(--accent-rgb), 0.16)"
-          strokeWidth="1.2"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d="M-20 290 C280 280, 440 90, 740 160 C980 215, 1090 70, 1230 110"
-          stroke="rgba(var(--accent-rgb), 0.10)"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
-        {/* Flowing glowing telemetry pulse strokes */}
-        <path
-          d="M-20 260 C220 240, 380 40, 680 120 C940 190, 1060 30, 1230 60"
-          stroke="var(--accent-color)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          className="hero-contour-pulse"
-        />
-        <path
-          d="M-20 290 C280 280, 440 90, 740 160 C980 215, 1090 70, 1230 110"
-          stroke="rgba(var(--accent-rgb), 0.65)"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          className="hero-contour-pulse-slow"
-        />
-      </svg>
-    </motion.div>
+      <motion.div style={{ y: yShiftDeep }} className="absolute inset-0 will-change-transform">
+        <svg
+          viewBox="0 0 1200 320"
+          preserveAspectRatio="none"
+          className="w-full h-full opacity-55"
+          fill="none"
+        >
+          <path
+            d="M-20 215 C260 185, 420 10, 740 85 C980 140, 1090 15, 1230 35"
+            stroke="rgba(var(--accent-rgb), 0.12)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </motion.div>
+      <motion.div style={{ y: yShift }} className="absolute inset-0 will-change-transform">
+        <svg
+          viewBox="0 0 1200 320"
+          preserveAspectRatio="none"
+          className="w-full h-full opacity-90"
+          fill="none"
+        >
+          {/* Base subtle wireframe contours */}
+          <path
+            d="M-20 260 C220 240, 380 40, 680 120 C940 190, 1060 30, 1230 60"
+            stroke="rgba(var(--accent-rgb), 0.16)"
+            strokeWidth="1.2"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M-20 290 C280 280, 440 90, 740 160 C980 215, 1090 70, 1230 110"
+            stroke="rgba(var(--accent-rgb), 0.10)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Flowing glowing telemetry pulse strokes */}
+          <path
+            d="M-20 260 C220 240, 380 40, 680 120 C940 190, 1060 30, 1230 60"
+            stroke="var(--accent-color)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="hero-contour-pulse"
+          />
+          <path
+            d="M-20 290 C280 280, 440 90, 740 160 C980 215, 1090 70, 1230 110"
+            stroke="rgba(var(--accent-rgb), 0.65)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            className="hero-contour-pulse-slow"
+          />
+        </svg>
+      </motion.div>
+    </div>
   );
 }
 
@@ -338,8 +287,8 @@ export function KineticLineReveal({
 }
 
 /**
- * Dual-line scroll-parallax hero title — lines glide in opposite directions
- * as you scroll down, delivering the unmistakable landonorris.com kinetic cadence.
+ * Monumental dual-line scroll-parallax hero title — crisp solid display line
+ * paired with outlined electric-stroke second line that drifts gently on scroll.
  */
 export function KineticHeroTitle() {
   const canAnimate = useCanAnimateRich();
@@ -353,28 +302,74 @@ export function KineticHeroTitle() {
     return () => mq.removeEventListener?.('change', sync);
   }, []);
   const { scrollY } = useScroll();
-  const xLine1 = useTransform(scrollY, [0, 520], [0, isCompact ? -18 : -56]);
-  const xLine2 = useTransform(scrollY, [0, 520], [0, isCompact ? 20 : 64]);
+  const xLine1Raw = useTransform(scrollY, [0, 620], [0, isCompact ? -12 : -36]);
+  const xLine2Raw = useTransform(scrollY, [0, 620], [0, isCompact ? 14 : 42]);
+  const xLine1 = useSpring(xLine1Raw, { stiffness: 115, damping: 28, mass: 0.4 });
+  const xLine2 = useSpring(xLine2Raw, { stiffness: 115, damping: 28, mass: 0.4 });
 
   return (
-    <h1 className="font-display font-extrabold tracking-[-0.045em] leading-[0.94] uppercase select-none">
-      <KineticLineReveal delay={0.58}>
+    <h1 className="font-display font-extrabold tracking-[-0.045em] leading-[0.9] uppercase select-none">
+      <KineticLineReveal delay={0.36}>
         <motion.span
           style={canAnimate ? { x: xLine1 } : undefined}
-          className="block text-[clamp(2.5rem,7.2vw,5.4rem)] theme-text-primary will-change-transform"
+          className="block text-[clamp(3.1rem,9.2vw,7.4rem)] text-white will-change-transform"
         >
           IV300
         </motion.span>
       </KineticLineReveal>
-      <KineticLineReveal delay={0.68}>
+      <KineticLineReveal delay={0.46}>
         <motion.span
           style={canAnimate ? { x: xLine2 } : undefined}
-          className="block text-[clamp(2.25rem,6.6vw,4.9rem)] hero-stroke-text will-change-transform"
+          className="block text-[clamp(2.6rem,7.8vw,6.2rem)] hero-stroke-text will-change-transform"
         >
-          Converter
+          Cinema
         </motion.span>
       </KineticLineReveal>
+      <KineticLineReveal delay={0.56}>
+        <span className="block text-[clamp(2.6rem,7.8vw,6.2rem)] text-white">
+          Engine<span className="theme-accent-text">.</span>
+        </span>
+      </KineticLineReveal>
     </h1>
+  );
+}
+
+/**
+ * Editorial open-canvas section masthead with oversized index numeral and hairline rule.
+ */
+export function SectionHeaderEditorial({
+  num,
+  title,
+  subtitle,
+  right,
+}: {
+  num: string;
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b theme-border">
+      <div className="flex items-end gap-4 sm:gap-6 min-w-0">
+        <span
+          aria-hidden="true"
+          className="font-display text-4xl sm:text-6xl font-extrabold leading-none tracking-[-0.05em] hero-stroke-text tabular-nums select-none shrink-0"
+        >
+          {num}
+        </span>
+        <div className="min-w-0 space-y-1">
+          <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-none theme-text-primary">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="text-xs sm:text-sm theme-text-secondary">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+      {right && <div className="shrink-0">{right}</div>}
+    </div>
   );
 }
 
@@ -397,21 +392,11 @@ export function AeroClipReveal({
 
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-        y: 42,
-        scale: 0.975,
-        clipPath: 'polygon(0 9%, 100% 0, 100% 100%, 0 100%)',
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-      }}
+      initial={{ opacity: 0, y: 28, scale: 0.99 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.72, delay, ease: AERO_EASE }}
-      className={className}
+      className={`will-change-transform ${className}`}
     >
       {children}
     </motion.div>
@@ -430,9 +415,10 @@ export function ContourTrackDivider({ variant = 'a' }: { variant?: 'a' | 'b' | '
     offset: ['start 95%', 'end 30%'],
   });
   const pathLength = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 24,
-    restDelta: 0.001,
+    stiffness: 110,
+    damping: 26,
+    mass: 0.4,
+    restDelta: 0.0005,
   });
 
   const d =
@@ -497,8 +483,11 @@ export function ScrollScrubBand({
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const x = useTransform(scrollYProgress, [0, 1], ['8%', '-34%']);
-  const skewX = useTransform(scrollYProgress, [0, 0.5, 1], [-4, 0, 4]);
+  const xRaw = useTransform(scrollYProgress, [0, 1], [8, -32]);
+  const xSmooth = useSpring(xRaw, { stiffness: 115, damping: 28, mass: 0.35 });
+  const x = useTransform(xSmooth, (v) => `${v}%`);
+  const skewXRaw = useTransform(scrollYProgress, [0, 0.5, 1], [-2.5, 0, 2.5]);
+  const skewX = useSpring(skewXRaw, { stiffness: 120, damping: 28, mass: 0.35 });
 
   if (!canAnimate) return null;
 
@@ -506,7 +495,7 @@ export function ScrollScrubBand({
     <div
       ref={ref}
       aria-hidden="true"
-      className="relative -mx-4 sm:-mx-6 overflow-hidden py-3 select-none border-y theme-border"
+      className="relative w-full overflow-hidden py-3 select-none border-y theme-border"
       style={{ backgroundColor: 'rgba(var(--accent-rgb), 0.04)' }}
     >
       <motion.div
@@ -541,13 +530,13 @@ export function VelocityTicker() {
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 42,
-    stiffness: 320,
+    damping: 52,
+    stiffness: 240,
   });
-  const velocityFactor = useTransform(smoothVelocity, [-1800, 0, 1800], [-4.5, 0, 4.5], {
+  const velocityFactor = useTransform(smoothVelocity, [-1800, 0, 1800], [-3.8, 0, 3.8], {
     clamp: true,
   });
-  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [-9, 0, 9], {
+  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [-5.5, 0, 5.5], {
     clamp: true,
   });
   const directionRef = useRef(-1);
@@ -588,7 +577,7 @@ export function VelocityTicker() {
   return (
     <div
       aria-hidden="true"
-      className="relative -mx-4 sm:-mx-6 overflow-hidden border-y theme-border py-3 select-none"
+      className="relative w-full overflow-hidden border-y theme-border py-3 select-none"
       style={{ backgroundColor: 'rgba(var(--accent-rgb), 0.05)' }}
     >
       <motion.div
@@ -637,10 +626,10 @@ export function TelemetryStage3D({
   const glareY = useMotionValue(50);
   const glareOpacity = useMotionValue(0);
 
-  const rotateX = useSpring(rotateXRaw, { stiffness: 180, damping: 22, mass: 0.55 });
-  const rotateY = useSpring(rotateYRaw, { stiffness: 180, damping: 22, mass: 0.55 });
-  const scale = useSpring(scaleRaw, { stiffness: 260, damping: 24 });
-  const glareBg = useMotionTemplate`radial-gradient(380px circle at ${glareX}% ${glareY}%, rgba(var(--accent-rgb), 0.24), transparent 68%)`;
+  const rotateX = useSpring(rotateXRaw, { stiffness: 140, damping: 24, mass: 0.7 });
+  const rotateY = useSpring(rotateYRaw, { stiffness: 140, damping: 24, mass: 0.7 });
+  const scale = useSpring(scaleRaw, { stiffness: 220, damping: 26, mass: 0.6 });
+  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(var(--accent-rgb), 0.16), transparent 68%)`;
 
   if (!canAnimate || !isFine) {
     return <div className={className}>{children}</div>;
@@ -654,7 +643,7 @@ export function TelemetryStage3D({
     const py = (e.clientY - rect.top) / rect.height;
     rotateYRaw.set((px - 0.5) * maxTilt * 2);
     rotateXRaw.set(-(py - 0.5) * maxTilt * 2);
-    scaleRaw.set(1.018);
+    scaleRaw.set(1.012);
     glareX.set(px * 100);
     glareY.set(py * 100);
     glareOpacity.set(1);
@@ -673,7 +662,7 @@ export function TelemetryStage3D({
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       className={`relative ${className}`}
-      style={{ perspective: '1000px' }}
+      style={{ perspective: '1100px' }}
     >
       <motion.div
         style={{ rotateX, rotateY, scale, transformStyle: 'preserve-3d' }}
@@ -682,11 +671,11 @@ export function TelemetryStage3D({
         {children}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-5 rounded-[30px]"
+          className="pointer-events-none absolute inset-0 rounded-[inherit]"
           style={{
             background: glareBg,
             opacity: glareOpacity,
-            transition: 'opacity 200ms ease',
+            transition: 'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         />
       </motion.div>
@@ -711,8 +700,8 @@ export function MagneticWrap({
   const ref = useRef<HTMLDivElement | null>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 360, damping: 22, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 360, damping: 22, mass: 0.4 });
+  const sx = useSpring(x, { stiffness: 280, damping: 26, mass: 0.5 });
+  const sy = useSpring(y, { stiffness: 280, damping: 26, mass: 0.5 });
 
   if (!canAnimate || !isFine) {
     return <div className={`inline-flex ${className}`}>{children}</div>;

@@ -2,7 +2,13 @@ import { type MouseEvent, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, Download, ExternalLink, Laptop, Monitor, Smartphone, Terminal } from 'lucide-react';
 import { playPs5Sound } from '../utils/ps5Audio';
-import { AERO_EASE, AERO_SPRING, TelemetryStage3D, useCanAnimateRich } from './KineticMotion';
+import {
+  AERO_EASE,
+  AERO_SPRING,
+  SectionHeaderEditorial,
+  TelemetryStage3D,
+  useCanAnimateRich,
+} from './KineticMotion';
 
 export type GuidePlatformId = 'android' | 'windows' | 'macos' | 'linux';
 
@@ -43,7 +49,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
     image: '/src/assets/images/guide_android_install_1797661272995.jpg',
     imageAlt: 'Android smartphone and slim tablet displaying the dark IV300 Converter wave interface',
-    caption: 'Adaptive phone, tablet & multi-window foldable layout with 4 themes and safe-area controls.',
+    caption: 'Adaptive phone, tablet & foldable layout with 4 themes.',
     download: {
       label: 'Download v2.2 APK (2.8 MB)',
       href: '/downloads/IV300-Converter-v2.2-universal.apk',
@@ -55,25 +61,21 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     steps: [
       {
         num: '01',
-        title: 'Download the APK or v2.3 source',
-        detail:
-          'Grab the prebuilt v2.2 universal APK for instant sideloading, or download IV300-Android-v2.3.zip to compile v2.3 in Android Studio (JDK 17).',
+        title: 'Download APK or source',
+        detail: 'Use the v2.2 APK to install immediately, or v2.3 ZIP to build in Android Studio.',
       },
       {
         num: '02',
-        title: 'Allow install from your browser or Files app',
-        detail:
-          'Open the downloaded APK and tap Settings → Allow from this source when Android prompts you. Verify the file checksum with SHA256SUMS.txt if desired.',
+        title: 'Allow unknown source',
+        detail: 'Open the APK and enable "Allow from this source" when prompted.',
       },
       {
         num: '03',
-        title: 'Choose your theme & start converting',
-        detail:
-          'Launch IV300 Converter, pick Sony, Apple Liquid Glass, Dark, or Light in Settings, queue any HEVC movie, and save directly to Movies/IV300 Library.',
+        title: 'Pick a theme & convert',
+        detail: 'Queue any movie and save straight to Movies/IV300 Library.',
       },
     ],
-    note:
-      'In-place upgrade: v2.3 keeps package ID com.iv300.converter and versionCode 4 → 5, so signing with the v2.2 keystore preserves all saved settings.',
+    note: 'Signing v2.3 with the v2.2 keystore updates in place and keeps saved settings.',
   },
   {
     id: 'windows',
@@ -83,7 +85,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
     image: '/src/assets/images/guide_windows_install_1797661274064.jpg',
     imageAlt: 'Modern aluminum Windows laptop displaying the dark IV300 Converter progress window beside a USB drive',
-    caption: 'Standalone desktop window with NVENC / QuickSync / AMF / Media Foundation auto-detection.',
+    caption: 'Auto-detects NVENC, QuickSync, AMF, or CPU fallback.',
     download: {
       label: 'Download Windows x64 (296 KB)',
       href: '/downloads/IV300-Converter-v2.3-win-x64.zip',
@@ -95,27 +97,23 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     steps: [
       {
         num: '01',
-        title: 'Extract your architecture ZIP',
-        detail:
-          'Download x64 (Intel/AMD), ARM64 (Snapdragon X), or x86 (32-bit) and extract all files to a folder (for example, Desktop\\IV300 Converter).',
+        title: 'Extract your ZIP',
+        detail: 'Pick x64 (Intel/AMD), ARM64 (Snapdragon X), or x86 and unzip.',
       },
       {
         num: '02',
-        title: 'Run without building (fastest)',
-        detail:
-          'Install Python 3.10+ from python.org with "tcl/tk and IDLE" checked, then double-click run_without_building.bat. First launch offers a one-click HTTPS FFmpeg download.',
+        title: 'Run immediately',
+        detail: 'With Python 3.10+ installed, double-click run_without_building.bat.',
         command: 'run_without_building.bat',
       },
       {
         num: '03',
-        title: 'Optional: build standalone .exe & .msi installer',
-        detail:
-          'Run build_exe.bat to create dist\\IV300 Converter.exe, then run build_msi.bat (requires .NET 8 SDK + WiX v4) to build a native per-user MSI installer.',
+        title: 'Optional: build .exe & .msi',
+        detail: 'Creates a standalone app and native Windows installer.',
         command: 'build_exe.bat && build_msi.bat',
       },
     ],
-    note:
-      'Automatic fallback safely drops from GPU Fast Path → GPU → SW Decode → CPU x264 with RAM protection for 8 GB laptops.',
+    note: 'First run downloads FFmpeg automatically over HTTPS.',
   },
   {
     id: 'macos',
@@ -125,7 +123,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     compatibility: 'macOS 12+ · Apple Silicon (M1–M4) & Intel',
     image: '/src/assets/images/guide_macos_install_1797661273323.jpg',
     imageAlt: 'Space-black aluminum MacBook laptop on a dark desk showing the media waveform preparation view',
-    caption: 'Retina HiDPI scaling with Apple VideoToolbox (h264_videotoolbox) hardware acceleration.',
+    caption: 'Retina scaling with Apple VideoToolbox acceleration.',
     download: {
       label: 'Download Universal ZIP (295 KB)',
       href: '/downloads/IV300-Converter.zip',
@@ -134,27 +132,23 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & Python Tk via Homebrew',
-        detail:
-          'Open Terminal and install FFmpeg alongside Python Tkinter support in one command.',
+        title: 'Install FFmpeg & Tk',
+        detail: 'One Homebrew command in Terminal.',
         command: 'brew install ffmpeg python-tk',
       },
       {
         num: '02',
-        title: 'Extract IV300-Converter.zip',
-        detail:
-          'Unzip the universal package into Applications or your home folder so IV300Converter.pyw is ready to run.',
+        title: 'Extract the ZIP',
+        detail: 'Unzip IV300-Converter.zip to any folder.',
       },
       {
         num: '03',
-        title: 'Launch with Apple VideoToolbox enabled',
-        detail:
-          'Run the desktop script from Terminal — it automatically detects Apple Silicon/Intel VideoToolbox acceleration and applies Retina display scaling.',
+        title: 'Launch the app',
+        detail: 'Uses Apple Silicon/Intel VideoToolbox automatically.',
         command: 'python3 IV300Converter.pyw',
       },
     ],
-    note:
-      'Tip: Keep output on an exFAT or FAT32-compatible folder layout (Plex mode on) for direct USB playback on your Sony HT-IV300.',
+    note: 'Keep Plex mode on for clean USB folders on Sony HT-IV300.',
   },
   {
     id: 'linux',
@@ -164,7 +158,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     compatibility: '64-bit Linux · NVENC · QSV · AMF · VAAPI · CPU',
     image: '/src/assets/images/guide_linux_install_1797661275523.jpg',
     imageAlt: 'Matte-black Linux ultrabook showing a clean dark terminal and glowing blue progress indicator',
-    caption: 'Lightweight Python + FFmpeg pipeline with automatic GPU encoder probing and CPU fallback.',
+    caption: 'Auto GPU probing with clean CPU fallback.',
     download: {
       label: 'Download Universal ZIP (295 KB)',
       href: '/downloads/IV300-Converter.zip',
@@ -173,28 +167,24 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & Python Tkinter',
-        detail:
-          'Use your distro package manager (Ubuntu/Debian shown below; use dnf install ffmpeg python3-tkinter on Fedora or pacman -S ffmpeg tk on Arch).',
+        title: 'Install FFmpeg & Tk',
+        detail: 'Ubuntu/Debian shown (or dnf / pacman equivalent).',
         command: 'sudo apt update && sudo apt install -y ffmpeg python3-tk',
       },
       {
         num: '02',
-        title: 'Extract IV300-Converter.zip',
-        detail:
-          'Unzip the universal package into any local directory (for example, ~/Apps/IV300-Converter).',
+        title: 'Extract the ZIP',
+        detail: 'Unzip into your apps folder.',
         command: 'unzip IV300-Converter.zip -d ~/Apps/IV300-Converter',
       },
       {
         num: '03',
-        title: 'Run IV300 Converter',
-        detail:
-          'Launch directly with Python 3. It automatically probes POSIX RAM limits, HiDPI scaling, and available hardware encoders (NVENC / VAAPI / QSV / AMF).',
+        title: 'Run the app',
+        detail: 'Auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
         command: 'cd ~/Apps/IV300-Converter && python3 IV300Converter.pyw',
       },
     ],
-    note:
-      'If a headless or Wayland setup skips custom DPI, the interface keeps a safe minimum 760×540 window size with full scrolling.',
+    note: 'Supports Wayland and X11 with safe minimum window sizing.',
   },
 ];
 
@@ -248,75 +238,67 @@ export function InstallationGuide({
   };
 
   return (
-    <section id="files" className="sony-panel aero-panel-hover p-4 sm:p-6 lg:p-8 space-y-6">
-      {/* Section Header + Platform Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b theme-border pb-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] theme-text-primary">
-              Installation Guide
-            </h2>
-            <p className="text-xs sm:text-sm theme-text-secondary">
-              Step-by-step setup and live previews for every supported phone, tablet, laptop, and PC.
-              {githubUrl && (
-                <>
-                  {' '}
-                  <a
-                    href={githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 theme-accent-text hover:underline whitespace-nowrap"
-                  >
-                    View source on GitHub
-                    <ExternalLink className="w-3 h-3" strokeWidth={1.85} aria-hidden="true" />
-                  </a>
-                </>
-              )}
-            </p>
-          </div>
-
-        <div
-          role="tablist"
-          aria-label="Select device platform"
-          className="relative grid grid-cols-4 border theme-border rounded-[8px] p-1 shrink-0 w-full sm:w-auto"
-          style={{ backgroundColor: 'var(--app-surface-raised)' }}
-        >
-          {PLATFORM_GUIDES.map((p) => {
-            const isActive = p.id === selectedId;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  if (p.id !== selectedId) {
-                    void playPs5Sound('nav');
-                    setSelectedId(p.id);
-                  }
-                }}
-                className={`relative inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-[10px] sm:text-[11px] font-medium tracking-[0.06em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors rounded-[6px] min-h-[40px] ${
-                  isActive ? 'theme-text-primary font-semibold' : 'theme-text-secondary hover:theme-text-primary'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="guide-platform-active"
-                    transition={AERO_SPRING}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-[6px]"
-                    style={{
-                      backgroundColor: 'rgba(var(--accent-rgb), 0.18)',
-                      boxShadow: 'inset 0 0 0 1px var(--accent-color)',
+    <section id="files" className="space-y-8 sm:space-y-10">
+      <SectionHeaderEditorial
+        num="03"
+        title="Install Anywhere"
+        subtitle="Pick your device for live previews, commands, and verified downloads."
+        right={
+          <div className="flex flex-wrap items-center gap-4">
+            <div
+              role="tablist"
+              aria-label="Select device platform"
+              className="flex items-center gap-1 sm:gap-2 border-b theme-border"
+            >
+              {PLATFORM_GUIDES.map((p) => {
+                const isActive = p.id === selectedId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      if (p.id !== selectedId) {
+                        void playPs5Sound('nav');
+                        setSelectedId(p.id);
+                      }
                     }}
-                  />
-                )}
-                <PlatformIcon id={p.id} className="relative z-10 w-3.5 h-3.5 hidden sm:inline" />
-                <span className="relative z-10">{p.shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                    className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11px] font-medium tracking-[0.08em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors min-h-[42px] ${
+                      isActive
+                        ? 'theme-text-primary font-semibold'
+                        : 'theme-text-secondary hover:theme-text-primary'
+                    }`}
+                  >
+                    <PlatformIcon id={p.id} className="w-3.5 h-3.5 hidden sm:inline" />
+                    <span>{p.shortLabel}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="guide-platform-active"
+                        transition={AERO_SPRING}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px]"
+                        style={{ backgroundColor: 'var(--accent-color)' }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] theme-accent-text hover:underline whitespace-nowrap"
+              >
+                Source
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        }
+      />
 
       {/* Active Platform Preview + Numbered Install Steps */}
       <AnimatePresence mode="wait">
