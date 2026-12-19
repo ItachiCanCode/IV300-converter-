@@ -122,18 +122,19 @@ To enable signed release APKs that update **v2.2** in-place, add these secrets u
 ├── .github/
 │   ├── ISSUE_TEMPLATE/         # Bug report, feature request & config
 │   ├── workflows/              # Release builder & GitHub Pages deployment
+│   ├── CODE_OF_CONDUCT.md      # Community standards
+│   ├── CONTRIBUTING.md         # Contribution & dev setup guide
+│   ├── SECURITY.md             # Vulnerability disclosure & hardening policy
 │   ├── dependabot.yml          # Automated npm, Gradle & Actions updates
 │   └── pull_request_template.md
 ├── android/                    # Universal Android app (API 24–36, Kotlin)
+├── archive/v1.0/               # Legacy v1.0 release archive
 ├── docs/assets/                # README hero banner & platform preview images
 ├── public/downloads/           # Versioned ZIPs, prebuilt v2.2 APK/AAB, MSI WiX files & SHA-256 manifests
 ├── src/                        # Interactive React + Vite web download portal
 ├── tests/                      # Python & real FFmpeg automated test suite (12 tests)
 ├── IV300Converter.pyw          # Universal desktop app (Windows / macOS / Linux)
 ├── CHANGELOG.md                # Release history
-├── CONTRIBUTING.md             # Contribution & dev setup guide
-├── CODE_OF_CONDUCT.md          # Community standards
-├── SECURITY.md                 # Vulnerability disclosure & hardening policy
 ├── LICENSE                     # MIT License + third-party notices
 ├── TERMS.md                    # Terms of Service
 └── PRIVACY.md                  # Privacy Policy
@@ -145,5 +146,5 @@ To enable signed release APKs that update **v2.2** in-place, add these secrets u
 
 - **License**: Released under the [MIT License](LICENSE).
 - **Terms & Privacy**: See [`TERMS.md`](TERMS.md) and [`PRIVACY.md`](PRIVACY.md) (also viewable in-app on Web, Windows, and Android).
-- **Security**: See [`SECURITY.md`](SECURITY.md) and verify downloads against [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
+- **Security**: See [`.github/SECURITY.md`](.github/SECURITY.md) and verify downloads against [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
 - **Third-Party Trademarks**: FFmpeg is licensed separately under LGPL/GPL. *Sony* and *HT-IV300* are trademarks of Sony Corporation; *Plex* is a trademark of Plex, Inc. This project is independent and unaffiliated with either company.
