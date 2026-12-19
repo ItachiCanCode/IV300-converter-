@@ -123,12 +123,31 @@
    SAFE-AREA TOP HEADER (PREVENTS OS NOTIFICATION SHADE TOUCH CONFLICT)
    ============================================================================ */
 .safe-top-rail {
-  padding-top: calc(env(safe-area-inset-top, 12px) + 12px);
+  padding-top: calc(env(safe-area-inset-top, 10px) + 10px);
 }
 
 @media (max-width: 768px) {
   .safe-top-rail {
-    padding-top: calc(env(safe-area-inset-top, 24px) + 16px);
+    padding-top: calc(env(safe-area-inset-top, 8px) + 8px);
+  }
+}
+
+.safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .safe-x {
+    padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .safe-x {
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
   }
 }
 

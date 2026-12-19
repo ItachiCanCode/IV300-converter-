@@ -1185,7 +1185,7 @@ export function AndroidApkPreview({
   return (
     <div
       data-testid="apk-phone-frame"
-      className="relative mx-auto w-full max-w-[392px] h-[810px] border theme-border rounded-[26px] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col select-none"
+      className="relative mx-auto w-full max-w-[392px] h-[680px] sm:h-[760px] lg:h-[810px] max-h-[86svh] min-h-[560px] border theme-border rounded-[24px] sm:rounded-[26px] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col select-none"
       style={{ backgroundColor: 'var(--app-canvas)' }}
     >
       {/* Theme-Adaptive Full-Viewport Animated Ambient Background */}

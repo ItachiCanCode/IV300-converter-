@@ -6,8 +6,8 @@ import {
   ChevronDown,
   Copy,
   Download,
+  ExternalLink,
   Monitor,
-  Play,
   RotateCcw,
   Settings,
   Smartphone,
@@ -37,6 +37,7 @@ import { SmoothQualitySlider } from './components/SmoothQualitySlider';
 import { ThemePerformanceSettings } from './components/ThemePerformanceSettings';
 import { VfdPanel } from './components/VfdPanel';
 import { LegalModal, type LegalTab } from './components/LegalModal';
+import { InstallationGuide } from './components/InstallationGuide';
 import {
   AERO_EASE,
   AERO_SPRING,
@@ -178,7 +179,7 @@ function VersionDownloadDropdown({
 }: {
   label: string;
   variant?: 'primary' | 'secondary';
-  align?: 'left' | 'right';
+  align?: 'left' | 'right' | 'right-sm';
   compact?: boolean;
   icon: React.ReactNode;
   groups: readonly DownloadVersionGroup[];
@@ -254,8 +255,12 @@ function VersionDownloadDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className={`absolute top-full mt-2 z-50 w-[290px] sm:w-[310px] sony-panel p-2 shadow-2xl ${
-              align === 'right' ? 'right-0' : 'left-0'
+            className={`absolute top-full mt-2 z-50 w-[min(310px,calc(100vw-2rem))] sony-panel p-2 shadow-2xl ${
+              align === 'right'
+                ? 'right-0'
+                : align === 'right-sm'
+                ? 'right-0 sm:left-0 sm:right-auto'
+                : 'left-0'
             }`}
             style={{
               backgroundColor: 'var(--app-surface)',
@@ -370,48 +375,36 @@ function loadDesktopConfig(): WorkbenchConfig {
   }
 }
 
-const TEST_MATRIX = [
-  {
-    suite: 'Plex Naming Parser',
-    scope: '18 movie & TV release filenames (years, dotted codecs, SxxExx)',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Resolution & HDR Matrix',
-    scope: '4K->1080p Lanczos, Always 1080p, 60fps L4.2, zscale+hable SDR',
-    status: 'PASSED',
-  },
-  {
-    suite: 'NVENC Fallback Chain',
-    scope: 'GPU FAST PATH -> GPU -> GPU - SW DECODE -> CPU x264 (crf+2)',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Audio Compatibility Matrix',
-    scope: 'AC3/EAC3/DTS (-strict -2), Convert+Keep default order, 5.1 upmix, dca_core',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Subtitle Matrix',
-    scope: 'mov_text->srt, UTF-16/CP1252 external .en/.hi, burn.ass (cwd=temp)',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Theme & Hardware Perf Engine',
-    scope: 'Sony/Apple Liquid Glass/Dark/Light tokens, Low-Extreme scoring & watchdog step-down',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Stop & Cleanup Guarantees',
-    scope: 'Subprocess termination, .part removal, empty created folder cleanup',
-    status: 'PASSED',
-  },
-  {
-    suite: 'Universal Android v2.3 Source / v2.2 Binary',
-    scope: 'Android 7.0–17 (minSdk 24, targetSdk 36), Play Protect hardened v2.3 source + R8 shrunk prebuilt v2.2 APK/AAB',
-    status: 'PASSED',
-  },
-];
+function resolveGithubRepoUrl(): string | null {
+  const configured = (import.meta.env.VITE_GITHUB_URL as string | undefined)?.trim();
+  if (configured && /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+/i.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const pagesMatch = /^([^.]+)\.github\.io$/i.exec(window.location.hostname);
+    if (pagesMatch) {
+      const repoSegment = window.location.pathname.split('/').filter(Boolean)[0];
+      if (repoSegment) {
+        return `https://github.com/${pagesMatch[1]}/${repoSegment}`;
+      }
+      return `https://github.com/${pagesMatch[1]}`;
+    }
+  }
+  return null;
+}
+
+function GithubMark({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+    </svg>
+  );
+}
 
 type WorkbenchTab = 'Video' | 'Audio' | 'Subtitles' | 'Output';
 
@@ -510,6 +503,8 @@ export default function App() {
     open: false,
     tab: 'license',
   });
+  const [githubNotice, setGithubNotice] = useState(false);
+  const githubUrl = useMemo(() => resolveGithubRepoUrl(), []);
   const [downloadState, setDownloadState] = useState<{
     status: 'loading' | 'ready' | 'error';
     filename: string;
@@ -675,19 +670,19 @@ export default function App() {
         {/* Desktop liquid organic cursor spotlight (zero React re-renders) */}
         <LiquidCursorField />
 
-        {/* Safe-Area Top Header Rail (Clear of Mobile Status Bar & Notification-Shade Gesture Zone) */}
-        <header className="sticky top-0 z-30 sony-brushed-rail safe-top-rail pb-2.5">
-          <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-[52px] flex items-center justify-between gap-2 sm:gap-6">
+        {/* Safe-Area Top Header Rail (Compact on Phones, Balanced on Tablets, Spacious on PC) */}
+        <header className="sticky top-0 z-30 sony-brushed-rail safe-top-rail pb-2 sm:pb-2.5">
+          <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x min-h-[48px] sm:min-h-[52px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
             <a
               href="#top"
-              className="text-[12px] sm:text-sm font-medium tracking-[0.12em] sm:tracking-[0.16em] uppercase theme-text-primary whitespace-nowrap shrink-0"
+              className="font-display text-[13px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase theme-text-primary whitespace-nowrap shrink-0"
             >
-              IV300 Converter
+              IV300<span className="hidden sm:inline"> Converter</span>
             </a>
 
             <nav
               aria-label="Primary sections"
-              className="hidden md:flex items-center gap-7 text-[11px] tracking-[0.11em] uppercase theme-text-secondary"
+              className="hidden md:flex items-center gap-5 lg:gap-7 text-[11px] tracking-[0.11em] uppercase theme-text-secondary"
             >
               <a
                 href="#xmb"
@@ -707,28 +702,45 @@ export default function App() {
               >
                 Guide
               </a>
-              <a
-                href="#tests"
-                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
-              >
-                Tests
-              </a>
+              {githubUrl ? (
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  <GithubMark className="w-3.5 h-3.5" />
+                  GitHub
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void playPs5Sound('select');
+                    setGithubNotice(true);
+                  }}
+                  className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer uppercase tracking-[0.11em]"
+                >
+                  <GithubMark className="w-3.5 h-3.5" />
+                  GitHub
+                </button>
+              )}
             </nav>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setSfxEnabled(setPs5SfxEnabled(!sfxEnabled))}
                 aria-pressed={sfxEnabled}
                 aria-label={sfxEnabled ? 'Mute PS5 sound effects' : 'Enable PS5 sound effects'}
-                className="sony-btn-secondary hidden sm:inline-flex items-center gap-1.5 px-3 h-[40px] text-[10px] tracking-[0.1em] uppercase whitespace-nowrap shrink-0 cursor-pointer"
+                className="sony-btn-secondary hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 h-[40px] text-[10px] tracking-[0.1em] uppercase whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {sfxEnabled ? (
                   <Volume2 className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
                   <VolumeX className="w-3.5 h-3.5 theme-text-muted" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span>{sfxEnabled ? 'PS5 SFX' : 'Muted'}</span>
+                <span className="hidden xl:inline">{sfxEnabled ? 'PS5 SFX' : 'Muted'}</span>
               </button>
 
               <VersionDownloadDropdown
@@ -741,7 +753,7 @@ export default function App() {
                 onSelect={handleVerifiedDownload}
               />
 
-              <div className="hidden lg:block">
+              <div className="hidden xl:block">
                 <VersionDownloadDropdown
                   label="Windows v2.3"
                   variant="secondary"
@@ -753,7 +765,7 @@ export default function App() {
                 />
               </div>
 
-              {/* Unobstructed 48x48px Settings Trigger (Safe from OS Top Gesture Zone) */}
+              {/* Unobstructed 44-48px Settings Trigger (Safe from OS Top Gesture Zone) */}
               <button
                 type="button"
                 data-testid="web-settings-btn"
@@ -762,7 +774,7 @@ export default function App() {
                   void playPs5Sound('select');
                   setWebSettingsOpen(true);
                 }}
-                className="sony-btn-secondary min-w-[48px] min-h-[48px] w-[48px] h-[48px] inline-flex items-center justify-center shrink-0 cursor-pointer"
+                className="sony-btn-secondary min-w-[44px] min-h-[44px] w-[44px] h-[44px] sm:min-w-[48px] sm:min-h-[48px] sm:w-[48px] sm:h-[48px] inline-flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <Settings className="w-5 h-5 theme-text-primary" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -773,7 +785,7 @@ export default function App() {
 
         <main
           id="top"
-          className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-10"
+          className="relative z-10 flex-1 max-w-6xl xl:max-w-7xl w-full mx-auto safe-x pt-5 sm:pt-7 pb-12 sm:pb-16 space-y-8 sm:space-y-10 lg:space-y-12"
         >
           {/* Bold Kinetic Hero Intro with Flowing Telemetry Contours, Dual-Line Parallax Title & Magnetic CTAs */}
           <section className="relative flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4 pb-4">
@@ -812,7 +824,7 @@ export default function App() {
                 <VersionDownloadDropdown
                   label="Download Windows"
                   variant="secondary"
-                  align="left"
+                  align="right-sm"
                   icon={<Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.65} aria-hidden="true" />}
                   groups={WINDOWS_VERSION_GROUPS}
                   onSelect={handleVerifiedDownload}
@@ -1532,103 +1544,15 @@ export default function App() {
 
           <ContourTrackDivider variant="b" />
 
-          {/* Operation Guide */}
+          {/* Device Installation Guide with Live Previews */}
           <AeroClipReveal>
-          <section id="files" className="sony-panel aero-panel-hover p-4 sm:p-5 space-y-4">
-            <div className="border-b theme-border pb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-medium">
-                Android &amp; Windows Operation Guide (v2.3)
-              </h2>
-              <span className="font-mono text-[10px] tracking-[0.08em] uppercase theme-text-secondary">
-                All versions available in top download menus
-              </span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs theme-text-secondary leading-relaxed">
-              <div>
-                <div className="flex items-center gap-2 text-[11px] tracking-[0.1em] uppercase theme-text-primary font-medium mb-1.5">
-                  <Smartphone className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.5} aria-hidden="true" />
-                  Universal Android v2.3
-                </div>
-                <p>
-                  Build <code className="theme-text-primary">IV300-Android-v2.3.zip</code> in Android Studio or via GitHub Actions (<code className="theme-text-primary">.github/workflows/build-release.yml</code>). Sign with the v2.2 keystore so one APK updates v2.2 in-place and fresh-installs for new users; the prebuilt <code className="theme-text-primary">v2.2</code> APK remains available for instant sideloading.
-                </p>
-              </div>
-              <div className="pt-4 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l theme-border">
-                <div className="flex items-center gap-2 text-[11px] tracking-[0.1em] uppercase theme-text-primary font-medium mb-1.5">
-                  <Play className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.5} aria-hidden="true" />
-                  Every Laptop &amp; PC (No Build)
-                </div>
-                <p>
-                  Extract the v2.3 zip: on Windows (x64, ARM64, x86) run <code className="theme-text-primary">run_without_building.bat</code>; on macOS or Linux run <code className="theme-text-primary">python3 IV300Converter.pyw</code> (auto-uses NVENC, Intel QSV, AMD AMF, Windows MF, Apple VideoToolbox, or CPU x264).
-                </p>
-              </div>
-              <div className="pt-4 md:pt-0 md:pl-5 border-t md:border-t-0 md:border-l theme-border">
-                <div className="flex items-center gap-2 text-[11px] tracking-[0.1em] uppercase theme-text-primary font-medium mb-1.5">
-                  <Terminal className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.5} aria-hidden="true" />
-                  Windows · .exe, .msi &amp; Cloud Builds
-                </div>
-                <p>
-                  Run <code className="theme-text-primary">build_exe.bat</code> for <code className="theme-text-primary">dist\IV300 Converter.exe</code> and <code className="theme-text-primary">build_msi.bat</code> for the WiX v4 <code className="theme-text-primary">.msi</code> installer—or push to GitHub to build all v2.3 Android &amp; Windows binaries automatically.
-                </p>
-              </div>
-            </div>
-          </section>
-          </AeroClipReveal>
-
-          <ContourTrackDivider variant="c" />
-
-          {/* Verification Matrix */}
-          <AeroClipReveal>
-          <section id="tests" className="sony-panel aero-panel-hover p-4 sm:p-5 space-y-4">
-            <div className="border-b theme-border pb-3">
-              <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-medium">
-                Automated Verification Matrix
-              </h2>
-              <p className="text-xs theme-text-secondary mt-1.5">
-                Verified locally in Linux with Python 3.11, real FFmpeg, full v2.2→v2.3 file/DataStore parity, and SHA-256 checksums across all 21 download files. GitHub Actions verifies the v2.2 APK signing certificate match automatically when keystore secrets are configured.{' '}
-                <span style={{ color: 'var(--app-warning-text)' }}>
-                  Notice: hardware NVENC/CUDA, Windows PyInstaller .exe / WiX .msi, and signed v2.3 APK/AAB binaries build via GitHub Actions or local Windows/Android Studio SDKs.
-                </span>
-              </p>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b theme-border text-[10px] tracking-[0.11em] uppercase theme-text-secondary">
-                    <th className="py-2 pr-4 font-normal">Suite</th>
-                    <th className="py-2 pr-4 font-normal">Coverage</th>
-                    <th className="py-2 font-normal text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y theme-border">
-                  {TEST_MATRIX.map((row, idx) => (
-                    <motion.tr
-                      key={row.suite}
-                      initial={manualPreset !== 'low' ? { opacity: 0, x: -16 } : false}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{ duration: 0.42, delay: Math.min(idx * 0.05, 0.35), ease: AERO_EASE }}
-                    >
-                      <td className="py-2.5 pr-4 theme-text-primary whitespace-nowrap font-medium">{row.suite}</td>
-                      <td className="py-2.5 pr-4 theme-text-secondary">{row.scope}</td>
-                      <td className="py-2.5 text-right whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] uppercase theme-accent-text font-semibold">
-                          <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-                          {row.status}
-                        </span>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+            <InstallationGuide onDownload={handleVerifiedDownload} githubUrl={githubUrl} />
           </AeroClipReveal>
         </main>
 
         {/* Footer */}
-        <footer className="relative z-10 border-t theme-border sony-brushed-rail">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-[10px] tracking-[0.12em] uppercase theme-text-secondary">
+        <footer className="relative z-10 border-t theme-border sony-brushed-rail pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-4 text-[10px] tracking-[0.12em] uppercase theme-text-secondary">
             <span>SONY HT-IV300 · H.264 HIGH@L4.1 · 1080P</span>
             <div className="flex flex-wrap items-center gap-4">
               <button
@@ -1668,8 +1592,52 @@ export default function App() {
               >
                 SHA-256
               </a>
+              {githubUrl ? (
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:theme-text-primary uppercase tracking-[0.12em]"
+                >
+                  <GithubMark className="w-3.5 h-3.5" />
+                  GitHub
+                  <ExternalLink className="w-2.5 h-2.5 opacity-70" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void playPs5Sound('select');
+                    setGithubNotice(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 hover:theme-text-primary cursor-pointer uppercase tracking-[0.12em]"
+                >
+                  <GithubMark className="w-3.5 h-3.5" />
+                  GitHub
+                </button>
+              )}
             </div>
           </div>
+          {githubNotice && !githubUrl && (
+            <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x pb-4">
+              <div
+                className="rounded-[8px] border theme-border px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] theme-text-secondary"
+                style={{ backgroundColor: 'var(--app-surface-raised)' }}
+              >
+                <span>
+                  GitHub link auto-activates on GitHub Pages (<code className="theme-text-primary">*.github.io/repo</code>), or set <code className="theme-text-primary">VITE_GITHUB_URL</code> to your repository URL.
+                </span>
+                <button
+                  type="button"
+                  aria-label="Dismiss GitHub link notice"
+                  onClick={() => setGithubNotice(false)}
+                  className="p-1 hover:theme-text-primary cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </footer>
 
         {/* Web Settings Modal (Themes + Per-Theme Customizer + Hardware CPU/GPU Performance Presets + PS5 SFX) */}
@@ -1815,7 +1783,7 @@ export default function App() {
         {downloadState && (
           <div
             aria-live="polite"
-            className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-5 sm:max-w-lg z-50 sony-panel p-3.5 space-y-2.5"
+            className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-x-auto sm:right-5 sm:max-w-lg z-50 sony-panel p-3.5 space-y-2.5"
             style={{ borderColor: 'var(--accent-color)' }}
           >
             <div className="flex items-start justify-between gap-3">

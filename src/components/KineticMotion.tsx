@@ -226,7 +226,7 @@ export function LaunchCurtain() {
           height="34"
           viewBox="0 0 260 34"
           fill="none"
-          className="overflow-visible"
+          className="max-w-[78vw] overflow-visible"
         >
           <path
             d="M4 26 C56 26, 84 6, 130 16 C176 26, 204 6, 256 8"
@@ -343,16 +343,25 @@ export function KineticLineReveal({
  */
 export function KineticHeroTitle() {
   const canAnimate = useCanAnimateRich();
+  const [isCompact, setIsCompact] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsCompact(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
   const { scrollY } = useScroll();
-  const xLine1 = useTransform(scrollY, [0, 520], [0, -56]);
-  const xLine2 = useTransform(scrollY, [0, 520], [0, 64]);
+  const xLine1 = useTransform(scrollY, [0, 520], [0, isCompact ? -18 : -56]);
+  const xLine2 = useTransform(scrollY, [0, 520], [0, isCompact ? 20 : 64]);
 
   return (
     <h1 className="font-display font-extrabold tracking-[-0.045em] leading-[0.94] uppercase select-none">
       <KineticLineReveal delay={0.58}>
         <motion.span
           style={canAnimate ? { x: xLine1 } : undefined}
-          className="block text-[clamp(2.85rem,7.2vw,5.4rem)] theme-text-primary will-change-transform"
+          className="block text-[clamp(2.5rem,7.2vw,5.4rem)] theme-text-primary will-change-transform"
         >
           IV300
         </motion.span>
@@ -360,7 +369,7 @@ export function KineticHeroTitle() {
       <KineticLineReveal delay={0.68}>
         <motion.span
           style={canAnimate ? { x: xLine2 } : undefined}
-          className="block text-[clamp(2.6rem,6.6vw,4.9rem)] hero-stroke-text will-change-transform"
+          className="block text-[clamp(2.25rem,6.6vw,4.9rem)] hero-stroke-text will-change-transform"
         >
           Converter
         </motion.span>
@@ -502,7 +511,7 @@ export function ScrollScrubBand({
     >
       <motion.div
         style={{ x, skewX }}
-        className="flex w-max items-center gap-8 whitespace-nowrap font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] will-change-transform"
+        className="flex w-max items-center gap-6 sm:gap-8 whitespace-nowrap font-display text-lg sm:text-3xl lg:text-4xl font-extrabold uppercase tracking-[-0.03em] will-change-transform"
       >
         <span className="theme-text-primary">{text}</span>
         <span className="hero-stroke-text">{text}</span>
