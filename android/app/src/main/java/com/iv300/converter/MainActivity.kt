@@ -191,28 +191,55 @@ class MainActivity : AppCompatActivity() {
     private fun applySafeAreaInsets() {
         val density = resources.displayMetrics.density
         val extraTopPx = (16f * density).toInt()
-        val baseHorizPx = (16f * density).toInt()
+        val baseHorizPx = resources.getDimensionPixelSize(R.dimen.header_padding_h)
         val baseBottomHeaderPx = (10f * density).toInt()
         val baseBottomRailPx = (7f * density).toInt()
-        val baseHorizRailPx = (14f * density).toInt()
+        val baseHorizRailPx = resources.getDimensionPixelSize(R.dimen.content_padding_h)
+        val baseTopScrollPx = (12f * density).toInt()
+        val baseBottomScrollPx = (18f * density).toInt()
+        val maxContentWidthPx = (920f * density).toInt()
 
         val headerRail = findViewById<View>(R.id.topHeaderRail)
+        val mainScroll = findViewById<View>(R.id.mainScrollView)
         val bottomRail = findViewById<View>(R.id.bottomTransportRail)
 
+        fun applyCenteredHorizPadding(v: View, basePx: Int, insetLeft: Int, insetRight: Int, top: Int, bottom: Int) {
+            val extraSide = ((v.width - maxContentWidthPx) / 2).coerceAtLeast(0)
+            v.setPadding(
+                basePx + insetLeft + extraSide,
+                top,
+                basePx + insetRight + extraSide,
+                bottom
+            )
+        }
+
+        val insetTypes = WindowInsetsCompat.Type.statusBars() or
+            WindowInsetsCompat.Type.displayCutout() or
+            WindowInsetsCompat.Type.navigationBars()
+
         ViewCompat.setOnApplyWindowInsetsListener(headerRail) { v, insets ->
-            val sysTop = insets.getInsets(
-                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
-            ).top
-            v.setPadding(baseHorizPx, sysTop + extraTopPx, baseHorizPx, baseBottomHeaderPx)
+            val bars = insets.getInsets(insetTypes)
+            applyCenteredHorizPadding(v, baseHorizPx, bars.left, bars.right, bars.top + extraTopPx, baseBottomHeaderPx)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(mainScroll) { v, insets ->
+            val bars = insets.getInsets(insetTypes)
+            applyCenteredHorizPadding(v, baseHorizRailPx, bars.left, bars.right, baseTopScrollPx, baseBottomScrollPx)
             insets
         }
         ViewCompat.setOnApplyWindowInsetsListener(bottomRail) { v, insets ->
-            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.setPadding(baseHorizRailPx, baseBottomRailPx, baseHorizRailPx, baseBottomRailPx + navBottom)
+            val bars = insets.getInsets(insetTypes)
+            applyCenteredHorizPadding(v, baseHorizRailPx, bars.left, bars.right, baseBottomRailPx, baseBottomRailPx + bars.bottom)
             insets
         }
-        ViewCompat.requestApplyInsets(headerRail)
-        ViewCompat.requestApplyInsets(bottomRail)
+        listOf(headerRail, mainScroll, bottomRail).forEach { target ->
+            target.addOnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if ((right - left) != (oldRight - oldLeft)) {
+                    ViewCompat.requestApplyInsets(v)
+                }
+            }
+            ViewCompat.requestApplyInsets(target)
+        }
     }
 
     /**

@@ -6437,14 +6437,24 @@ class IV300ConverterApp:
         except Exception:
             screen_w, screen_h = 1440, 900
 
-        max_w = max(640, screen_w - 40)
-        max_h = max(440, screen_h - 60)
-        win_w = min(1160, max_w, max(940, screen_w - 80))
-        win_h = min(840, max_h, max(660, screen_h - 60))
-        x = max(12, (screen_w - win_w) // 2)
-        y = max(10, (screen_h - win_h) // 2)
+        # Safe HiDPI scaling hint for macOS Retina & Linux HiDPI displays
+        if not is_windows():
+            try:
+                px_per_inch = float(self.root.winfo_fpixels("1i"))
+                scale = max(1.0, min(2.2, px_per_inch / 72.0 if sys.platform == "darwin" else px_per_inch / 96.0))
+                if scale > 1.1:
+                    self.root.tk.call("tk", "scaling", scale)
+            except Exception:
+                pass
+
+        max_w = max(640, screen_w - 32)
+        max_h = max(440, screen_h - 56)
+        win_w = min(1160, max_w, max(880, screen_w - 64))
+        win_h = min(840, max_h, max(620, screen_h - 56))
+        x = max(8, (screen_w - win_w) // 2)
+        y = max(8, (screen_h - win_h) // 2)
         self.root.geometry(f"{win_w}x{win_h}+{x}+{y}")
-        self.root.minsize(min(840, win_w), min(580, win_h))
+        self.root.minsize(min(760, win_w), min(540, win_h))
 
         # Set icon if present next to script/exe or inside PyInstaller _MEIPASS bundle
         ico_candidates = [get_app_base_dir() / "iv300.ico"]

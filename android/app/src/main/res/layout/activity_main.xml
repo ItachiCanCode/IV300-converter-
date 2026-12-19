@@ -32,7 +32,7 @@
             android:background="#EA07090E"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="@dimen/header_padding_h"
             android:paddingTop="16dp"
             android:paddingBottom="10dp">
 
@@ -44,7 +44,7 @@
                 android:letterSpacing="0.14"
                 android:text="IV300 CONVERTER"
                 android:textColor="@color/silver_text"
-                android:textSize="13.5sp" />
+                android:textSize="@dimen/app_title_size" />
 
             <ImageButton
                 android:id="@+id/btnOpenSettings"
@@ -67,11 +67,12 @@
 
         <!-- Decluttered Material 3 Scrollable Workbench Body -->
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/mainScrollView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="@dimen/content_padding_h"
             android:paddingTop="12dp"
             android:paddingBottom="18dp">
 
@@ -80,11 +81,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Sony HT-IV300 Front-Panel VFD Display Cavity (116dp for 4 clean non-overlapping rows) -->
+                <!-- Sony HT-IV300 Front-Panel VFD Display Cavity (scales cleanly on phones, tablets & Chromebooks) -->
                 <com.iv300.converter.ui.VfdPanelView
                     android:id="@+id/vfdPanel"
                     android:layout_width="match_parent"
-                    android:layout_height="116dp" />
+                    android:layout_height="@dimen/vfd_height" />
 
                 <!-- PROMINENT PRIMARY CALL-TO-ACTION: Material 3 Hero Upload Card -->
                 <com.google.android.material.card.MaterialCardView
@@ -107,7 +108,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPrimaryUpload"
                             android:layout_width="match_parent"
-                            android:layout_height="58dp"
+                            android:layout_height="@dimen/hero_button_height"
                             android:letterSpacing="0.09"
                             android:text="UPLOAD VIDEOS"
                             android:textColor="#040507"

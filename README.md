@@ -48,7 +48,7 @@ All packages are stored in [`public/downloads/`](public/downloads/) with SHA-256
 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Windows ARM64 (Snapdragon X) | 296 KB | Portable Python app + `.exe` & WiX v4 `.msi` builder + legal docs |
 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Windows x86 (32-bit) | 296 KB | Portable Python app + `.exe` & WiX v4 `.msi` builder + legal docs |
 | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal (Windows / macOS / Linux) | 295 KB | Auto-detects OS & CPU architecture |
-| [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android 7.0–17 Source (API 24–36) | 329 KB | Play Protect hardened source for APK / AAB builds |
+| [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android 7.0–17 Source (API 24–36) | 330 KB | Play Protect hardened source for APK / AAB builds |
 | [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk) | Android 7.0–17 (Prebuilt v2.2) | 2.8 MB | Signed v2.2 sideload APK (APK Signature Scheme v2) |
 | [`IV300-Converter-v2.2-playstore.aab`](public/downloads/IV300-Converter-v2.2-playstore.aab) | Android Play Store (Prebuilt v2.2) | 4.0 MB | Signed v2.2 App Bundle |
 

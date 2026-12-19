@@ -14,8 +14,8 @@
       "size": 335363
     },
     "IV300-Android-v2.3.zip": {
-      "sha256": "cc23825c4f9863f43ec3b231be5bfa973a247dd947cf559235b7fbfe62fc7790",
-      "size": 336690
+      "sha256": "98ef2f18f6f76a728d8b3fd07374f840105646e3220fc59c22a6c17e0415bf0e",
+      "size": 337991
     },
     "IV300-Converter-v2.0.apk": {
       "sha256": "fedcdda90d94b0bbf6694ac985480de361f2b34ef0ea01d1a1b17bcf83bc0787",
@@ -46,24 +46,24 @@
       "size": 300377
     },
     "IV300-Converter-v2.3-win-arm64.zip": {
-      "sha256": "e5258c8c9c5aebadecd78953cf7cb37a796b3fb893b3a64769f31d933583b15b",
-      "size": 302593
+      "sha256": "b9bddda051fc8cefd7f86577d8dbb02ae9c3f9df292127b917606dda4f948f51",
+      "size": 302758
     },
     "IV300-Converter-v2.3-win-x64.zip": {
-      "sha256": "94f56c0913bd78b0221a0c2833873b71b52c364943303e3a772fa32b557b3d64",
-      "size": 302619
+      "sha256": "cbd1a2b782214c136391f2279507ad8ec3b81181ffcb26291bbc82a76fc14f78",
+      "size": 302784
     },
     "IV300-Converter-v2.3-win-x86.zip": {
-      "sha256": "8c7f0a949a51d77bc1ee512b8c63650bbe89febc4e45992a74d246fdd7954198",
-      "size": 302595
+      "sha256": "73dccb3c51b5cfd6bd34898c7ea44b544fccc7ee339c0bddbc403ed63e23b35d",
+      "size": 302760
     },
     "IV300-Converter.zip": {
-      "sha256": "c1755af28855ead75d053ff003041cb154f614b51ac1e4c73c975860238fc94c",
-      "size": 302215
+      "sha256": "e506a82d93a87130caec894752dce90d0524d09559a2c7ad75475e33eeb67841",
+      "size": 302380
     },
     "IV300Converter.pyw": {
-      "sha256": "93422a2258fe4ec426b952cd22c90da403233caac7a3df46790df4717c50f4af",
-      "size": 632881
+      "sha256": "ffc4b025f9694fb4d990dc14e08a438411424bcf99908be833c4b4cf490c35ec",
+      "size": 633327
     },
     "IV300Converter.wxs": {
       "sha256": "9e760aac8fc84d3755dccf7feb48805a65cc31e26ae9980b24307c5f4a349219",
