@@ -3,8 +3,8 @@
 
 ## Affected Platforms
 - [ ] Android (`android/`)
-- [ ] Desktop (`IV300Converter.pyw` / Windows / macOS / Linux)
-- [ ] Web Portal (`src/`)
+- [ ] Desktop (`desktop/` / Windows / macOS / Linux)
+- [ ] Web Portal (`web/`)
 - [ ] Packaging / Installer / CI (`.github/`, `public/downloads/`)
 - [ ] Docs / Legal
 

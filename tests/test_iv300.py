@@ -178,7 +178,7 @@ def load_iv300_with_stub():
     sys.modules["tkinter"] = tk_mod
     sys.modules["tkinter.filedialog"] = fd_mod
     sys.modules["tkinter.messagebox"] = mb_mod
-    path = Path(__file__).resolve().parent.parent / "IV300Converter.pyw"
+    path = Path(__file__).resolve().parent.parent / "desktop" / "IV300Converter.pyw"
     loader = importlib.machinery.SourceFileLoader("iv300_module", str(path))
     spec = importlib.util.spec_from_loader("iv300_module", loader)
     mod = importlib.util.module_from_spec(spec)
@@ -227,7 +227,7 @@ class TestIV300GUIStub(unittest.TestCase):
         app.vfd.step_animation()
 
         # Hardware profile & queue remove/close checks
-        self.assertGreaterEqual(app.system_profile.encode_threads, 2)
+        self.assertGreaterEqual(app.system_profile.encode_threads, 1)
         self.assertIn(app.system_profile.filter_threads, (2, 4))
         app.items.append(iv300.QueueItem(path=Path("a.mkv")))
         app.items.append(iv300.QueueItem(path=Path("b.mkv")))

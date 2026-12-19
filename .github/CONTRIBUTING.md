@@ -15,8 +15,8 @@ npm run build     # Production build -> dist/
 ### Desktop App (Windows / macOS / Linux)
 Requires Python 3.10+ (with `tkinter`) and FFmpeg:
 ```bash
-python3 IV300Converter.pyw
-python3 -m py_compile IV300Converter.pyw
+python3 desktop/IV300Converter.pyw
+python3 -m py_compile desktop/IV300Converter.pyw
 python3 -m unittest discover -s tests -v
 ```
 

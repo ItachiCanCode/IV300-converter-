@@ -78,17 +78,17 @@ All packages are stored in [`public/downloads/`](public/downloads/) with SHA-256
 ### Windows (No Build Needed)
 1. Download and extract your Windows v2.3 zip (`x64`, `ARM64`, or `x86`).
 2. Ensure Python 3.10+ (from [python.org](https://www.python.org/downloads/) with **"tcl/tk and IDLE"** checked) is installed.
-3. Double-click `run_without_building.bat` (or `IV300Converter.pyw`). First launch offers a one-click HTTPS FFmpeg download on x64 & ARM64.
+3. Double-click `desktop/run_without_building.bat` (or `desktop/IV300Converter.pyw`). First launch offers a one-click HTTPS FFmpeg download on x64 & ARM64.
 
 ### Windows (Build Standalone `.exe` & `.msi`)
-1. Run `build_exe.bat` → creates `dist\IV300 Converter.exe`.
-2. Run `build_msi.bat` (requires .NET 8 SDK + WiX v4) → creates `dist\IV300-Converter-v2.3-win-<arch>.msi`.
+1. Run `desktop/build_exe.bat` → creates `desktop/dist/IV300 Converter.exe`.
+2. Run `desktop/build_msi.bat` (requires .NET 8 SDK + WiX v4) → creates `desktop/dist/IV300-Converter-v2.3-win-<arch>.msi`.
 
 ### macOS & Linux Laptops / PCs
 1. Install Python 3.10+ (`tkinter`) and FFmpeg:
    - **macOS**: `brew install ffmpeg python-tk`
    - **Ubuntu / Debian**: `sudo apt install ffmpeg python3-tk`
-2. Run `python3 IV300Converter.pyw`.
+2. Run `python3 desktop/IV300Converter.pyw`.
 
 ### Android (`v2.3.0`)
 1. Extract `IV300-Android-v2.3.zip` (or open `android/`) in Android Studio with JDK 17.
@@ -128,12 +128,12 @@ To enable signed release APKs that update **v2.2** in-place, add these secrets u
 │   ├── dependabot.yml          # Automated npm, Gradle & Actions updates
 │   └── pull_request_template.md
 ├── android/                    # Universal Android app (API 24–36, Kotlin)
+├── desktop/                    # Python/Tkinter app and Windows packaging files
 ├── archive/v1.0/               # Legacy v1.0 release archive
 ├── docs/assets/                # README hero banner & platform preview images
 ├── public/downloads/           # Versioned ZIPs, prebuilt v2.2 APK/AAB, MSI WiX files & SHA-256 manifests
-├── src/                        # Interactive React + Vite web download portal
+├── web/src/                    # Interactive React + Vite web download portal
 ├── tests/                      # Python & real FFmpeg automated test suite (12 tests)
-├── IV300Converter.pyw          # Universal desktop app (Windows / macOS / Linux)
 ├── CHANGELOG.md                # Release history
 ├── LICENSE                     # MIT License + third-party notices
 ├── TERMS.md                    # Terms of Service
