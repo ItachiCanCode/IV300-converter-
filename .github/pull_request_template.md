@@ -4,7 +4,7 @@
 ## Affected Platforms
 - [ ] Android (`android/`)
 - [ ] Desktop (`desktop/` / Windows / macOS / Linux)
-- [ ] Web Portal (`web/`)
+- [ ] Web Portal (`src/`)
 - [ ] Packaging / Installer / CI (`.github/`, `public/downloads/`)
 - [ ] Docs / Legal
 

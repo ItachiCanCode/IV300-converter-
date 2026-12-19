@@ -166,10 +166,15 @@ jobs:
           dotnet tool install --global wix --version 4.*
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           wix extension add -g WixToolset.UI.wixext/4.*
-          wix build IV300Converter.wxs `
-            -ext WixToolset.UI.wixext `
-            -arch x64 `
-            -o "dist\IV300-Converter-v2.3-win-x64.msi"
+          Copy-Item ..\LICENSE, ..\TERMS.md, ..\PRIVACY.md, ..\README.md . -Force
+          try {
+            wix build IV300Converter.wxs `
+              -ext WixToolset.UI.wixext `
+              -arch x64 `
+              -o "dist\IV300-Converter-v2.3-win-x64.msi"
+          } finally {
+            Remove-Item LICENSE, TERMS.md, PRIVACY.md, README.md -ErrorAction SilentlyContinue
+          }
           if (-not (Test-Path "dist\IV300-Converter-v2.3-win-x64.msi")) {
             throw "Expected dist\IV300-Converter-v2.3-win-x64.msi was not created."
           }

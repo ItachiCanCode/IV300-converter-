@@ -131,8 +131,8 @@ To enable signed release APKs that update **v2.2** in-place, add these secrets u
 ├── desktop/                    # Python/Tkinter app and Windows packaging files
 ├── archive/v1.0/               # Legacy v1.0 release archive
 ├── docs/assets/                # README hero banner & platform preview images
-├── public/downloads/           # Versioned ZIPs, prebuilt v2.2 APK/AAB, MSI WiX files & SHA-256 manifests
-├── web/src/                    # Interactive React + Vite web download portal
+├── public/downloads/           # Versioned ZIPs, prebuilt v2.2 APK/AAB & SHA-256 manifests
+├── src/                        # Interactive React + Vite web download portal
 ├── tests/                      # Python & real FFmpeg automated test suite (12 tests)
 ├── CHANGELOG.md                # Release history
 ├── LICENSE                     # MIT License + third-party notices

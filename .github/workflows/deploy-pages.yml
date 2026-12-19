@@ -28,11 +28,9 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies
-        working-directory: web
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Build web app
-        working-directory: web
         run: npm run build
 
       - name: Configure GitHub Pages
@@ -41,7 +39,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/dist
+          path: dist
 
   deploy:
     needs: build

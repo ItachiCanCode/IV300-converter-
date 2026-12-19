@@ -6,7 +6,6 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    publicDir: path.resolve(import.meta.dirname, '../public'),
     plugins: [
       react(),
       tailwindcss(),
@@ -72,7 +71,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(import.meta.dirname, 'src'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     build: {
