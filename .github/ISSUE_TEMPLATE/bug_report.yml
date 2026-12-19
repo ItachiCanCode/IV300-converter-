@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a bug on Android, Windows, macOS, Linux, or Web
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android (All phones / tablets / foldables / Chromebooks)
+        - Windows (x64)
+        - Windows (ARM64)
+        - Windows (x86 32-bit)
+        - macOS (Apple Silicon / Intel)
+        - Linux
+        - Web Download Portal
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      placeholder: "e.g., v2.3.0 or v2.2.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / CPU / GPU / OS Version
+      placeholder: "e.g., Android 15 (arm64-v8a), Windows 11 x64, macOS 15 M3"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open IV300 Converter
+        2. Select video file...
+        3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots (Optional)
+      description: Please remove any personal file paths, tokens, or private info before pasting.
+      render: text

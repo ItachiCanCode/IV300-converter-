@@ -2,6 +2,15 @@ name: Build IV300 Converter v2.3 Releases
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub Release with all packages and binaries"
+        type: boolean
+        default: true
+      release_tag:
+        description: "Release tag name (e.g. v2.3.0)"
+        type: string
+        default: "v2.3.0"
   push:
     branches:
       - main
@@ -188,11 +197,14 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [android, windows]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
@@ -205,14 +217,26 @@ jobs:
           name: iv300-windows-v2.3-x64
           path: release-assets
 
-      - name: Combine SHA-256 checksums
+      - name: Include portable v2.3 packages & legal docs
+        run: |
+          cp public/downloads/IV300-Converter-v2.3-win-x64.zip release-assets/
+          cp public/downloads/IV300-Converter-v2.3-win-arm64.zip release-assets/
+          cp public/downloads/IV300-Converter-v2.3-win-x86.zip release-assets/
+          cp public/downloads/IV300-Converter.zip release-assets/
+          cp public/downloads/IV300-Android-v2.3.zip release-assets/
+          cp LICENSE TERMS.md PRIVACY.md release-assets/
+
+      - name: Generate combined SHA-256 checksums
         working-directory: release-assets
         run: |
-          cat SHA256SUMS-android.txt SHA256SUMS-windows.txt > SHA256SUMS.txt
-          rm -f SHA256SUMS-android.txt SHA256SUMS-windows.txt
+          rm -f SHA256SUMS-android.txt SHA256SUMS-windows.txt SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          name: "IV300 Converter ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}"
           files: release-assets/*
           generate_release_notes: true

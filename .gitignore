@@ -10,3 +10,8 @@ coverage/
 *.keystore
 android/.gradle/
 android/app/build/
+android/local.properties
+android/keystore.properties
+*.p12
+__pycache__/
+*.pyc

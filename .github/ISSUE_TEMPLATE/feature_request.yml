@@ -1,0 +1,27 @@
+name: Feature Request
+description: Suggest an improvement for IV300 Converter
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Android App
+        - Desktop App (Windows / macOS / Linux)
+        - Web Download Portal
+        - FFmpeg / Codec Pipeline
+        - Packaging / MSI / CI
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why is this helpful?
