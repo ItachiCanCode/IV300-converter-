@@ -375,7 +375,9 @@ function loadDesktopConfig(): WorkbenchConfig {
   }
 }
 
-function resolveGithubRepoUrl(): string | null {
+const DEFAULT_GITHUB_REPO_URL = 'https://github.com/ItachiCanCode/IV300-converter-';
+
+function resolveGithubRepoUrl(): string {
   const configured = (import.meta.env.VITE_GITHUB_URL as string | undefined)?.trim();
   if (configured && /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+/i.test(configured)) {
     return configured.replace(/\/+$/, '');
@@ -387,10 +389,9 @@ function resolveGithubRepoUrl(): string | null {
       if (repoSegment) {
         return `https://github.com/${pagesMatch[1]}/${repoSegment}`;
       }
-      return `https://github.com/${pagesMatch[1]}`;
     }
   }
-  return null;
+  return DEFAULT_GITHUB_REPO_URL;
 }
 
 function GithubMark({ className = 'w-3.5 h-3.5' }: { className?: string }) {
@@ -503,7 +504,6 @@ export default function App() {
     open: false,
     tab: 'license',
   });
-  const [githubNotice, setGithubNotice] = useState(false);
   const githubUrl = useMemo(() => resolveGithubRepoUrl(), []);
   const [downloadState, setDownloadState] = useState<{
     status: 'loading' | 'ready' | 'error';
@@ -702,29 +702,15 @@ export default function App() {
               >
                 Guide
               </a>
-              {githubUrl ? (
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
-                >
-                  <GithubMark className="w-3.5 h-3.5" />
-                  GitHub
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void playPs5Sound('select');
-                    setGithubNotice(true);
-                  }}
-                  className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer uppercase tracking-[0.11em]"
-                >
-                  <GithubMark className="w-3.5 h-3.5" />
-                  GitHub
-                </button>
-              )}
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+              >
+                <GithubMark className="w-3.5 h-3.5" />
+                GitHub
+              </a>
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -1592,52 +1578,18 @@ export default function App() {
               >
                 SHA-256
               </a>
-              {githubUrl ? (
-                <a
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:theme-text-primary uppercase tracking-[0.12em]"
-                >
-                  <GithubMark className="w-3.5 h-3.5" />
-                  GitHub
-                  <ExternalLink className="w-2.5 h-2.5 opacity-70" aria-hidden="true" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void playPs5Sound('select');
-                    setGithubNotice(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 hover:theme-text-primary cursor-pointer uppercase tracking-[0.12em]"
-                >
-                  <GithubMark className="w-3.5 h-3.5" />
-                  GitHub
-                </button>
-              )}
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:theme-text-primary uppercase tracking-[0.12em]"
+              >
+                <GithubMark className="w-3.5 h-3.5" />
+                GitHub
+                <ExternalLink className="w-2.5 h-2.5 opacity-70" aria-hidden="true" />
+              </a>
             </div>
           </div>
-          {githubNotice && !githubUrl && (
-            <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x pb-4">
-              <div
-                className="rounded-[8px] border theme-border px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px] theme-text-secondary"
-                style={{ backgroundColor: 'var(--app-surface-raised)' }}
-              >
-                <span>
-                  GitHub link auto-activates on GitHub Pages (<code className="theme-text-primary">*.github.io/repo</code>), or set <code className="theme-text-primary">VITE_GITHUB_URL</code> to your repository URL.
-                </span>
-                <button
-                  type="button"
-                  aria-label="Dismiss GitHub link notice"
-                  onClick={() => setGithubNotice(false)}
-                  className="p-1 hover:theme-text-primary cursor-pointer shrink-0"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          )}
         </footer>
 
         {/* Web Settings Modal (Themes + Per-Theme Customizer + Hardware CPU/GPU Performance Presets + PS5 SFX) */}
