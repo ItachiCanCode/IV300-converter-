@@ -419,6 +419,60 @@ input[type="range"].sony-slider::-moz-range-thumb {
   animation: ambientOrbFloatC calc(23s * var(--perf-anim-duration-scale)) ease-in-out infinite;
 }
 
+/* Organic liquid blob cursor morph (compositor-friendly radial aura) */
+@keyframes liquidBlobMorph {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+  33% { border-radius: 61% 39% 46% 54% / 58% 36% 64% 42%; }
+  66% { border-radius: 38% 62% 52% 48% / 48% 63% 37% 52%; }
+}
+
+.liquid-blob-cursor {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: liquidBlobMorph 9s ease-in-out infinite;
+}
+
+/* Crisp aerodynamic nav underline wipe */
+.nav-aero-link {
+  position: relative;
+}
+.nav-aero-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: var(--accent-color);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-aero-link:hover::after,
+.nav-aero-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Crisp hover lift for primary interactive showcase panels */
+.aero-panel-hover {
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.aero-panel-hover:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Freeze ambient motion cleanly on Low preset, hidden tab, or OS prefers-reduced-motion */
 :root[data-perf="low"] .xmb-ribbon-flow,
 :root[data-perf="low"] .xmb-ribbon-flow-alt,
@@ -426,12 +480,14 @@ input[type="range"].sony-slider::-moz-range-thumb {
 :root[data-perf="low"] .ambient-orb-a,
 :root[data-perf="low"] .ambient-orb-b,
 :root[data-perf="low"] .ambient-orb-c,
+:root[data-perf="low"] .liquid-blob-cursor,
 html.doc-hidden .xmb-ribbon-flow,
 html.doc-hidden .xmb-ribbon-flow-alt,
 html.doc-hidden .xmb-crystal-twinkle,
 html.doc-hidden .ambient-orb-a,
 html.doc-hidden .ambient-orb-b,
-html.doc-hidden .ambient-orb-c {
+html.doc-hidden .ambient-orb-c,
+html.doc-hidden .liquid-blob-cursor {
   animation-play-state: paused !important;
 }
 
@@ -441,8 +497,12 @@ html.doc-hidden .ambient-orb-c {
   .xmb-crystal-twinkle,
   .ambient-orb-a,
   .ambient-orb-b,
-  .ambient-orb-c {
+  .ambient-orb-c,
+  .liquid-blob-cursor {
     animation: none !important;
+  }
+  .aero-panel-hover:hover {
+    transform: none !important;
   }
   * {
     transition-duration: 0.01ms !important;

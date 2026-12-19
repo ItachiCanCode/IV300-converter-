@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useThemePerf } from '../context/ThemePerfContext';
 
 /**
@@ -13,6 +14,10 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
   const { theme, configs, presetSpec } = useThemePerf();
   const isStatic = !presetSpec.animateBackground;
   const orbCount = presetSpec.bgOrbCount;
+  const { scrollYProgress } = useScroll();
+  const parallaxFar = useTransform(scrollYProgress, [0, 1], [0, -72]);
+  const parallaxNear = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const waveScale = useTransform(scrollYProgress, [0, 0.6, 1], [1, 1.06, 1.1]);
 
   if (theme === 'apple') {
     return (
@@ -25,6 +30,10 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
         }}
       >
         {/* Multi-layered liquid aurora light orbs that shine vividly through Apple Liquid Glass */}
+        <motion.div
+          className="absolute inset-0 will-change-transform"
+          style={isStatic ? undefined : { y: parallaxFar, scale: waveScale }}
+        >
         <div
           className={isStatic ? 'absolute' : 'absolute ambient-orb-a'}
           style={{
@@ -86,6 +95,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
             }}
           />
         )}
+        </motion.div>
       </div>
     );
   }
@@ -99,7 +109,10 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
         style={{ backgroundColor: 'var(--dark-canvas-bg)' }}
       >
         {!oled ? (
-          <>
+          <motion.div
+            className="absolute inset-0 will-change-transform"
+            style={isStatic ? undefined : { y: parallaxFar }}
+          >
             <div
               className={isStatic ? 'absolute' : 'absolute ambient-orb-a'}
               style={{
@@ -128,7 +141,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
                   'radial-gradient(circle, rgba(var(--accent-rgb), 0.10) 0%, rgba(15, 23, 42, 0.14) 52%, rgba(0,0,0,0) 74%)',
               }}
             />
-          </>
+          </motion.div>
         ) : (
           /* Pure OLED Black (#000000) with minimal floating accent micro-particles */
           <svg
@@ -169,6 +182,10 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         style={{ backgroundColor: 'var(--light-canvas-bg)' }}
+      >
+      <motion.div
+        className="absolute inset-0 will-change-transform"
+        style={isStatic ? undefined : { y: parallaxFar }}
       >
         <div
           className={isStatic ? 'absolute' : 'absolute ambient-orb-a'}
@@ -214,6 +231,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
             }}
           />
         )}
+      </motion.div>
       </div>
     );
   }
@@ -224,12 +242,16 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#000000]"
     >
-      <svg
+      <motion.svg
         viewBox="0 0 1600 900"
         preserveAspectRatio="xMidYMid slice"
         shapeRendering="geometricPrecision"
-        className="w-full h-full"
-        style={{ opacity: 'calc(0.35 + var(--xmb-wave-intensity) * 0.65)' }}
+        className="w-full h-full will-change-transform"
+        style={{
+          opacity: 'calc(0.35 + var(--xmb-wave-intensity) * 0.65)',
+          y: isStatic ? 0 : parallaxFar,
+          scale: isStatic ? 1 : waveScale,
+        }}
       >
         <defs>
           <radialGradient id="crysGlowTop" cx="72%" cy="22%" r="55%">
@@ -272,7 +294,10 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
           />
         </g>
 
-        <g className={isStatic ? undefined : 'xmb-ribbon-flow-alt'}>
+        <motion.g
+          className={isStatic ? undefined : 'xmb-ribbon-flow-alt'}
+          style={isStatic ? undefined : { y: parallaxNear }}
+        >
           <path
             d="M-120,445 C320,315 710,485 1130,335 C1320,268 1490,310 1720,285 L1720,314 C1485,338 1310,305 1110,378 C700,530 320,370 -120,468 Z"
             fill="url(#xmbRibbon2)"
@@ -283,7 +308,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
             stroke="rgba(var(--accent-rgb), 0.26)"
             strokeWidth="1"
           />
-        </g>
+        </motion.g>
 
         {!isStatic &&
           [
@@ -305,7 +330,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
                 style={{ animationDelay: `${i * 0.9}s` }}
               />
             ))}
-      </svg>
+      </motion.svg>
     </div>
   );
 });

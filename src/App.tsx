@@ -38,6 +38,19 @@ import { ThemePerformanceSettings } from './components/ThemePerformanceSettings'
 import { VfdPanel } from './components/VfdPanel';
 import { LegalModal, type LegalTab } from './components/LegalModal';
 import {
+  AERO_EASE,
+  AERO_SPRING,
+  AeroClipReveal,
+  ContourTrackDivider,
+  KineticLineReveal,
+  LaunchCurtain,
+  LiquidCursorField,
+  MagneticWrap,
+  ScrollTelemetryRail,
+  TelemetryStage3D,
+  VelocityTicker,
+} from './components/KineticMotion';
+import {
   XmbAudioIcon,
   XmbFolderIcon,
   XmbOptionSatelliteIcon,
@@ -652,8 +665,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={presetSpec.enableMicroAnimations ? 'user' : 'always'}>
       <div className="relative min-h-screen flex flex-col theme-text-primary">
+        {/* Fast non-blocking split-wipe arrival curtain */}
+        <LaunchCurtain />
         {/* Universal GPU-Accelerated Animated Ambient Background (Adapts to All 4 Themes & Perf Presets) */}
         <CrystalBackdrop />
+        {/* Desktop liquid organic cursor spotlight (zero React re-renders) */}
+        <LiquidCursorField />
 
         {/* Safe-Area Top Header Rail (Clear of Mobile Status Bar & Notification-Shade Gesture Zone) */}
         <header className="sticky top-0 z-30 sony-brushed-rail safe-top-rail pb-2.5">
@@ -671,25 +688,25 @@ export default function App() {
             >
               <a
                 href="#xmb"
-                className="py-1 border-b border-transparent hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 XMB
               </a>
               <a
                 href="#plex"
-                className="py-1 border-b border-transparent hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 Plex
               </a>
               <a
                 href="#files"
-                className="py-1 border-b border-transparent hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 Guide
               </a>
               <a
                 href="#tests"
-                className="py-1 border-b border-transparent hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 Tests
               </a>
@@ -748,45 +765,64 @@ export default function App() {
               </button>
             </div>
           </div>
+          <ScrollTelemetryRail />
         </header>
 
         <main
           id="top"
           className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-10"
         >
-          {/* Clean Unboxed Hero Intro */}
+          {/* Clean Unboxed Hero Intro with Masked Split-Line Typography & Magnetic CTAs */}
           <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-2 pb-1">
-            <div className="space-y-2">
-              <div className="text-[10px] tracking-[0.2em] uppercase theme-text-secondary">
-                SONY HT-IV300 · UNIVERSAL ANDROID V2.3 &amp; WINDOWS CONVERTER
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-light tracking-[-0.02em] theme-text-primary leading-tight">
-                IV300 Converter
-              </h1>
-              <p className="text-sm font-light theme-text-secondary max-w-2xl">
-                Zero-lag media preparation for every Android 7.0–17 phone, tablet, foldable, and Chromebook (Snapdragon · Tensor · Exynos · MediaTek · Kirin · x86) and every laptop or PC (Windows x64/ARM64/x86 · macOS · Linux).
-              </p>
+            <div className="space-y-2.5">
+              <KineticLineReveal delay={0.18}>
+                <div className="text-[10px] tracking-[0.2em] uppercase theme-text-secondary">
+                  SONY HT-IV300 · UNIVERSAL ANDROID V2.3 &amp; WINDOWS CONVERTER
+                </div>
+              </KineticLineReveal>
+              <KineticLineReveal delay={0.26}>
+                <h1 className="text-4xl sm:text-6xl font-light tracking-[-0.03em] theme-text-primary leading-[1.04]">
+                  IV300 Converter
+                </h1>
+              </KineticLineReveal>
+              <KineticLineReveal delay={0.34}>
+                <p className="text-sm font-light theme-text-secondary max-w-2xl leading-relaxed">
+                  Zero-lag media preparation for every Android 7.0–17 phone, tablet, foldable, and Chromebook (Snapdragon · Tensor · Exynos · MediaTek · Kirin · x86) and every laptop or PC (Windows x64/ARM64/x86 · macOS · Linux).
+                </p>
+              </KineticLineReveal>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <VersionDownloadDropdown
-                label="Download Android"
-                variant="primary"
-                align="left"
-                icon={<Smartphone className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
-                groups={ANDROID_VERSION_GROUPS}
-                onSelect={handleVerifiedDownload}
-              />
-              <VersionDownloadDropdown
-                label="Download Windows"
-                variant="secondary"
-                align="left"
-                icon={<Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.65} aria-hidden="true" />}
-                groups={WINDOWS_VERSION_GROUPS}
-                onSelect={handleVerifiedDownload}
-              />
-            </div>
+            <motion.div
+              initial={presetSpec.enableMicroAnimations ? { opacity: 0, y: 18 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.36, ease: AERO_EASE }}
+              className="flex flex-wrap items-center gap-3 shrink-0"
+            >
+              <MagneticWrap>
+                <VersionDownloadDropdown
+                  label="Download Android"
+                  variant="primary"
+                  align="left"
+                  icon={<Smartphone className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
+                  groups={ANDROID_VERSION_GROUPS}
+                  onSelect={handleVerifiedDownload}
+                />
+              </MagneticWrap>
+              <MagneticWrap strength={0.18}>
+                <VersionDownloadDropdown
+                  label="Download Windows"
+                  variant="secondary"
+                  align="left"
+                  icon={<Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.65} aria-hidden="true" />}
+                  groups={WINDOWS_VERSION_GROUPS}
+                  onSelect={handleVerifiedDownload}
+                />
+              </MagneticWrap>
+            </motion.div>
           </section>
+
+          {/* Scroll-Velocity-Reactive Spec Ticker */}
+          <VelocityTicker />
 
           {downloadState && (
             <div
@@ -830,7 +866,7 @@ export default function App() {
                 </p>
               </div>
               <div
-                className="inline-grid grid-cols-2 border theme-border rounded-[6px] p-0.5 shrink-0"
+                className="relative inline-grid grid-cols-2 border theme-border rounded-[6px] p-0.5 shrink-0"
                 style={{ backgroundColor: 'var(--app-surface)' }}
               >
                 <button
@@ -839,14 +875,24 @@ export default function App() {
                     void playPs5Sound('nav');
                     setPreviewMode('android');
                   }}
-                  className="px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer rounded-[4px] transition-colors"
+                  className="relative px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer rounded-[4px] transition-colors whitespace-nowrap"
                   style={{
-                    backgroundColor: previewMode === 'android' ? 'rgba(var(--accent-rgb), 0.18)' : 'transparent',
                     color: previewMode === 'android' ? 'var(--app-text-primary)' : 'var(--app-text-secondary)',
-                    boxShadow: previewMode === 'android' ? 'inset 0 0 0 1px var(--accent-color)' : 'none',
                   }}
                 >
-                  Android APK (1:1)
+                  {previewMode === 'android' && (
+                    <motion.span
+                      layoutId="preview-mode-active"
+                      transition={AERO_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[4px]"
+                      style={{
+                        backgroundColor: 'rgba(var(--accent-rgb), 0.18)',
+                        boxShadow: 'inset 0 0 0 1px var(--accent-color)',
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">Android APK (1:1)</span>
                 </button>
                 <button
                   type="button"
@@ -854,25 +900,45 @@ export default function App() {
                     void playPs5Sound('nav');
                     setPreviewMode('desktop');
                   }}
-                  className="px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer rounded-[4px] transition-colors"
+                  className="relative px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer rounded-[4px] transition-colors whitespace-nowrap"
                   style={{
-                    backgroundColor: previewMode === 'desktop' ? 'rgba(var(--accent-rgb), 0.18)' : 'transparent',
                     color: previewMode === 'desktop' ? 'var(--app-text-primary)' : 'var(--app-text-secondary)',
-                    boxShadow: previewMode === 'desktop' ? 'inset 0 0 0 1px var(--accent-color)' : 'none',
                   }}
                 >
-                  Desktop XMB
+                  {previewMode === 'desktop' && (
+                    <motion.span
+                      layoutId="preview-mode-active"
+                      transition={AERO_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[4px]"
+                      style={{
+                        backgroundColor: 'rgba(var(--accent-rgb), 0.18)',
+                        boxShadow: 'inset 0 0 0 1px var(--accent-color)',
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">Desktop XMB</span>
                 </button>
               </div>
             </div>
 
+            <AnimatePresence mode="wait">
             {previewMode === 'android' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <motion.div
+                key="mode-android"
+                initial={{ opacity: 0, y: 18, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -12, scale: 0.99 }}
+                transition={{ duration: 0.36, ease: AERO_EASE }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+              >
                 <div className="lg:col-span-6 flex justify-center">
-                  <AndroidApkPreview sfxEnabled={sfxEnabled} onSfxGlobalSync={setSfxEnabled} />
+                  <TelemetryStage3D maxTilt={4}>
+                    <AndroidApkPreview sfxEnabled={sfxEnabled} onSfxGlobalSync={setSfxEnabled} />
+                  </TelemetryStage3D>
                 </div>
-                <div className="lg:col-span-6 space-y-5">
-                  <div className="sony-panel p-5 space-y-4">
+                <AeroClipReveal delay={0.08} className="lg:col-span-6 space-y-5">
+                  <div className="sony-panel aero-panel-hover p-5 space-y-4">
                     <div className="border-b theme-border pb-3">
                       <div className="text-[10px] tracking-[0.16em] uppercase theme-text-secondary">
                         ANDROID 7.0–17 UNIVERSAL · V2.3 SOURCE · V2.2 PREBUILT APK · {theme.toUpperCase()} THEME
@@ -945,10 +1011,17 @@ export default function App() {
                       </button>
                     </div>
                   </div>
-                </div>
-              </div>
+                </AeroClipReveal>
+              </motion.div>
             ) : (
-              <>
+              <motion.div
+                key="mode-desktop"
+                initial={{ opacity: 0, y: 18, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -12, scale: 0.99 }}
+                transition={{ duration: 0.36, ease: AERO_EASE }}
+                className="space-y-6"
+              >
                 {/* Open Horizontal XMB Category Bar */}
                 <div className="relative py-2">
                   <div
@@ -1330,12 +1403,16 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-              </>
+              </motion.div>
             )}
+            </AnimatePresence>
           </section>
 
+          <ContourTrackDivider variant="a" />
+
           {/* Plex Filename Parser */}
-          <section id="plex" className="sony-panel p-4 sm:p-6 space-y-4">
+          <AeroClipReveal>
+          <section id="plex" className="sony-panel aero-panel-hover p-4 sm:p-6 space-y-4">
             <div className="border-b theme-border pb-3">
               <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-medium">
                 Plex Filename Parser
@@ -1451,9 +1528,13 @@ export default function App() {
               })}
             </div>
           </section>
+          </AeroClipReveal>
+
+          <ContourTrackDivider variant="b" />
 
           {/* Operation Guide */}
-          <section id="files" className="sony-panel p-4 sm:p-5 space-y-4">
+          <AeroClipReveal>
+          <section id="files" className="sony-panel aero-panel-hover p-4 sm:p-5 space-y-4">
             <div className="border-b theme-border pb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-medium">
                 Android &amp; Windows Operation Guide (v2.3)
@@ -1492,15 +1573,19 @@ export default function App() {
               </div>
             </div>
           </section>
+          </AeroClipReveal>
+
+          <ContourTrackDivider variant="c" />
 
           {/* Verification Matrix */}
-          <section id="tests" className="sony-panel p-4 sm:p-5 space-y-4">
+          <AeroClipReveal>
+          <section id="tests" className="sony-panel aero-panel-hover p-4 sm:p-5 space-y-4">
             <div className="border-b theme-border pb-3">
               <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-medium">
                 Automated Verification Matrix
               </h2>
               <p className="text-xs theme-text-secondary mt-1.5">
-                Verified locally in Linux with Python 3.11, real FFmpeg, full v2.2→v2.3 file/DataStore parity, and SHA-256 checksums across all 26 download files. GitHub Actions verifies the v2.2 APK signing certificate match automatically when keystore secrets are configured.{' '}
+                Verified locally in Linux with Python 3.11, real FFmpeg, full v2.2→v2.3 file/DataStore parity, and SHA-256 checksums across all 21 download files. GitHub Actions verifies the v2.2 APK signing certificate match automatically when keystore secrets are configured.{' '}
                 <span style={{ color: 'var(--app-warning-text)' }}>
                   Notice: hardware NVENC/CUDA, Windows PyInstaller .exe / WiX .msi, and signed v2.3 APK/AAB binaries build via GitHub Actions or local Windows/Android Studio SDKs.
                 </span>
@@ -1516,8 +1601,14 @@ export default function App() {
                   </tr>
                 </thead>
                 <tbody className="divide-y theme-border">
-                  {TEST_MATRIX.map((row) => (
-                    <tr key={row.suite}>
+                  {TEST_MATRIX.map((row, idx) => (
+                    <motion.tr
+                      key={row.suite}
+                      initial={presetSpec.enableMicroAnimations ? { opacity: 0, x: -12 } : false}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 'some' }}
+                      transition={{ duration: 0.36, delay: Math.min(idx * 0.045, 0.32), ease: AERO_EASE }}
+                    >
                       <td className="py-2.5 pr-4 theme-text-primary whitespace-nowrap font-medium">{row.suite}</td>
                       <td className="py-2.5 pr-4 theme-text-secondary">{row.scope}</td>
                       <td className="py-2.5 text-right whitespace-nowrap">
@@ -1526,12 +1617,13 @@ export default function App() {
                           {row.status}
                         </span>
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </section>
+          </AeroClipReveal>
         </main>
 
         {/* Footer */}
