@@ -29,7 +29,7 @@ async function computeSha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string 
 
 async function fetchChecksumManifest(): Promise<Record<string, { sha256: string; bytes: number }>> {
   if (!checksumManifestPromise) {
-    checksumManifestPromise = fetch('/downloads/checksums.json', {
+    checksumManifestPromise = fetch('./downloads/checksums.json', {
       credentials: 'include',
       cache: 'no-store',
     })

@@ -14,7 +14,7 @@ export interface Ps5SoundSlice {
 }
 
 export const PS5_AUDIO_URL =
-  '/assets/aistudio/ALL_PS5_SOUNDS__STRAIGHT_PURE___DOWNLOAD_IN_DESC__128k_3ab9fbe7.mp3';
+  './assets/aistudio/ALL_PS5_SOUNDS__STRAIGHT_PURE___DOWNLOAD_IN_DESC__128k_3ab9fbe7.mp3';
 
 export const PS5_SOUND_SLICES: Record<Ps5SoundEvent, Ps5SoundSlice> = {
   nav: { offset: 1.06, duration: 0.382, volume: 0.72 },

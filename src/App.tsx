@@ -47,6 +47,8 @@ import { ThemePerformanceSettings } from './components/ThemePerformanceSettings'
 import { VfdPanel } from './components/VfdPanel';
 import { LegalModal, type LegalTab } from './components/LegalModal';
 import { InstallationGuide } from './components/InstallationGuide';
+import heroStageImg from './assets/images/iv300_hero_stage_1797662173343.jpg';
+import cinemaFrameImg from './assets/images/iv300_cinema_frame_1797662174169.jpg';
 import {
   AERO_EASE,
   AERO_SPRING,
@@ -89,34 +91,49 @@ interface DownloadVersionGroup {
   items: readonly DownloadVersionOption[];
 }
 
+const RELEASE_V23_BASE =
+  'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.3.0';
+
 const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Latest Release (v2.3)',
+    heading: 'Compiled Release (v2.3.0)',
     items: [
       {
-        name: 'IV300-Android-v2.3.zip',
-        label: 'v2.3 Source (Build APK/AAB)',
-        href: '/downloads/IV300-Android-v2.3.zip',
-        meta: '329 KB · Light mode & security updates',
+        name: 'IV300-Converter-v2.3-universal-debug.apk',
+        label: 'v2.3 Direct APK (Install Now)',
+        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-universal-debug.apk`,
+        meta: '8.1 MB · Android 7.0–17 · GitHub Release',
         badge: 'LATEST',
+      },
+      {
+        name: 'IV300-Converter-v2.3-playstore-unsigned.aab',
+        label: 'v2.3 Play Store Bundle (.aab)',
+        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-playstore-unsigned.aab`,
+        meta: '3.9 MB · GitHub Release',
+      },
+      {
+        name: 'IV300-Android-v2.3.zip',
+        label: 'v2.3 Source ZIP (Android Studio)',
+        href: './downloads/IV300-Android-v2.3.zip',
+        meta: '330 KB · Build APK/AAB locally',
       },
     ],
   },
   {
-    heading: 'Prebuilt Binaries (v2.2)',
+    heading: 'Signed Prebuilt (v2.2)',
     items: [
       {
         name: 'IV300-Converter-v2.2-universal.apk',
-        label: 'v2.2 Direct APK (Sideload)',
-        href: '/downloads/IV300-Converter-v2.2-universal.apk',
-        meta: '2.8 MB · Android 7.0–17 · Prebuilt v2.2',
-        badge: 'DIRECT',
+        label: 'v2.2 Direct APK (Signed)',
+        href: './downloads/IV300-Converter-v2.2-universal.apk',
+        meta: '2.8 MB · Android 7.0–17 · Signed APK',
+        badge: 'SIGNED',
       },
       {
         name: 'IV300-Converter-v2.2-playstore.aab',
         label: 'v2.2 Play Store Bundle (.aab)',
-        href: '/downloads/IV300-Converter-v2.2-playstore.aab',
-        meta: '4.0 MB · Prebuilt v2.2',
+        href: './downloads/IV300-Converter-v2.2-playstore.aab',
+        meta: '4.0 MB · Signed v2.2',
       },
     ],
   },
@@ -126,13 +143,13 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
       {
         name: 'IV300-Converter-v2.1.apk',
         label: 'v2.1 APK',
-        href: '/downloads/IV300-Converter-v2.1.apk',
+        href: './downloads/IV300-Converter-v2.1.apk',
         meta: '6.6 MB · Android 8.0–17',
       },
       {
         name: 'IV300-Converter-v2.0.apk',
         label: 'v2.0 APK',
-        href: '/downloads/IV300-Converter-v2.0.apk',
+        href: './downloads/IV300-Converter-v2.0.apk',
         meta: '6.7 MB · Legacy',
       },
     ],
@@ -141,32 +158,50 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
 
 const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Windows v2.3 (IV300 Studio + MSI Builder)',
+    heading: 'Compiled Windows Binaries (v2.3.0)',
+    items: [
+      {
+        name: 'IV300-Converter-v2.3-win-x64.exe',
+        label: 'Windows x64 Standalone (.exe)',
+        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-win-x64.exe`,
+        meta: '12.0 MB · IV300 Studio UI · No install needed',
+        badge: 'LATEST',
+      },
+      {
+        name: 'IV300-Converter-v2.3-win-x64.msi',
+        label: 'Windows x64 Installer (.msi)',
+        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-win-x64.msi`,
+        meta: '12.0 MB · IV300 Studio UI · Native WiX installer',
+        badge: 'MSI',
+      },
+    ],
+  },
+  {
+    heading: 'Windows Portable ZIPs (v2.3)',
     items: [
       {
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (64-bit)',
-        href: '/downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '295 KB · Redesigned Studio UI · Intel / AMD',
-        badge: 'LATEST',
+        href: './downloads/IV300-Converter-v2.3-win-x64.zip',
+        meta: '292 KB · Redesigned Studio UI · Intel / AMD',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64',
-        href: '/downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '295 KB · Redesigned Studio UI · Snapdragon X',
+        href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
+        meta: '292 KB · Redesigned Studio UI · Snapdragon X',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (32-bit)',
-        href: '/downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '295 KB · Redesigned Studio UI · 32-bit',
+        href: './downloads/IV300-Converter-v2.3-win-x86.zip',
+        meta: '292 KB · Redesigned Studio UI · 32-bit',
       },
       {
         name: 'IV300-Converter.zip',
         label: 'Universal Windows (All CPUs)',
-        href: '/downloads/IV300-Converter.zip',
-        meta: '294 KB · Auto-detects CPU · Includes MSI builder',
+        href: './downloads/IV300-Converter.zip',
+        meta: '292 KB · Auto-detects CPU · Includes MSI builder',
       },
     ],
   },
@@ -176,8 +211,8 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
       {
         name: 'IV300-Converter.zip',
         label: 'macOS & Linux Universal ZIP',
-        href: '/downloads/IV300-Converter.zip',
-        meta: '294 KB · Apple VideoToolbox / NVENC / VAAPI / CPU',
+        href: './downloads/IV300-Converter.zip',
+        meta: '292 KB · Apple VideoToolbox / NVENC / VAAPI / CPU',
         badge: 'MAC / LINUX',
       },
     ],
@@ -356,14 +391,22 @@ function VersionDownloadDropdown({
                       <div className="px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.12em] uppercase theme-text-secondary">
                         {group.heading}
                       </div>
-                      {group.items.map((item) => (
+                      {group.items.map((item) => {
+                        const isExternal = item.href.startsWith('https://');
+                        return (
                         <a
                           key={item.name}
                           role="menuitem"
                           href={item.href}
-                          download={item.name}
+                          download={isExternal ? undefined : item.name}
+                          target={isExternal ? '_blank' : undefined}
+                          rel={isExternal ? 'noopener noreferrer' : undefined}
                           onClick={(e) => {
                             setOpen(false);
+                            if (isExternal) {
+                              void playPs5Sound('select');
+                              return;
+                            }
                             onSelect(e, item.href, item.name);
                           }}
                           className="flex items-center justify-between gap-3 rounded-[7px] px-2.5 py-2.5 transition-colors hover:bg-[rgba(var(--accent-rgb),0.12)] focus-visible:bg-[rgba(var(--accent-rgb),0.12)]"
@@ -389,13 +432,22 @@ function VersionDownloadDropdown({
                               {item.meta}
                             </div>
                           </div>
-                          <Download
-                            className="w-4 h-4 theme-accent-text shrink-0"
-                            strokeWidth={1.85}
-                            aria-hidden="true"
-                          />
+                          {isExternal ? (
+                            <ExternalLink
+                              className="w-3.5 h-3.5 theme-accent-text shrink-0"
+                              strokeWidth={1.85}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Download
+                              className="w-4 h-4 theme-accent-text shrink-0"
+                              strokeWidth={1.85}
+                              aria-hidden="true"
+                            />
+                          )}
                         </a>
-                      ))}
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
@@ -872,7 +924,7 @@ export default function App() {
           >
             {/* Studio Hardware Photography */}
             <img
-              src="/src/assets/images/iv300_hero_stage_1797662173343.jpg"
+              src={heroStageImg}
               alt="Matte-black Sony HT-IV300 style receiver and slim soundbar with electric blue accent light"
               referrerPolicy="no-referrer"
               className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-[72%_center] sm:object-[68%_center]"
@@ -1101,28 +1153,23 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="sony-btn-primary-wrap">
                       <a
-                        href="/downloads/IV300-Android-v2.3.zip"
-                        download="IV300-Android-v2.3.zip"
-                        onClick={(e) =>
-                          handleVerifiedDownload(
-                            e,
-                            '/downloads/IV300-Android-v2.3.zip',
-                            'IV300-Android-v2.3.zip'
-                          )
-                        }
+                        href={`${RELEASE_V23_BASE}/IV300-Converter-v2.3-universal-debug.apk`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => void playPs5Sound('select')}
                         className="sony-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                        v2.3 Source ZIP
+                        v2.3 APK (8.1 MB)
                       </a>
                     </span>
                     <a
-                      href="/downloads/IV300-Converter-v2.2-universal.apk"
+                      href="./downloads/IV300-Converter-v2.2-universal.apk"
                       download="IV300-Converter-v2.2-universal.apk"
                       onClick={(e) =>
                         handleVerifiedDownload(
                           e,
-                          '/downloads/IV300-Converter-v2.2-universal.apk',
+                          './downloads/IV300-Converter-v2.2-universal.apk',
                           'IV300-Converter-v2.2-universal.apk'
                         )
                       }
@@ -1631,7 +1678,7 @@ export default function App() {
           {/* FULL-BLEED CINEMA ARCHITECTURAL INTERLUDE */}
           <section className="hero-on-dark relative w-full h-[38svh] sm:h-[48svh] min-h-[280px] max-h-[540px] overflow-hidden bg-black">
             <img
-              src="/src/assets/images/iv300_cinema_frame_1797662174169.jpg"
+              src={cinemaFrameImg}
               alt="Minimalist architectural home theater bathed in cool sapphire ambient light"
               referrerPolicy="no-referrer"
               loading="lazy"
@@ -1854,7 +1901,7 @@ export default function App() {
                 </li>
                 <li>
                   <a
-                    href="/downloads/SHA256SUMS.txt"
+                    href="./downloads/SHA256SUMS.txt"
                     download="SHA256SUMS.txt"
                     className="hover:theme-text-primary transition-colors"
                   >

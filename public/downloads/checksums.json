@@ -46,20 +46,20 @@
       "size": 300377
     },
     "IV300-Converter-v2.3-win-arm64.zip": {
-      "sha256": "0c00736a700c7df5aa921cc0bca4eb8afc2a204eed47e20fd8e9e725419d1361",
-      "size": 301901
+      "sha256": "a7774e652e662c78b88bfe6e5c1d2458a6e300b717e3f29112ee3798f10ff0a8",
+      "size": 299219
     },
     "IV300-Converter-v2.3-win-x64.zip": {
-      "sha256": "8381ee9cee766767af5bdcdc359e77e7b0158134adc09cf917a65c38bf3f6a40",
-      "size": 301927
+      "sha256": "ebd5476aafd75cb1c9d0464dfdb034ac67870a2636653e8e8567a7acade57c15",
+      "size": 299245
     },
     "IV300-Converter-v2.3-win-x86.zip": {
-      "sha256": "d7d78a4316ada34da616a9c6c80f827e302af51b255c97d94addfada8bc6a8ed",
-      "size": 301903
+      "sha256": "49e0eaef5e7737c167a7071b426387a90bb8853a102f71bb7f05d03dba600f1c",
+      "size": 299221
     },
     "IV300-Converter.zip": {
-      "sha256": "09087187a0a8869b4fb67281d7ad123e3113003dcd8f51760213c64fb3a15f48",
-      "size": 301523
+      "sha256": "e923590abc700187539defdc3db216d3069c950686e5e229bd809afde99b5da9",
+      "size": 298841
     },
     "IV300Converter.pyw": {
       "sha256": "94402d925ebf490966665cf89cabc3074d9471646758ef950d78a08146b71ff6",
@@ -74,8 +74,8 @@
       "size": 1636
     },
     "README.md": {
-      "sha256": "e01d51d3c316483045aa32856b8e93cc0ee6036c61ae86716c4a853a87fcb2d3",
-      "size": 7566
+      "sha256": "040f4d1af0bea79795b0da9cd5031d7f4da56da6feec72aca68e171c2cfedd34",
+      "size": 1901
     },
     "TERMS.md": {
       "sha256": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43",

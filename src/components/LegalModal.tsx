@@ -197,7 +197,7 @@ export function LegalModal({
 
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t theme-border">
               <a
-                href="/downloads/SHA256SUMS.txt"
+                href="./downloads/SHA256SUMS.txt"
                 download="SHA256SUMS.txt"
                 className="font-mono text-[10px] uppercase tracking-[0.08em] theme-accent-text hover:underline"
               >
