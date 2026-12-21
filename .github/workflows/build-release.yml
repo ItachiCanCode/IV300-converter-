@@ -148,7 +148,6 @@ jobs:
             --workpath "$env:RUNNER_TEMP\pyi_work" `
             --specpath "$env:RUNNER_TEMP" `
             --icon="$icon" `
-            --add-data "$icon;." `
             --exclude-module matplotlib `
             --exclude-module numpy `
             --exclude-module pandas `
