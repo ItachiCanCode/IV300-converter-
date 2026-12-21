@@ -324,10 +324,10 @@ function VersionDownloadDropdown({
               <motion.div
                 ref={menuRef}
                 role="menu"
-                initial={{ opacity: 0, y: menuPos.openUp ? 6 : -6, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: menuPos.openUp ? 4 : -4, scale: 0.985 }}
-                transition={{ duration: 0.16, ease: AERO_EASE }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14, ease: AERO_EASE }}
                 className="fixed z-[90] overflow-y-auto overscroll-contain rounded-[10px] border p-2.5"
                 style={{
                   top: menuPos.top,
@@ -905,9 +905,9 @@ export default function App() {
                 </KineticLineReveal>
 
                 <motion.div
-                  initial={manualPreset !== 'low' ? { opacity: 0, y: 20 } : false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.72, ease: AERO_EASE }}
+                  initial={manualPreset !== 'low' ? { opacity: 0 } : false}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.24, ease: AERO_EASE }}
                   className="flex flex-wrap items-center gap-3 pt-1"
                 >
                   <MagneticWrap>
@@ -1038,10 +1038,10 @@ export default function App() {
             {previewMode === 'android' ? (
               <motion.div
                 key="mode-android"
-                initial={{ opacity: 0, y: 14, scale: 0.992 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.994 }}
-                transition={{ duration: 0.42, ease: AERO_EASE }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: AERO_EASE }}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
               >
                 <div className="lg:col-span-6 flex justify-center relative">
@@ -1144,10 +1144,10 @@ export default function App() {
             ) : (
               <motion.div
                 key="mode-desktop"
-                initial={{ opacity: 0, y: 18, scale: 0.99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -12, scale: 0.99 }}
-                transition={{ duration: 0.36, ease: AERO_EASE }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: AERO_EASE }}
                 className="space-y-6"
               >
                 {/* Open Horizontal XMB Category Bar */}
@@ -1183,15 +1183,11 @@ export default function App() {
                             active ? 'theme-text-primary' : 'theme-text-secondary'
                           }`}
                         >
-                          <motion.span
-                            animate={{ scale: active ? 1.12 : 0.96 }}
-                            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                          <span
                             className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full"
                           >
                             {active && (
-                              <motion.span
-                                layoutId="xmb-focus-aura"
-                                transition={{ type: 'spring', stiffness: 310, damping: 28 }}
+                              <span
                                 aria-hidden="true"
                                 className="absolute inset-0 rounded-full border"
                                 style={{
@@ -1201,7 +1197,7 @@ export default function App() {
                               />
                             )}
                             <Icon className="relative z-10 w-8 h-8 sm:w-9 sm:h-9" />
-                          </motion.span>
+                          </span>
                           <span
                             className={`text-[11px] tracking-[0.14em] uppercase whitespace-nowrap shrink-0 ${
                               active ? 'theme-text-primary font-semibold' : 'font-light'
@@ -1211,9 +1207,7 @@ export default function App() {
                           </span>
                           <div className="relative h-[2px] w-12">
                             {active && (
-                              <motion.span
-                                layoutId="xmb-active-filament"
-                                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                              <span
                                 aria-hidden="true"
                                 className="absolute inset-0"
                                 style={{ backgroundColor: 'var(--accent-color)' }}
@@ -1255,10 +1249,10 @@ export default function App() {
                       {activeTab === 'Video' && (
                         <motion.div
                           key="tab-Video"
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16, ease: AERO_EASE }}
                           className="space-y-4"
                         >
                           <Segmented
@@ -1334,10 +1328,10 @@ export default function App() {
                       {activeTab === 'Audio' && (
                         <motion.div
                           key="tab-Audio"
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16, ease: AERO_EASE }}
                           className="space-y-4"
                         >
                           <Segmented
@@ -1376,10 +1370,10 @@ export default function App() {
                       {activeTab === 'Subtitles' && (
                         <motion.div
                           key="tab-Subtitles"
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16, ease: AERO_EASE }}
                           className="space-y-4"
                         >
                           <Segmented
@@ -1397,10 +1391,10 @@ export default function App() {
                       {activeTab === 'Output' && (
                         <motion.div
                           key="tab-Output"
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.16, ease: AERO_EASE }}
                           className="space-y-4"
                         >
                           <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
@@ -1800,10 +1794,10 @@ export default function App() {
                 aria-modal="true"
                 aria-label="Appearance and Performance Settings"
                 data-testid="web-settings-modal"
-                initial={{ opacity: 0, scale: 0.95, y: 16 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                transition={{ duration: 0.18 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16, ease: AERO_EASE }}
                 onClick={(e) => e.stopPropagation()}
                 className="sony-panel w-full max-w-xl max-h-[88vh] overflow-y-auto p-5 space-y-4"
               >
@@ -1894,9 +1888,10 @@ export default function App() {
             <motion.div
               role="status"
               aria-live="polite"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: AERO_EASE }}
               className={`fixed left-4 right-4 sm:right-auto z-50 max-w-md sony-panel p-3.5 flex items-start gap-3 ${
                 downloadState ? 'bottom-44 sm:bottom-4' : 'bottom-4'
               }`}

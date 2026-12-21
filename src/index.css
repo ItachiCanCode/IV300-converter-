@@ -250,37 +250,17 @@
 
 .sony-btn-primary {
   position: relative;
-  overflow: hidden;
   background: linear-gradient(180deg, #F2F5F8 0%, #C6D0DC 100%);
   border: 1px solid #FFFFFF;
   border-radius: 6px;
   color: #050607;
   font-weight: 600;
   box-shadow: inset 0 1px 0 #FFFFFF;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease, border-color 200ms ease, box-shadow 220ms ease;
-}
-
-.sony-btn-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.55) 50%, transparent 78%);
-  transform: translate3d(-120%, 0, 0);
-  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+  transition: background 180ms ease, border-color 180ms ease;
 }
 
 .sony-btn-primary:hover {
   background: linear-gradient(180deg, #FFFFFF 0%, #DCE3EC 100%);
-  transform: translate3d(0, -1px, 0);
-}
-
-.sony-btn-primary:hover::after {
-  transform: translate3d(120%, 0, 0);
-}
-
-.sony-btn-primary:active {
-  transform: translate3d(0, 0, 0) scale(0.98);
 }
 
 :root[data-theme="light"] .sony-btn-primary {
@@ -324,16 +304,11 @@
   border: 1px solid var(--app-border);
   border-radius: 6px;
   color: var(--app-text-primary);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
 .sony-btn-secondary:hover {
   border-color: var(--accent-color);
-  transform: translate3d(0, -1px, 0);
-}
-
-.sony-btn-secondary:active {
-  transform: translate3d(0, 0, 0) scale(0.98);
 }
 
 :root[data-theme="apple"] .sony-btn-secondary {
@@ -483,24 +458,19 @@ input[type="range"].sony-slider::-moz-range-thumb {
   -webkit-text-stroke: 1.6px #60A5FA;
 }
 
-/* Flowing telemetry pulse along hero SVG contour curves */
-@keyframes heroContourDash {
-  0% { stroke-dashoffset: 1600; }
-  100% { stroke-dashoffset: -400; }
-}
-
-.hero-contour-pulse {
-  stroke-dasharray: 210 1400;
-  animation: heroContourDash 4.8s linear infinite;
-}
-
+/* Gentle static ambient classes (no distracting continuous drift or flashing) */
+.xmb-ribbon-flow,
+.xmb-ribbon-flow-alt,
+.xmb-crystal-twinkle,
+.ambient-orb-a,
+.ambient-orb-b,
+.ambient-orb-c,
+.hero-contour-pulse,
 .hero-contour-pulse-slow {
-  stroke-dasharray: 140 1460;
-  animation: heroContourDash 7.2s linear infinite;
-  animation-delay: -2.4s;
+  animation: none !important;
 }
 
-/* Crisp aerodynamic nav underline wipe */
+/* Crisp quiet nav underline */
 .nav-aero-link {
   position: relative;
 }
@@ -510,67 +480,22 @@ input[type="range"].sony-slider::-moz-range-thumb {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
+  height: 1.5px;
   background-color: var(--accent-color);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 .nav-aero-link:hover::after,
 .nav-aero-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+  opacity: 1;
 }
 
-/* Smooth hover lift + subtle diagonal sheen sweep for showcase panels */
+/* Calm hover border tint for showcase panels (no jump, no flashing sheen) */
 .aero-panel-hover {
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.aero-panel-hover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(var(--accent-rgb), 0.08) 46%,
-    rgba(255, 255, 255, 0.05) 52%,
-    transparent 76%
-  );
-  transform: translate3d(-115%, 0, 0);
-  transition: transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 0;
-}
-.aero-panel-hover > * {
-  position: relative;
-  z-index: 1;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 .aero-panel-hover:hover {
-  transform: translate3d(0, -3px, 0);
-  border-color: rgba(var(--accent-rgb), 0.58);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(var(--accent-rgb), 0.18);
-}
-.aero-panel-hover:hover::before {
-  transform: translate3d(115%, 0, 0);
-}
-
-:root[data-theme="light"] .aero-panel-hover::before {
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(var(--accent-rgb), 0.07) 48%,
-    rgba(255, 255, 255, 0.35) 54%,
-    transparent 76%
-  );
-}
-:root[data-theme="light"] .aero-panel-hover:hover {
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.45);
 }
 
 .no-scrollbar::-webkit-scrollbar {

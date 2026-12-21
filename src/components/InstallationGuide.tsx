@@ -305,10 +305,10 @@ export function InstallationGuide({
         <motion.div
           key={active.id}
           role="tabpanel"
-          initial={canAnimate ? { opacity: 0, y: 18, scale: 0.99 } : false}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={canAnimate ? { opacity: 0, y: -12, scale: 0.99 } : undefined}
-          transition={{ duration: 0.34, ease: AERO_EASE }}
+          initial={canAnimate ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          exit={canAnimate ? { opacity: 0 } : undefined}
+          transition={{ duration: 0.18, ease: AERO_EASE }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch"
         >
           {/* Left: High-Fidelity 16:9 Device Preview */}
@@ -400,18 +400,14 @@ export function InstallationGuide({
           {/* Right: Clean Numbered Setup Steps with Copyable Commands */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
             <ol className="divide-y theme-border">
-              {active.steps.map((step, idx) => {
+              {active.steps.map((step) => {
                 const isCopied = step.command && copiedCmd === step.command;
                 return (
                   <motion.li
                     key={step.num}
-                    initial={canAnimate ? { opacity: 0, x: 14 } : false}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.34,
-                      delay: idx * 0.06,
-                      ease: AERO_EASE,
-                    }}
+                    initial={canAnimate ? { opacity: 0 } : false}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.18, ease: AERO_EASE }}
                     className="py-3.5 first:pt-0 last:pb-0 space-y-2"
                   >
                     <div className="flex items-start gap-3">
@@ -494,7 +490,7 @@ export function InstallationGuide({
                     onError={() =>
                       setImgErrors((prev) => ({ ...prev, [p.id]: true }))
                     }
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 ) : (
