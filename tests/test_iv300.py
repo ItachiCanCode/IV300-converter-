@@ -188,6 +188,9 @@ def load_iv300_with_stub():
 
 
 iv300 = load_iv300_with_stub()
+# Never invoke the real Windows audio subsystem during headless unit tests;
+# audio-specific tests install their own fake_winsound stub explicitly.
+iv300.winsound = None
 FFMPEG = shutil.which("ffmpeg")
 FFPROBE = shutil.which("ffprobe")
 
@@ -310,9 +313,13 @@ class TestIV300GUIStub(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             orig_get_data_dir = iv300.get_app_data_dir
             orig_tk = iv300.tk
+            orig_is_windows = iv300.is_windows
+            orig_messagebox = iv300.messagebox
             try:
                 iv300.get_app_data_dir = lambda: Path(d)
                 iv300.tk = None
+                iv300.is_windows = lambda: False
+                iv300.messagebox = None
                 rc = iv300.main()
                 self.assertEqual(rc, 1)
                 log_file = Path(d) / "startup_error.log"
@@ -322,6 +329,8 @@ class TestIV300GUIStub(unittest.TestCase):
             finally:
                 iv300.get_app_data_dir = orig_get_data_dir
                 iv300.tk = orig_tk
+                iv300.is_windows = orig_is_windows
+                iv300.messagebox = orig_messagebox
 
     def test_ps5_sfx_decode_and_winsound_toggle(self):
         import io

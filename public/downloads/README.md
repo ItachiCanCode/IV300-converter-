@@ -4,6 +4,7 @@ A free Android (`android/`) and Windows desktop (`IV300Converter.pyw`) app that 
 
 ## Features
 
+- **Redesigned Windows Studio Desktop UI (`v2.3`)**: Clean sidebar workspace (`Queue`, `Video`, `Audio`, `Subtitles`, `Output`) with a recessed OLED progress monitor strip, open-canvas hairline controls, copyable console log drawer, keyboard shortcuts (`1–5`, `Ctrl+O`, `Esc`), and all 4 synced themes (**Sony**, **Apple**, **Dark**, **Light**) with zero distracting animations. Launches via Chromium `--app` shell with automatic Tkinter fallback (`--legacy-tk`).
 - **Stream-Safe Remuxing & Re-Encoding**: Re-encodes only the video stream to 8-bit `yuv420p` H.264 High Profile (Level 4.1, or 4.2 above 30 fps). Audio, subtitles, chapters, attachments, and metadata are copied untouched (`-map 0 -c copy`) unless modified in options.
 - **1080p Fitting & HDR Tone-Mapping**: Fits video into `1920x1080` without padding using Lanczos scaling (`Max 1080p` avoids upscaling; `Always 1080p` scales all sources). Tone-maps 4K HDR (`PQ`/`HLG`/`BT.2020`) to SDR (`BT.709`) via `zscale` + `tonemap=hable`.
 - **NVIDIA NVENC & Resilient Fallback Chain**:
@@ -36,7 +37,7 @@ A free Android (`android/`) and Windows desktop (`IV300Converter.pyw`) app that 
 
 ### Option 1: Windows — Run Without Building
 1. Ensure Python 3.10+ (with `tkinter`) is installed.
-2. Double-click `run_without_building.bat` (or `IV300Converter.pyw`).
+2. Double-click `run_without_building.bat` (or `IV300Converter.pyw`) to open the redesigned **IV300 Studio** interface.
 3. On first launch, if `ffmpeg.exe` / `ffprobe.exe` are missing from AppData, script folder, `PATH`, or WinGet, IV300 Converter offers a one-click HTTPS download into `%LOCALAPPDATA%\IV300 Converter\ffmpeg`.
 
 ### Option 1b: macOS & Linux Laptops / PCs
@@ -58,7 +59,7 @@ A free Android (`android/`) and Windows desktop (`IV300Converter.pyw`) app that 
 
 ## Files Included (Windows Package)
 
-- `IV300Converter.pyw` — Complete desktop application (tkinter + FFmpeg)
+- `IV300Converter.pyw` — Complete desktop application (redesigned IV300 Studio UI + `--legacy-tk` fallback + FFmpeg engine)
 - `iv300.ico` — Multi-resolution Windows icon
 - `build_exe.bat` — PyInstaller `--onefile --windowed` build script
 - `build_msi.bat` / `IV300Converter.wxs` / `LICENSE.rtf` — WiX v4 MSI installer builder

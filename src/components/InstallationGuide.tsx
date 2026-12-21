@@ -84,13 +84,13 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Desktops & laptops (Intel, AMD & Snapdragon X)',
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
     image: '/src/assets/images/guide_windows_install_1797661274064.jpg',
-    imageAlt: 'Modern aluminum Windows laptop displaying the dark IV300 Converter progress window beside a USB drive',
-    caption: 'Auto-detects NVENC, QuickSync, AMF, or CPU fallback.',
+    imageAlt: 'Modern aluminum Windows laptop displaying the dark IV300 Studio sidebar interface beside a USB drive',
+    caption: 'Redesigned Studio UI · auto-detects NVENC, QuickSync, AMF, or CPU.',
     download: {
-      label: 'Download Windows x64 (296 KB)',
+      label: 'Download Windows x64 (295 KB)',
       href: '/downloads/IV300-Converter-v2.3-win-x64.zip',
       filename: 'IV300-Converter-v2.3-win-x64.zip',
-      secondaryLabel: 'ARM64 ZIP (296 KB)',
+      secondaryLabel: 'ARM64 ZIP (295 KB)',
       secondaryHref: '/downloads/IV300-Converter-v2.3-win-arm64.zip',
       secondaryFilename: 'IV300-Converter-v2.3-win-arm64.zip',
     },
@@ -102,8 +102,8 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       },
       {
         num: '02',
-        title: 'Run immediately',
-        detail: 'With Python 3.10+ installed, double-click run_without_building.bat.',
+        title: 'Launch IV300 Studio',
+        detail: 'With Python 3.10+ installed, double-click run_without_building.bat (opens the new sidebar UI; --legacy-tk available).',
         command: 'run_without_building.bat',
       },
       {
@@ -113,7 +113,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         command: 'build_exe.bat && build_msi.bat',
       },
     ],
-    note: 'First run downloads FFmpeg automatically over HTTPS.',
+    note: 'First run downloads FFmpeg automatically over HTTPS. Use 1–5 to jump tabs and Ctrl+O to add files.',
   },
   {
     id: 'macos',
@@ -125,7 +125,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     imageAlt: 'Space-black aluminum MacBook laptop on a dark desk showing the media waveform preparation view',
     caption: 'Retina scaling with Apple VideoToolbox acceleration.',
     download: {
-      label: 'Download Universal ZIP (295 KB)',
+      label: 'Download Universal ZIP (294 KB)',
       href: '/downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

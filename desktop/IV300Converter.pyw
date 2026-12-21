@@ -8417,61 +8417,64 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IV300 Converter — Sony HT-IV300</title>
+<title>IV300 Studio — Sony HT-IV300 Converter</title>
 <link rel="icon" href="/favicon.ico" />
 <style>
   :root {
-    --app-canvas: #000000;
-    --app-surface: #090B11;
-    --app-surface-raised: #111622;
-    --app-rail-bg: #07090E;
-    --app-border: rgba(255, 255, 255, 0.16);
-    --app-text-primary: #F2F5F8;
-    --app-text-secondary: #9AA3AE;
-    --app-text-muted: #6C7684;
+    --app-canvas: #090A0D;
+    --app-sidebar: #0D0F14;
+    --app-surface: #11141B;
+    --app-surface-raised: #171B24;
+    --app-surface-hover: #1D222E;
+    --app-border: rgba(255, 255, 255, 0.08);
+    --app-border-strong: rgba(255, 255, 255, 0.16);
+    --app-text-primary: #F3F4F6;
+    --app-text-secondary: #9CA3AF;
+    --app-text-muted: #6B7280;
 
     --accent-color: #60A5FA;
     --accent-rgb: 96, 165, 250;
-    --xmb-wave-intensity: 0.68;
-    --sony-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --danger-color: #EF4444;
+    --ok-color: #10B981;
+    --warn-color: #F59E0B;
 
-    --glass-opacity: 0.45;
+    --glass-opacity: 0.58;
     --glass-surface-rgb: 18, 22, 34;
-    --glass-blur: 24px;
-    --glass-saturate: 180%;
-    --glass-backdrop-filter: blur(24px) saturate(180%);
-    --specular-intensity: 0.75;
-    --specular-rim-top: 0.39;
-    --specular-rim-bottom: 0.12;
-
-    --dark-canvas-bg: #0B0D12;
-    --dark-surface-bg: rgb(22, 24, 28);
-    --dark-border-alpha: 0.18;
-    --light-canvas-bg: rgb(249, 249, 248);
-    --light-surface-bg: rgb(255, 254, 252);
-    --light-border-color: rgba(15, 23, 42, 0.12);
-    --daylight-warmth: 0.3;
-    --perf-anim-duration-scale: 1;
-    --sony-amber: #FFB000;
+    --glass-backdrop-filter: blur(20px) saturate(160%);
+    --specular-intensity: 0.55;
+    --specular-rim-top: 0.22;
+    --specular-rim-bottom: 0.08;
+    --xmb-wave-intensity: 0.45;
+    --dark-canvas-bg: #050608;
+    --dark-surface-bg: #0E1015;
+    --dark-border-alpha: 0.1;
+    --light-canvas-bg: #F6F7F9;
+    --light-surface-bg: #FFFFFF;
+    --light-border-color: rgba(15, 23, 42, 0.1);
+    --daylight-warmth: 0.2;
   }
 
   :root[data-theme="sony"] {
-    --app-canvas: #000000;
-    --app-surface: #090B11;
-    --app-surface-raised: #111622;
-    --app-rail-bg: #07090E;
-    --app-border: rgba(255, 255, 255, 0.16);
-    --app-text-primary: #F2F5F8;
-    --app-text-secondary: #9AA3AE;
-    --app-text-muted: #6C7684;
+    --app-canvas: #07080B;
+    --app-sidebar: #0B0D12;
+    --app-surface: #0F1218;
+    --app-surface-raised: #151923;
+    --app-surface-hover: #1C212E;
+    --app-border: rgba(255, 255, 255, 0.08);
+    --app-border-strong: rgba(255, 255, 255, 0.16);
+    --app-text-primary: #F4F5F7;
+    --app-text-secondary: #98A2B3;
+    --app-text-muted: #667085;
   }
 
   :root[data-theme="apple"] {
-    --app-canvas: #060916;
+    --app-canvas: #0A1020;
+    --app-sidebar: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.14)));
     --app-surface: rgba(var(--glass-surface-rgb), var(--glass-opacity));
     --app-surface-raised: rgba(var(--glass-surface-rgb), calc(min(0.95, var(--glass-opacity) + 0.12)));
-    --app-rail-bg: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.08)));
+    --app-surface-hover: rgba(255, 255, 255, 0.08);
     --app-border: rgba(255, 255, 255, var(--specular-rim-top));
+    --app-border-strong: rgba(255, 255, 255, 0.3);
     --app-text-primary: #F8FAFC;
     --app-text-secondary: #CBD5E1;
     --app-text-muted: #94A3B8;
@@ -8479,10 +8482,12 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
 
   :root[data-theme="dark"] {
     --app-canvas: var(--dark-canvas-bg);
+    --app-sidebar: color-mix(in srgb, var(--dark-surface-bg) 90%, #000000 10%);
     --app-surface: var(--dark-surface-bg);
-    --app-surface-raised: color-mix(in srgb, var(--dark-surface-bg) 82%, #ffffff 18%);
-    --app-rail-bg: var(--dark-canvas-bg);
+    --app-surface-raised: color-mix(in srgb, var(--dark-surface-bg) 88%, #ffffff 12%);
+    --app-surface-hover: color-mix(in srgb, var(--dark-surface-bg) 80%, #ffffff 20%);
     --app-border: rgba(255, 255, 255, var(--dark-border-alpha));
+    --app-border-strong: rgba(255, 255, 255, 0.2);
     --app-text-primary: #F1F5F9;
     --app-text-secondary: #94A3B8;
     --app-text-muted: #64748B;
@@ -8490,261 +8495,247 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
 
   :root[data-theme="light"] {
     --app-canvas: var(--light-canvas-bg);
+    --app-sidebar: #FFFFFF;
     --app-surface: var(--light-surface-bg);
     --app-surface-raised: #F1F5F9;
-    --app-rail-bg: var(--light-surface-bg);
+    --app-surface-hover: #E8EDF3;
     --app-border: var(--light-border-color);
+    --app-border-strong: rgba(15, 23, 42, 0.2);
     --app-text-primary: #0F172A;
     --app-text-secondary: #475569;
     --app-text-muted: #64748B;
   }
 
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
-    min-height: 100vh;
-    background-color: var(--app-canvas);
+    height: 100%;
+    background: var(--app-canvas);
     color: var(--app-text-primary);
-    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow: hidden;
     user-select: none;
   }
   .mono {
     font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
-
-  /* Ambient Animated Crystal Backdrop */
-  #backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  @keyframes xmbWaveDrift {
-    0% { transform: translate3d(-22px, 0, 0) scale(1); }
-    50% { transform: translate3d(22px, -9px, 0) scale(1.02); }
-    100% { transform: translate3d(-22px, 0, 0) scale(1); }
-  }
-  @keyframes xmbWaveDriftAlt {
-    0% { transform: translate3d(18px, 6px, 0) scale(1.01); }
-    50% { transform: translate3d(-18px, -6px, 0) scale(0.99); }
-    100% { transform: translate3d(18px, 6px, 0) scale(1.01); }
-  }
-  @keyframes orbFloatA {
-    0% { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.72; }
-    50% { transform: translate3d(7%, 6%, 0) scale(1.12); opacity: 0.95; }
-    100% { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.72; }
-  }
-  @keyframes orbFloatB {
-    0% { transform: translate3d(5%, 4%, 0) scale(1.08); opacity: 0.65; }
-    50% { transform: translate3d(-7%, -5%, 0) scale(0.94); opacity: 0.9; }
-    100% { transform: translate3d(5%, 4%, 0) scale(1.08); opacity: 0.65; }
-  }
-  @keyframes orbFloatC {
-    0% { transform: translate3d(0%, 5%, 0) scale(0.96); opacity: 0.55; }
-    50% { transform: translate3d(4%, -6%, 0) scale(1.1); opacity: 0.85; }
-    100% { transform: translate3d(0%, 5%, 0) scale(0.96); opacity: 0.55; }
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 0.9; }
-  }
-  .xmb-ribbon-flow { animation: xmbWaveDrift calc(16s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-  .xmb-ribbon-flow-alt { animation: xmbWaveDriftAlt calc(21s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-  .xmb-twinkle { animation: twinkle calc(5.5s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-  .orb-a { animation: orbFloatA calc(15s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-  .orb-b { animation: orbFloatB calc(19s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-  .orb-c { animation: orbFloatC calc(23s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
-
-  :root[data-perf="low"] .xmb-ribbon-flow,
-  :root[data-perf="low"] .xmb-ribbon-flow-alt,
-  :root[data-perf="low"] .xmb-twinkle,
-  :root[data-perf="low"] .orb-a,
-  :root[data-perf="low"] .orb-b,
-  :root[data-perf="low"] .orb-c {
-    animation-play-state: paused !important;
-  }
-
-  /* Unified Surface Panels */
-  .sony-panel {
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: 8px;
-    box-shadow: var(--sony-card-shadow);
-    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, border-radius 180ms ease;
-  }
-  .sony-brushed-rail {
-    background: var(--app-rail-bg);
-    border-bottom: 1px solid var(--app-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-  :root[data-theme="apple"] .sony-panel {
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, calc(0.16 * var(--specular-intensity))) 0%,
-      rgba(var(--glass-surface-rgb), var(--glass-opacity)) 36%,
-      rgba(var(--glass-surface-rgb), calc(min(0.95, var(--glass-opacity) + 0.08))) 100%
-    );
-    backdrop-filter: var(--glass-backdrop-filter);
-    -webkit-backdrop-filter: var(--glass-backdrop-filter);
-    border: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
-    border-right-color: rgba(255, 255, 255, var(--specular-rim-bottom));
-    border-bottom-color: rgba(255, 255, 255, var(--specular-rim-bottom));
-    border-radius: 16px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, calc(0.45 * var(--specular-intensity))),
-      inset 1px 0 0 rgba(255, 255, 255, calc(0.26 * var(--specular-intensity))),
-      0 18px 42px rgba(0, 0, 0, 0.42);
-  }
-  :root[data-theme="apple"] .sony-brushed-rail {
-    background: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.08)));
-    backdrop-filter: var(--glass-backdrop-filter);
-    -webkit-backdrop-filter: var(--glass-backdrop-filter);
-    border-bottom: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
-  }
-  :root[data-theme="dark"] .sony-panel {
-    background: var(--dark-surface-bg);
-    border-radius: 10px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-  }
-  :root[data-theme="light"] .sony-panel {
-    background: var(--light-surface-bg);
-    border: 1px solid var(--light-border-color);
-    border-radius: 12px;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
-  }
-  :root[data-theme="light"] .sony-brushed-rail {
-    background: var(--light-surface-bg);
-    border-bottom: 1px solid var(--light-border-color);
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
-  }
-  :root[data-perf="low"] .sony-panel,
-  :root[data-perf="low"] .sony-brushed-rail,
-  :root[data-perf="low"] .btn-secondary {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-  }
-
-  /* Buttons */
   button {
     font-family: inherit;
+    font-size: inherit;
     color: inherit;
-    cursor: pointer;
-    border: none;
     background: transparent;
+    border: none;
+    cursor: pointer;
   }
   button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
   }
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 20px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    background: linear-gradient(180deg, #F2F5F8 0%, #C6D0DC 100%);
-    border: 1px solid #FFFFFF;
-    color: #050607;
-    box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(0, 0, 0, 0.35);
-    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
-  }
-  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .btn-primary:active { transform: translateY(0); }
-  .btn-primary.danger {
-    background: linear-gradient(180deg, #F87171 0%, #DC2626 100%);
-    border-color: #FCA5A5;
-    color: #FFFFFF;
-    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
-  }
-  :root[data-theme="light"] .btn-primary:not(.danger) {
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.25);
-  }
-  :root[data-theme="light"] .btn-primary:not(.danger):hover {
-    filter: brightness(0.92);
-  }
-  :root[data-theme="apple"] .btn-primary:not(.danger) {
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.9) 100%);
-    color: #05070B;
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hidden { display: none !important; }
+
+  /* Subtle static atmosphere (zero motion) */
+  #backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
   }
 
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 7px 13px;
-    border-radius: 7px;
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    background: var(--app-surface-raised);
-    border: 1px solid var(--app-border);
-    color: var(--app-text-primary);
-    transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
-  }
-  .btn-secondary:hover { border-color: var(--accent-color); }
-  .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
-  :root[data-theme="apple"] .btn-secondary {
-    border-radius: 10px;
-    background: rgba(var(--glass-surface-rgb), calc(min(0.88, var(--glass-opacity) + 0.08)));
-    backdrop-filter: var(--glass-backdrop-filter);
-    -webkit-backdrop-filter: var(--glass-backdrop-filter);
-    border: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
-  }
-
-  /* Layout Shell */
+  /* Studio App Shell */
   .app-shell {
     position: relative;
     z-index: 1;
-    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
     display: flex;
     flex-direction: column;
+    background: var(--app-sidebar);
+    border-right: 1px solid var(--app-border);
+    padding: 18px 12px 14px;
+    min-height: 0;
   }
-  header.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    padding: 10px 22px;
+  :root[data-theme="apple"] .sidebar {
+    backdrop-filter: var(--glass-backdrop-filter);
+    -webkit-backdrop-filter: var(--glass-backdrop-filter);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 10px 18px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--app-border);
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: rgba(var(--accent-rgb), 0.14);
+    border: 1px solid rgba(var(--accent-rgb), 0.42);
+    color: var(--accent-color);
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .brand-meta {
+    font-size: 10.5px;
+    color: var(--app-text-muted);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--app-text-muted);
+    padding: 8px 10px 6px;
+  }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8.5px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--app-text-secondary);
+    text-align: left;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .nav-item:hover {
+    background: var(--app-surface-hover);
+    color: var(--app-text-primary);
+  }
+  .nav-item.active {
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--app-text-primary);
+    font-weight: 600;
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--accent-color);
+  }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.88; }
+  .nav-item.active svg { color: var(--accent-color); opacity: 1; }
+  .nav-trailing {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--app-text-muted);
+  }
+  .nav-item.active .nav-trailing { color: var(--accent-color); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--app-border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .util-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7.5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--app-text-secondary);
+    text-align: left;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .util-btn:hover { background: var(--app-surface-hover); color: var(--app-text-primary); }
+  .util-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--ok-color);
+    flex-shrink: 0;
+  }
+  .status-dot.warn { background: var(--warn-color); }
+  .status-dot.active { background: var(--accent-color); }
+  .hw-chip {
+    padding: 8px 10px 2px;
+    font-size: 10px;
+    color: var(--app-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Studio Area */
+  .main-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Command Header */
+  .topbar {
+    height: 62px;
+    padding: 0 26px;
+    border-bottom: 1px solid var(--app-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    flex-shrink: 0;
+    background: var(--app-canvas);
   }
-  .brand-lockup {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    min-width: 0;
+  :root[data-theme="apple"] .topbar {
+    background: rgba(var(--glass-surface-rgb), calc(min(0.86, var(--glass-opacity) + 0.06)));
+    backdrop-filter: var(--glass-backdrop-filter);
+    -webkit-backdrop-filter: var(--glass-backdrop-filter);
   }
-  .brand-title {
-    font-size: 14px;
+  .topbar-heading { min-width: 0; }
+  .topbar-title {
+    margin: 0;
+    font-size: 15.5px;
     font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
   }
-  .brand-sub {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .topbar-sub {
+    margin: 2px 0 0;
+    font-size: 11.5px;
     color: var(--app-text-secondary);
     white-space: nowrap;
     overflow: hidden;
@@ -8753,461 +8744,169 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
   }
-  .gear-btn {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-  }
 
-  main.workspace {
-    width: 100%;
-    max-width: 1340px;
-    margin: 0 auto;
-    padding: 16px 22px 24px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* Open Horizontal PS3 XMB Bar */
-  .xmb-bar-wrap {
-    position: relative;
-    padding: 6px 0 4px;
-  }
-  .xmb-bar-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 34px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--app-border), transparent);
-    pointer-events: none;
-  }
-  .xmb-tabs {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 640px;
-    margin: 0 auto;
-    gap: 12px;
-  }
-  .xmb-tab {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 8px 8px;
-    color: var(--app-text-secondary);
-    transition: color 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .xmb-tab:hover {
-    color: var(--app-text-primary);
-    transform: translateY(-2px) scale(1.06);
-  }
-  .xmb-tab.active {
-    color: var(--app-text-primary);
-  }
-  .xmb-icon-circle {
-    width: 48px;
-    height: 48px;
-    border-radius: 999px;
-    display: flex;
+  /* Buttons */
+  .btn-primary {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid transparent;
-    background: transparent;
-    transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .xmb-tab.active .xmb-icon-circle {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: var(--accent-color);
-    box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.32);
-    transform: scale(1.08);
-  }
-  .xmb-tab svg { width: 26px; height: 26px; }
-  .xmb-tab-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  .xmb-tab-bar {
-    height: 2px;
-    width: 34px;
-    border-radius: 999px;
-    background: transparent;
-    transition: background-color 180ms ease, width 180ms ease;
-  }
-  .xmb-tab.active .xmb-tab-bar {
-    background: var(--accent-color);
-    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
-    width: 44px;
-  }
-
-  /* 2-Column Main Workspace Grid */
-  .main-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 920px) {
-    .main-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  .col-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
-
-  /* Panel Internals */
-  .panel-pad { padding: 18px 20px; }
-  .panel-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--app-border);
-  }
-  .panel-title {
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    margin: 0;
-  }
-  .panel-subtitle {
-    font-size: 11.5px;
-    color: var(--app-text-secondary);
-    margin: 3px 0 0;
-  }
-
-  /* Form Controls */
-  .field-group { margin-bottom: 16px; }
-  .field-group:last-child { margin-bottom: 0; }
-  .field-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .field-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    color: var(--app-text-secondary);
-  }
-  .field-value {
-    font-size: 11.5px;
-    color: var(--accent-color);
-    font-weight: 600;
-  }
-
-  .seg-grid {
-    display: grid;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 8px;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
-  }
-  .seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .seg-btn {
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--app-text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: all 140ms ease;
-  }
-  .seg-btn:hover { color: var(--app-text-primary); }
-  .seg-btn.active {
-    background: rgba(var(--accent-rgb), 0.18);
-    color: var(--app-text-primary);
-    box-shadow: inset 0 0 0 1px var(--accent-color);
-    font-weight: 600;
-  }
-
-  /* Custom Range Slider */
-  input[type="range"].sony-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.28);
-    outline: none;
-    margin: 6px 0;
-  }
-  :root[data-theme="light"] input[type="range"].sony-slider {
-    background: rgba(15, 23, 42, 0.18);
-  }
-  input[type="range"].sony-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 17px;
-    height: 17px;
-    border-radius: 999px;
-    background: var(--accent-color);
-    border: 2px solid #FFFFFF;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-    cursor: pointer;
-    transition: transform 120ms ease;
-  }
-  input[type="range"].sony-slider::-webkit-slider-thumb:hover {
-    transform: scale(1.12);
-  }
-  .slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--app-text-muted);
-    margin-top: 2px;
-  }
-
-  .check-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--app-text-primary);
-    cursor: pointer;
-    padding: 4px 0;
-  }
-  .check-row input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent-color);
-    cursor: pointer;
-  }
-
-  .spec-box {
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
-    border-radius: 7px;
-    padding: 11px 13px;
-    font-size: 11px;
-    line-height: 1.65;
-  }
-  .spec-row {
-    display: flex;
-    gap: 10px;
-  }
-  .spec-key {
-    width: 72px;
-    flex-shrink: 0;
-    color: var(--app-text-muted);
-    letter-spacing: 0.08em;
-  }
-  .spec-val {
-    color: var(--app-text-primary);
-    word-break: break-word;
-  }
-  .hw-footer {
-    margin-top: 14px;
-    padding-top: 11px;
-    border-top: 1px solid var(--app-border);
-    font-size: 10.5px;
-    color: var(--app-text-secondary);
-    line-height: 1.5;
-    word-break: break-word;
-  }
-
-  select.sony-select {
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 7px;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
-    color: var(--app-text-primary);
-    font-family: inherit;
-    font-size: 12px;
-  }
-  select.sony-select option {
-    background: #0F172A;
-    color: #F8FAFC;
-  }
-  :root[data-theme="light"] select.sony-select option {
-    background: #FFFFFF;
-    color: #0F172A;
-  }
-
-  /* HT-IV300 VFD Display */
-  .vfd-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--app-border);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--app-text-secondary);
-  }
-  .vfd-strip-left {
-    display: flex;
-    align-items: center;
     gap: 7px;
-    min-width: 0;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--accent-color);
+    color: #06090F;
+    transition: opacity 120ms ease, background-color 120ms ease;
+  }
+  :root[data-theme="light"] .btn-primary:not(.danger) { color: #FFFFFF; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary.danger {
+    background: var(--danger-color);
+    color: #FFFFFF;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border);
+    color: var(--app-text-primary);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .btn-secondary:hover {
+    background: var(--app-surface-hover);
+    border-color: var(--app-border-strong);
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--app-text-secondary);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .btn-ghost:hover { background: var(--app-surface-hover); color: var(--app-text-primary); }
+
+  /* Persistent Recessed OLED Telemetry Strip */
+  .monitor-strip {
+    flex-shrink: 0;
+    background: #050608;
+    border-bottom: 1px solid var(--app-border);
+    padding: 13px 26px 11px;
+    color: #F3F4F6;
+  }
+  .monitor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
     flex-wrap: wrap;
   }
-  .vfd-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--app-text-muted);
-    transition: all 240ms ease;
-    flex-shrink: 0;
-  }
-  .vfd-dot.active {
-    background: var(--accent-color);
-    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.9);
-  }
-  .sony-vfd-window {
-    position: relative;
-    overflow: hidden;
-    margin-top: 12px;
-    padding: 16px 18px;
-    border-radius: 7px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #F2F5F8;
-    background:
-      linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 28%, transparent 28.5%),
-      linear-gradient(180deg, #040507 0%, #010203 38%, #000000 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 8px 18px rgba(0, 0, 0, 0.95);
-  }
-  .vfd-body {
-    position: relative;
-    z-index: 2;
+  .monitor-left {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
   }
-  .vfd-left { flex: 1; min-width: 0; }
-  .vfd-kicker {
-    font-size: 9.5px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: #9AA3AE;
+  .vfd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #3F4756;
+    flex-shrink: 0;
   }
-  .vfd-status-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 4px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
+  .vfd-dot.active { background: var(--accent-color); }
+  .monitor-pipe-wrap { min-width: 0; }
   .vfd-pipeline {
-    font-size: 16px;
-    letter-spacing: 0.09em;
-    color: #9AA3AE;
-    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #9CA3AF;
+    line-height: 1.2;
   }
-  .vfd-pipeline.active {
-    color: #FFFFFF;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
-  }
-  .vfd-pipeline.cpu { color: #FFB000; }
+  .vfd-pipeline.active { color: #FFFFFF; }
+  .vfd-pipeline.cpu { color: var(--warn-color); }
   .vfd-subline {
-    font-size: 10.5px;
-    color: #9AA3AE;
+    font-size: 11px;
+    color: #6B7280;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    margin-top: 1px;
   }
   .vfd-channels {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
+    align-items: center;
+    gap: 5px;
   }
   .ch-lamp {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 22px;
-    font-size: 10.5px;
-    border-radius: 2px;
-    background: #07080B;
-    border: 1px solid #181C24;
-    color: #4A525C;
-    transition: all 240ms ease;
+    min-width: 30px;
+    height: 20px;
+    padding: 0 5px;
+    font-size: 9.5px;
+    font-weight: 600;
+    border-radius: 3px;
+    background: #0D1016;
+    border: 1px solid #1F2532;
+    color: #4B5563;
   }
   .ch-lamp.lit {
-    background: #161B24;
-    border-color: #FFFFFF;
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: var(--accent-color);
     color: #FFFFFF;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.34);
   }
-  .vfd-right {
+  .monitor-right {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+    align-items: baseline;
+    gap: 16px;
     flex-shrink: 0;
   }
-  .vfd-digits-box {
-    padding: 6px 12px;
-    border-radius: 3px;
-    border: 1px solid #181C24;
-    background: #040507;
-    min-width: 112px;
-    text-align: right;
-  }
-  .vfd-digits-box.active {
-    background: #101319;
-    border-color: #7E8898;
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.14);
-  }
-  .vfd-digits {
-    font-size: 28px;
-    font-weight: 300;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    color: #9AA3AE;
-  }
-  .vfd-digits.active { color: #FFFFFF; }
   .vfd-speed-eta {
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: #E8EEF5;
+    font-size: 11px;
+    color: #9CA3AF;
     white-space: nowrap;
   }
+  .vfd-digits {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: #9CA3AF;
+    min-width: 72px;
+    text-align: right;
+  }
+  .vfd-digits.active { color: #FFFFFF; }
   .vfd-meter-wrap {
-    position: relative;
-    z-index: 2;
-    margin-top: 13px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   .vfd-filament-track {
     height: 2px;
     width: 100%;
-    background: #101319;
+    background: #171B24;
     overflow: hidden;
   }
   .vfd-filament-fill {
@@ -9215,9 +8914,8 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     width: 100%;
     transform-origin: left;
     transform: scaleX(0);
-    background: linear-gradient(90deg, #6C7789, #E8EEF5, #FFFFFF);
-    box-shadow: 0 0 8px #FFFFFF;
-    transition: transform 180ms ease-out;
+    background: var(--accent-color);
+    transition: transform 160ms ease-out;
   }
   .vfd-leds {
     display: grid;
@@ -9225,75 +8923,302 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     gap: 2px;
   }
   .vfd-led {
-    height: 4px;
+    height: 2.5px;
     border-radius: 1px;
-    background: #101319;
-    transition: background-color 200ms ease, box-shadow 200ms ease;
+    background: #151923;
   }
-  .vfd-led.on {
-    background: #BFC8D4;
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+  .vfd-led.on { background: rgba(var(--accent-rgb), 0.62); }
+  .vfd-led.head { background: #FFFFFF; }
+
+  /* Open Workspace Scroll Area */
+  .content-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 26px 30px;
   }
-  .vfd-led.head {
-    background: #FFFFFF;
-    box-shadow: 0 0 8px #FFFFFF;
+  .content-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  /* Queue List */
-  .queue-header {
+  /* Open Hairline Setting Rows */
+  .setting-section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--app-border);
-    flex-wrap: wrap;
+    margin-bottom: 4px;
   }
-  .queue-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .queue-list {
-    margin-top: 12px;
-    min-height: 196px;
-    max-height: 260px;
-    overflow-y: auto;
+  .setting-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-text-muted);
+  }
+  .setting-row {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.9fr) minmax(240px, 1.1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--app-border);
+  }
+  .setting-row-top { align-items: start; }
+  .setting-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--app-text-primary);
+  }
+  .setting-desc {
+    font-size: 11.5px;
+    color: var(--app-text-secondary);
+    margin-top: 3px;
+  }
+  .setting-control {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding-right: 2px;
+    min-width: 0;
+  }
+
+  /* Segmented Controls */
+  .seg-grid {
+    display: inline-grid;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border);
+    width: 100%;
+  }
+  .seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 5.5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--app-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .seg-btn:hover { color: var(--app-text-primary); }
+  .seg-btn.active {
+    background: var(--app-surface);
+    color: var(--app-text-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px var(--app-border-strong);
+    font-weight: 600;
+  }
+  :root[data-theme="light"] .seg-btn.active {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Custom Switch Toggle */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--app-text-primary);
+  }
+  .switch-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .switch-track {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border-strong);
+    flex-shrink: 0;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--app-text-secondary);
+    transition: transform 140ms ease, background-color 140ms ease;
+  }
+  .switch-input:checked + .switch-track {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+  }
+  .switch-input:checked + .switch-track::after {
+    transform: translateX(16px);
+    background: #06090F;
+  }
+  :root[data-theme="light"] .switch-input:checked + .switch-track::after { background: #FFFFFF; }
+  .switch-input:focus-visible + .switch-track {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  /* Slider */
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--app-text-secondary);
+  }
+  .slider-readout {
+    color: var(--accent-color);
+    font-weight: 600;
+  }
+  input[type="range"].sony-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--app-border-strong);
+    outline: none;
+    margin: 8px 0 4px;
+  }
+  input[type="range"].sony-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    border: 2px solid var(--app-canvas);
+    cursor: pointer;
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--app-text-muted);
+  }
+
+  /* Select & Spec Summary */
+  select.sony-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--app-border-strong);
+    background: var(--app-surface-raised);
+    color: var(--app-text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  select.sony-select option { background: #11141B; color: #F3F4F6; }
+  :root[data-theme="light"] select.sony-select option { background: #FFFFFF; color: #0F172A; }
+
+  .spec-table {
+    margin-top: 18px;
+    border-top: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--app-border);
+  }
+  .spec-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 11.5px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key {
+    color: var(--app-text-muted);
+    letter-spacing: 0.06em;
+    font-size: 10.5px;
+  }
+  .spec-val { color: var(--app-text-primary); word-break: break-word; }
+
+  /* Queue View */
+  .queue-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--app-border);
+  }
+  .queue-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--app-text-secondary);
+  }
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
   }
   .queue-empty {
     flex: 1;
-    min-height: 184px;
+    min-height: 300px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 10px;
-    padding: 20px;
-    border: 1px dashed var(--app-border);
-    border-radius: 8px;
+    gap: 12px;
+    padding: 40px 24px;
+    border-bottom: 1px solid var(--app-border);
     color: var(--app-text-secondary);
+  }
+  .queue-empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border);
+    color: var(--app-text-muted);
+  }
+  .queue-empty-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--app-text-primary);
+  }
+  .queue-empty-sub {
     font-size: 12px;
+    max-width: 380px;
+    color: var(--app-text-secondary);
   }
   .queue-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 11px;
-    border-radius: 7px;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
+    gap: 16px;
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--app-border);
     cursor: pointer;
-    transition: border-color 140ms ease, background-color 140ms ease;
+    transition: background-color 110ms ease;
   }
+  .queue-item:hover { background: var(--app-surface-hover); }
   .queue-item.selected {
-    border-color: var(--accent-color);
-    background: rgba(var(--accent-rgb), 0.12);
+    background: rgba(var(--accent-rgb), 0.08);
+    box-shadow: inset 2.5px 0 0 var(--accent-color);
   }
   .queue-item-main { min-width: 0; flex: 1; }
   .queue-item-name {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--app-text-primary);
     white-space: nowrap;
@@ -9301,7 +9226,7 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     text-overflow: ellipsis;
   }
   .queue-item-meta {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--app-text-secondary);
     margin-top: 2px;
     white-space: nowrap;
@@ -9311,20 +9236,19 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
   .queue-item-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-shrink: 0;
   }
   .queue-status {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--app-text-secondary);
   }
-  .queue-status.done { color: #34D399; }
+  .queue-status.done { color: var(--ok-color); }
   .queue-status.converting { color: var(--accent-color); }
-  .queue-status.error { color: #F87171; }
-  .queue-status.skipped { color: #FBBF24; }
+  .queue-status.error { color: var(--danger-color); }
+  .queue-status.skipped { color: var(--warn-color); }
   .queue-rm {
     width: 24px;
     height: 24px;
@@ -9332,31 +9256,29 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 16px;
     color: var(--app-text-muted);
-    font-size: 15px;
   }
-  .queue-rm:hover { color: #F87171; background: rgba(248, 113, 113, 0.12); }
+  .queue-rm:hover { color: var(--danger-color); background: rgba(239, 68, 68, 0.12); }
 
-  .plex-target-bar {
-    margin-top: 12px;
-    padding: 9px 11px;
-    border-radius: 7px;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
+  .plex-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 11px;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 11.5px;
     min-width: 0;
   }
-  .plex-target-label {
+  .plex-label {
     font-size: 10px;
-    letter-spacing: 0.1em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--app-text-muted);
     flex-shrink: 0;
   }
-  .plex-target-path {
+  .plex-path {
     color: var(--app-text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -9364,94 +9286,111 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     min-width: 0;
   }
 
-  /* Action Dock */
-  .action-dock {
+  .log-drawer {
+    margin-top: 14px;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #050608;
+  }
+  :root[data-theme="light"] .log-drawer { background: #F1F5F9; }
+  .log-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding: 14px 18px;
-  }
-  .action-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .action-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--app-border);
     font-size: 11px;
     color: var(--app-text-secondary);
   }
-
-  /* Collapsible Log Drawer */
-  .log-drawer {
-    margin-top: 10px;
-    border-top: 1px solid var(--app-border);
-    padding-top: 10px;
-  }
   .log-pre {
     margin: 0;
-    max-height: 150px;
+    max-height: 190px;
     overflow-y: auto;
-    padding: 10px;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid var(--app-border);
-    font-size: 10.5px;
-    line-height: 1.5;
+    padding: 12px;
+    font-size: 11px;
+    line-height: 1.55;
     color: #CBD5E1;
     white-space: pre-wrap;
     word-break: break-word;
     user-select: text;
   }
-  :root[data-theme="light"] .log-pre {
-    background: #F1F5F9;
-    color: #1E293B;
-  }
+  :root[data-theme="light"] .log-pre { color: #1E293B; }
 
-  /* Audio Tracks List */
   .track-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-raised);
-    font-size: 11.5px;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--app-border);
+    font-size: 12px;
   }
-  .track-row select {
-    width: auto;
-    padding: 5px 8px;
-    font-size: 11px;
+  .track-row:last-child { border-bottom: none; }
+  .track-row select { width: auto; min-width: 170px; height: 32px; font-size: 11.5px; }
+
+  .path-box {
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border);
+    font-size: 11.5px;
+    color: var(--app-text-primary);
+    word-break: break-all;
+  }
+  .note-text {
+    font-size: 12px;
+    color: var(--app-text-secondary);
+    line-height: 1.6;
   }
 
-  /* Settings & FFmpeg Modal */
+  /* Modals */
   .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.62);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    padding: 20px;
   }
-  :root[data-theme="light"] .modal-overlay {
-    background: rgba(15, 23, 42, 0.38);
-  }
+  :root[data-theme="light"] .modal-overlay { background: rgba(15, 23, 42, 0.35); }
   .modal-overlay.open { display: flex; }
   .modal-card {
     width: 100%;
-    max-width: 560px;
+    max-width: 540px;
     max-height: 88vh;
     overflow-y: auto;
-    padding: 20px 22px;
+    padding: 22px 24px;
+    border-radius: 12px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border-strong);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+  :root[data-theme="apple"] .modal-card {
+    backdrop-filter: var(--glass-backdrop-filter);
+    -webkit-backdrop-filter: var(--glass-backdrop-filter);
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--app-border);
+  }
+  .modal-title { margin: 0; font-size: 15px; font-weight: 600; }
+  .modal-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--app-text-secondary); }
+  .modal-section { margin-bottom: 18px; }
+  .modal-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-text-muted);
+    margin-bottom: 8px;
   }
   .theme-grid {
     display: grid;
@@ -9459,48 +9398,33 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     gap: 8px;
   }
   .theme-card {
-    padding: 10px 8px;
-    border-radius: 9px;
+    padding: 9px;
+    border-radius: 8px;
     border: 1px solid var(--app-border);
     background: var(--app-surface-raised);
     text-align: left;
     display: flex;
     flex-direction: column;
     gap: 7px;
-    transition: border-color 140ms ease, transform 140ms ease;
   }
-  .theme-card:hover { transform: translateY(-1px); }
   .theme-card.active {
     border-color: var(--accent-color);
     box-shadow: 0 0 0 1px var(--accent-color);
   }
   .theme-swatch-preview {
-    height: 30px;
-    border-radius: 6px;
+    height: 26px;
+    border-radius: 5px;
     border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .theme-card-name {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--app-text-primary);
-  }
-  .theme-card-sub {
-    font-size: 9.5px;
-    color: var(--app-text-secondary);
-  }
-  .swatch-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .theme-card-name { font-size: 11.5px; font-weight: 600; color: var(--app-text-primary); }
+  .theme-card-sub { font-size: 10px; color: var(--app-text-secondary); }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .color-dot {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 999px;
     border: 2px solid transparent;
-    transition: transform 120ms ease;
   }
-  .color-dot:hover { transform: scale(1.1); }
   .color-dot.active {
     border-color: #FFFFFF;
     box-shadow: 0 0 0 2px var(--accent-color);
@@ -9508,433 +9432,502 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
   .perf-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
   }
   .perf-btn {
-    padding: 9px 8px;
-    border-radius: 8px;
+    height: 32px;
+    border-radius: 6px;
     border: 1px solid var(--app-border);
     background: var(--app-surface-raised);
-    text-align: center;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 500;
     color: var(--app-text-secondary);
   }
   .perf-btn.active {
     border-color: var(--accent-color);
-    background: rgba(var(--accent-rgb), 0.16);
+    background: rgba(var(--accent-rgb), 0.14);
     color: var(--app-text-primary);
+    font-weight: 600;
+  }
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-border);
   }
 
   /* Toast */
   #toast {
     position: fixed;
-    bottom: 18px;
+    bottom: 20px;
     right: 22px;
     z-index: 80;
-    padding: 11px 16px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: var(--app-surface-raised);
+    border: 1px solid var(--app-border-strong);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     font-size: 12px;
-    max-width: 380px;
+    max-width: 360px;
     display: none;
   }
   #toast.show { display: block; }
-  .hidden { display: none !important; }
+
+  /* Narrow Window Responsive Mode */
+  @media (max-width: 860px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .sidebar {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-right: none;
+      border-bottom: 1px solid var(--app-border);
+      overflow-x: auto;
+    }
+    .brand { padding: 0 10px 0 0; margin: 0; border-bottom: none; border-right: 1px solid var(--app-border); }
+    .nav-group-label, .nav-trailing, .hw-chip { display: none; }
+    .nav-list { flex-direction: row; }
+    .nav-item { width: auto; padding: 7px 10px; }
+    .nav-item.active::before { display: none; }
+    .sidebar-footer { flex-direction: row; margin: 0 0 0 auto; padding: 0; border-top: none; }
+    .util-btn span.util-text { display: none; }
+    .setting-row { grid-template-columns: 1fr; gap: 10px; }
+    .topbar { padding: 0 16px; }
+    .monitor-strip { padding: 11px 16px; }
+    .content-scroll { padding: 18px 16px; }
+  }
 </style>
 </head>
 <body>
 <div id="backdrop" aria-hidden="true"></div>
 
 <div class="app-shell">
-  <header class="topbar sony-brushed-rail">
-    <div class="brand-lockup">
-      <div class="brand-title">IV300 Converter</div>
-      <div class="brand-sub mono" id="brandSub">Sony HT-IV300 · H.264 High@L4.1 · v2.3</div>
-    </div>
-    <div class="topbar-actions">
-      <button type="button" class="btn-secondary" id="btnFfmpegStatus" onclick="onFfmpegClick()">FFmpeg Ready</button>
-      <button type="button" class="btn-secondary" id="btnSfxToggle" onclick="toggleSfx()">PS5 SFX: ON</button>
-      <button type="button" class="btn-secondary gear-btn" title="Settings · Themes &amp; Performance" aria-label="Open Settings" onclick="openSettings()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  <!-- Studio Sidebar -->
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+          <path d="M10 9l5 3-5 3V9z"></path>
         </svg>
-      </button>
-    </div>
-  </header>
-
-  <main class="workspace">
-    <!-- Open Horizontal PS3 XMB Category Bar -->
-    <div class="xmb-bar-wrap">
-      <div class="xmb-bar-line"></div>
-      <div class="xmb-tabs" role="tablist" aria-label="XMB Categories">
-        <button type="button" class="xmb-tab active" data-tab="video" onclick="switchTab('video')">
-          <span class="xmb-icon-circle">
-            <svg viewBox="0 0 40 40" fill="none"><rect x="8" y="5" width="24" height="30" rx="2" stroke="currentColor" stroke-width="1.9"/><line x1="14" y1="5" x2="14" y2="35" stroke="currentColor" stroke-width="1.5"/><line x1="26" y1="5" x2="26" y2="35" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="20" x2="26" y2="20" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="8" width="2.2" height="3" fill="currentColor"/><rect x="10" y="14.5" width="2.2" height="3" fill="currentColor"/><rect x="10" y="22.5" width="2.2" height="3" fill="currentColor"/><rect x="10" y="29" width="2.2" height="3" fill="currentColor"/><rect x="27.8" y="8" width="2.2" height="3" fill="currentColor"/><rect x="27.8" y="14.5" width="2.2" height="3" fill="currentColor"/><rect x="27.8" y="22.5" width="2.2" height="3" fill="currentColor"/><rect x="27.8" y="29" width="2.2" height="3" fill="currentColor"/></svg>
-          </span>
-          <span class="xmb-tab-label">Video</span>
-          <span class="xmb-tab-bar"></span>
-        </button>
-
-        <button type="button" class="xmb-tab" data-tab="audio" onclick="switchTab('audio')">
-          <span class="xmb-icon-circle">
-            <svg viewBox="0 0 40 40" fill="none"><ellipse cx="15" cy="29" rx="5.5" ry="4" transform="rotate(-14 15 29)" fill="currentColor"/><path d="M19.5 28V8.5L31 12.5V17.5L19.5 13.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg>
-          </span>
-          <span class="xmb-tab-label">Audio</span>
-          <span class="xmb-tab-bar"></span>
-        </button>
-
-        <button type="button" class="xmb-tab" data-tab="subtitles" onclick="switchTab('subtitles')">
-          <span class="xmb-icon-circle">
-            <svg viewBox="0 0 40 40" fill="none"><rect x="5" y="8" width="30" height="20" rx="2.5" stroke="currentColor" stroke-width="1.9"/><line x1="11" y1="19" x2="29" y2="19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="23.5" x2="26" y2="23.5" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/><line x1="14" y1="32" x2="26" y2="32" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/></svg>
-          </span>
-          <span class="xmb-tab-label">Subtitles</span>
-          <span class="xmb-tab-bar"></span>
-        </button>
-
-        <button type="button" class="xmb-tab" data-tab="output" onclick="switchTab('output')">
-          <span class="xmb-icon-circle">
-            <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" stroke="currentColor" stroke-width="1.9"/><circle cx="20" cy="20" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M11.5 14.5C13 11.5 16 9.6 19.5 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M28.5 25.5C27 28.5 24 30.4 20.5 30.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </span>
-          <span class="xmb-tab-label">Output</span>
-          <span class="xmb-tab-bar"></span>
-        </button>
+      </div>
+      <div style="min-width:0;">
+        <div class="brand-name">IV300 Studio</div>
+        <div class="brand-meta mono" id="brandSub">HT-IV300 · v2.3</div>
       </div>
     </div>
 
-    <!-- 2-Column Responsive Workspace -->
-    <div class="main-grid">
-      <!-- LEFT: Active Category Controls -->
-      <section class="sony-panel panel-pad">
-        <!-- VIDEO TAB -->
-        <div id="tab-video">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Video Settings</h2>
-              <p class="panel-subtitle">Encoder &amp; 1080p High@L4.1 Compatibility</p>
-            </div>
-            <button type="button" class="btn-secondary" onclick="resetSettings()">Reset</button>
-          </div>
+    <div class="nav-group-label">Workspace</div>
+    <nav class="nav-list" role="tablist" aria-label="Sections">
+      <button type="button" class="nav-item active" data-tab="queue" role="tab" onclick="switchTab('queue')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+        <span>Queue</span>
+        <span class="nav-trailing mono" id="navQueueCount">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="video" role="tab" onclick="switchTab('video')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M7 5v14M17 5v14M2 12h5M17 12h5"></path></svg>
+        <span>Video</span>
+        <span class="nav-trailing mono">2</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="audio" role="tab" onclick="switchTab('audio')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        <span>Audio</span>
+        <span class="nav-trailing mono">3</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="subtitles" role="tab" onclick="switchTab('subtitles')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 15h4M13 15h4M7 11h10"></path></svg>
+        <span>Subtitles</span>
+        <span class="nav-trailing mono">4</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="output" role="tab" onclick="switchTab('output')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        <span>Output</span>
+        <span class="nav-trailing mono">5</span>
+      </button>
+    </nav>
 
-          <div class="field-group">
-            <div class="field-label-row">
-              <span class="field-label">Hardware / Encoder</span>
-              <span class="field-value mono" id="gpuHint">Detecting GPU...</span>
-            </div>
-            <div class="seg-grid seg-2">
-              <button type="button" class="seg-btn" id="encNvenc" onclick="setConv('encoder','NVIDIA NVENC')">NVIDIA NVENC</button>
-              <button type="button" class="seg-btn" id="encCpu" onclick="setConv('encoder','CPU x264')">CPU x264</button>
-            </div>
-          </div>
+    <div class="sidebar-footer">
+      <button type="button" class="util-btn" id="btnFfmpegStatus" onclick="onFfmpegClick()">
+        <span class="status-dot" id="ffStatusDot"></span>
+        <span class="util-text" id="ffStatusLabel">FFmpeg Ready</span>
+      </button>
+      <button type="button" class="util-btn" id="btnSfxToggle" onclick="toggleSfx()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+        <span class="util-text" id="sfxLabel">Sound: On</span>
+      </button>
+      <button type="button" class="util-btn" onclick="openSettings()" aria-label="Open Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span class="util-text">Settings</span>
+      </button>
+      <div class="hw-chip mono" id="gpuHint">Detecting hardware...</div>
+    </div>
+  </aside>
 
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Encoding Preset</span></div>
-            <div class="seg-grid seg-3">
-              <button type="button" class="seg-btn" id="preFast" onclick="setConv('preset','Fast')">Fast</button>
-              <button type="button" class="seg-btn" id="preBal" onclick="setConv('preset','Balanced')">Balanced</button>
-              <button type="button" class="seg-btn" id="preBest" onclick="setConv('preset','Best')">Best</button>
-            </div>
-          </div>
+  <!-- Main Studio Pane -->
+  <div class="main-pane">
+    <!-- Top Command Header -->
+    <header class="topbar">
+      <div class="topbar-heading">
+        <h1 class="topbar-title" id="pageTitle">Conversion Queue</h1>
+        <p class="topbar-sub" id="pageSub">Add movies or folders to convert for Sony HT-IV300 USB playback.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-secondary" id="btnAddFiles" onclick="pickFiles()">+ Files</button>
+        <button type="button" class="btn-secondary" id="btnAddFolder" onclick="pickFolder()">+ Folder</button>
+        <button type="button" class="btn-secondary" onclick="openOutputFolder()">Output</button>
+        <button type="button" class="btn-primary" id="btnStartStop" onclick="toggleStartStop()">Start Conversion</button>
+      </div>
+    </header>
 
-          <div class="field-group">
-            <div class="field-label-row">
-              <span class="field-label">Constant Quality (CQ / CRF)</span>
-              <span class="field-value mono" id="qualityReadout">20 (Transparent)</span>
-            </div>
-            <input type="range" class="sony-slider" id="qualitySlider" min="14" max="30" step="1" value="20"
-              oninput="onQualitySlide(this.value)" onchange="setConv('quality', parseInt(this.value,10))" />
-            <div class="slider-ticks mono">
-              <span>14</span><span>18</span><span>20</span><span>24</span><span>28</span><span>30</span>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">1080p Scaling Mode (Lanczos, No Padding)</span></div>
-            <div class="seg-grid seg-2">
-              <button type="button" class="seg-btn" id="scMax" onclick="setConv('scale_mode','Max 1080p')">Max 1080p</button>
-              <button type="button" class="seg-btn" id="scAlways" onclick="setConv('scale_mode','Always 1080p')">Always 1080p</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="check-row">
-              <input type="checkbox" id="chkTonemap" onchange="setConv('tonemap_hdr', this.checked)" />
-              <span>Tone-map 4K HDR to SDR (zscale + hable BT.709)</span>
-            </label>
-          </div>
-
-          <div class="spec-box mono">
-            <div class="spec-row"><span class="spec-key">PRIMARY</span><span class="spec-val" id="specPrimary">--</span></div>
-            <div class="spec-row"><span class="spec-key">FILTER</span><span class="spec-val" id="specFilter">--</span></div>
-            <div class="spec-row"><span class="spec-key">FALLBACK</span><span class="spec-val" id="specFallback">--</span></div>
-          </div>
-
-          <div class="hw-footer mono" id="hwFooter">Detecting system profile...</div>
-        </div>
-
-        <!-- AUDIO TAB -->
-        <div id="tab-audio" class="hidden">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Audio Settings</h2>
-              <p class="panel-subtitle">Sony HT-IV300 USB 5.1 Surround Output</p>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Audio Handling Mode</span></div>
-            <div class="seg-grid seg-3">
-              <button type="button" class="seg-btn" id="amConvert" onclick="setConv('audio_mode','Convert')">Convert</button>
-              <button type="button" class="seg-btn" id="amKeep" onclick="setConv('audio_mode','Keep original')">Keep Original</button>
-              <button type="button" class="seg-btn" id="amBoth" onclick="setConv('audio_mode','Convert and keep the original')">Convert + Keep</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Surround Output Format</span></div>
-            <div class="seg-grid seg-3">
-              <button type="button" class="seg-btn" id="afAc3" onclick="setConv('audio_format','Dolby Digital')">Dolby Digital</button>
-              <button type="button" class="seg-btn" id="afEac3" onclick="setConv('audio_format','Dolby Digital Plus')">DD+ (EAC3)</button>
-              <button type="button" class="seg-btn" id="afDts" onclick="setConv('audio_format','DTS')">DTS 5.1</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Audio Bitrate Tier</span></div>
-            <div class="seg-grid seg-2">
-              <button type="button" class="seg-btn" id="abStd" onclick="setConv('audio_bitrate','Standard')">Standard (448k / 640k)</button>
-              <button type="button" class="seg-btn" id="abMax" onclick="setConv('audio_bitrate','Maximum')">Maximum Quality</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="check-row">
-              <input type="checkbox" id="chkUpmix" onchange="setConv('upmix_stereo', this.checked)" />
-              <span>Upmix Stereo (2.0) sources to 5.1 surround</span>
-            </label>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row">
-              <span class="field-label">Selected File Audio Tracks</span>
-              <span class="field-value mono" id="audioTracksFileHint">No file selected</span>
-            </div>
-            <div id="audioTracksList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <!-- Recessed OLED Telemetry Monitor -->
+    <section class="monitor-strip" aria-label="Live conversion status">
+      <div class="monitor-row">
+        <div class="monitor-left">
+          <span class="vfd-dot" id="vfdDot"></span>
+          <div class="monitor-pipe-wrap">
+            <div class="vfd-pipeline mono" id="vfdPipeline">STANDBY</div>
+            <div class="vfd-subline mono" id="vfdSubline">READY FOR QUEUE · <span id="vfdRes">1080P MAX</span> · HIGH@L4.1 · <span id="vfdAudio">DOLBY DIGITAL</span></div>
           </div>
         </div>
-
-        <!-- SUBTITLES TAB -->
-        <div id="tab-subtitles" class="hidden">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Subtitles</h2>
-              <p class="panel-subtitle">External SRT/ASS Auto-Discovery &amp; Burn-In</p>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Subtitle Processing Mode</span></div>
-            <div class="seg-grid seg-2">
-              <button type="button" class="seg-btn" id="subKeep" onclick="setConv('subtitle_mode','Keep + Add external')">Keep + Add External</button>
-              <button type="button" class="seg-btn" id="subBurn" onclick="setConv('subtitle_mode','Burn in')">Burn In (Hardcode)</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row">
-              <span class="field-label">Burn-In Subtitle Source</span>
-              <span class="field-value mono" id="burnFileHint">Auto</span>
-            </div>
-            <select class="sony-select" id="burnSourceSelect" onchange="setConv('burn_source', this.value)">
-              <option value="auto">Auto (Best External or Default Embedded)</option>
-            </select>
-          </div>
-
-          <div class="spec-box">
-            <div style="color:var(--app-text-primary);font-weight:600;margin-bottom:4px;">Automatic Charset &amp; External Sidecar Detection</div>
-            <div style="color:var(--app-text-secondary);">
-              Adjacent <span class="mono">.srt</span>, <span class="mono">.ass</span>, <span class="mono">.ssa</span>, and <span class="mono">.vtt</span> files next to each video are automatically detected, converted to clean UTF-8, and tagged with language &amp; forced/SDH flags.
-            </div>
-          </div>
+        <div class="vfd-channels" id="vfdChannels" aria-hidden="true">
+          <span class="ch-lamp mono">L</span>
+          <span class="ch-lamp mono">C</span>
+          <span class="ch-lamp mono">R</span>
+          <span class="ch-lamp mono">LS</span>
+          <span class="ch-lamp mono">LFE</span>
+          <span class="ch-lamp mono">RS</span>
         </div>
-
-        <!-- OUTPUT TAB -->
-        <div id="tab-output" class="hidden">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Output &amp; Plex Library</h2>
-              <p class="panel-subtitle">Destination Folder &amp; Automatic Media Naming</p>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Destination Folder</span></div>
-            <div class="spec-box mono" id="saveDirDisplay" style="margin-bottom:10px;">
-              Auto · IV300 Library (next to each source file)
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-secondary" onclick="pickOutputDir()">Choose Folder...</button>
-              <button type="button" class="btn-secondary" onclick="setConv('save_to_dir','')">Reset to Auto</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="check-row">
-              <input type="checkbox" id="chkPlexLayout" onchange="setConv('plex_layout', this.checked)" />
-              <span>Organize into Plex Media Server folders (Movie (Year) / TV Season 01)</span>
-            </label>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label-row"><span class="field-label">Live Output Destination Preview</span></div>
-            <div class="plex-target-bar" style="margin-top:0;">
-              <svg width="16" height="16" viewBox="0 0 40 40" fill="none" style="color:var(--accent-color);flex-shrink:0;"><path d="M6 12C6 10.6 7.1 9.5 8.5 9.5H16.2L19 12.8H31.5C32.9 12.8 34 13.9 34 15.3V28.5C34 29.9 32.9 31 31.5 31H8.5C7.1 31 6 29.9 6 28.5V12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              <span class="plex-target-path mono" id="outputPlexPreview">--</span>
-            </div>
-          </div>
+        <div class="monitor-right">
+          <div class="vfd-speed-eta mono" id="vfdSpdEta">SPD -- · ETA --:-- · <span id="batchOverallText">Overall 0%</span></div>
+          <div class="vfd-digits mono" id="vfdPct">0.0%</div>
         </div>
-      </section>
+      </div>
+      <div class="vfd-meter-wrap">
+        <div class="vfd-filament-track"><div class="vfd-filament-fill" id="vfdFilament"></div></div>
+        <div class="vfd-leds" id="vfdLeds"></div>
+      </div>
+    </section>
 
-      <!-- RIGHT: HT-IV300 VFD Display + Conversion Queue + Primary Action Dock -->
-      <div class="col-stack">
-        <!-- HT-IV300 VFD Panel -->
-        <section class="sony-panel panel-pad">
-          <div class="vfd-strip">
-            <div class="vfd-strip-left">
-              <span class="vfd-dot" id="vfdDot"></span>
-              <span style="color:var(--app-text-primary);font-weight:600;">HT-IV300 DISPLAY</span>
-              <span>·</span>
-              <span class="mono" id="vfdRes">1080P MAX</span>
-              <span>·</span>
-              <span class="mono">HIGH@L4.1</span>
-              <span>·</span>
-              <span class="mono" id="vfdAudio">DOLBY DIGITAL</span>
+    <!-- Open Scroll Workspace -->
+    <main class="content-scroll">
+      <div class="content-inner">
+        <!-- QUEUE VIEW -->
+        <section id="tab-queue">
+          <div class="queue-toolbar">
+            <div class="queue-meta">
+              <span class="setting-section-title">Queue</span>
+              <span class="mono" id="queueCount">0 files</span>
             </div>
-          </div>
-
-          <div class="sony-vfd-window">
-            <svg viewBox="0 0 800 120" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.4;pointer-events:none;">
-              <polygon points="0,0 240,0 110,120 0,80" fill="rgba(255,255,255,0.03)"/>
-              <polygon points="560,0 800,0 800,90 670,120" fill="rgba(255,255,255,0.035)"/>
-              <g class="xmb-ribbon-flow">
-                <path d="M-40,74 C210,36 420,104 840,52 L840,66 C420,118 210,50 -40,88 Z" fill="rgba(255,255,255,0.06)"/>
-                <path d="M-40,80 C240,48 480,108 840,64" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-              </g>
-            </svg>
-
-            <div class="vfd-body">
-              <div class="vfd-left">
-                <div class="vfd-kicker">USB 5.1CH PLAYBACK</div>
-                <div class="vfd-status-row">
-                  <div class="vfd-pipeline mono" id="vfdPipeline">STANDBY</div>
-                  <div class="vfd-subline mono" id="vfdSubline">READY FOR QUEUE</div>
-                </div>
-                <div class="vfd-channels" id="vfdChannels">
-                  <span class="ch-lamp mono">L</span>
-                  <span class="ch-lamp mono">C</span>
-                  <span class="ch-lamp mono">R</span>
-                  <span class="ch-lamp mono">LS</span>
-                  <span class="ch-lamp mono">LFE</span>
-                  <span class="ch-lamp mono">RS</span>
-                </div>
-              </div>
-
-              <div class="vfd-right">
-                <div class="vfd-digits-box" id="vfdDigitsBox">
-                  <div class="vfd-digits mono" id="vfdPct">0.0%</div>
-                </div>
-                <div class="vfd-speed-eta mono" id="vfdSpdEta">SPD -- · ETA --:--</div>
-              </div>
-            </div>
-
-            <div class="vfd-meter-wrap">
-              <div class="vfd-filament-track"><div class="vfd-filament-fill" id="vfdFilament"></div></div>
-              <div class="vfd-leds" id="vfdLeds"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Conversion Queue Panel -->
-        <section class="sony-panel panel-pad">
-          <div class="queue-header">
-            <div style="display:flex;align-items:baseline;gap:10px;">
-              <h2 class="panel-title">Conversion Queue</h2>
-              <span class="mono" style="font-size:11px;color:var(--app-text-secondary);" id="queueCount">0 files</span>
-            </div>
-            <div class="queue-actions">
-              <button type="button" class="btn-secondary" id="btnAddFiles" onclick="pickFiles()">+ Files</button>
-              <button type="button" class="btn-secondary" id="btnAddFolder" onclick="pickFolder()">+ Folder</button>
-              <button type="button" class="btn-secondary" id="btnClearQueue" onclick="clearQueue()">Clear</button>
-              <button type="button" class="btn-secondary" id="btnToggleLog" onclick="toggleLog()">Log</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="btn-ghost" id="btnToggleLog" onclick="toggleLog()">Console Log</button>
+              <button type="button" class="btn-ghost" id="btnClearQueue" onclick="clearQueue()">Clear Queue</button>
             </div>
           </div>
 
           <div class="queue-list" id="queueList"></div>
 
-          <div class="plex-target-bar">
-            <span class="plex-target-label">Plex Target</span>
-            <span class="plex-target-path mono" id="queuePlexPreview">--</span>
+          <div class="plex-bar">
+            <span class="plex-label">Plex Target</span>
+            <span class="plex-path mono" id="queuePlexPreview">--</span>
           </div>
 
           <div class="log-drawer hidden" id="logDrawer">
+            <div class="log-bar">
+              <span class="mono">FFmpeg Console Output</span>
+              <button type="button" class="btn-ghost" style="height:24px;font-size:11px;" onclick="copyLog()">Copy</button>
+            </div>
             <pre class="log-pre mono" id="logPre"></pre>
           </div>
         </section>
 
-        <!-- Always-Visible Primary Action Dock -->
-        <section class="sony-panel action-dock">
-          <div class="action-left">
-            <button type="button" class="btn-primary" id="btnStartStop" onclick="toggleStartStop()">Start Conversion</button>
-            <button type="button" class="btn-secondary" onclick="openOutputFolder()">Open Output Folder</button>
+        <!-- VIDEO VIEW -->
+        <section id="tab-video" class="hidden">
+          <div class="setting-section-head">
+            <span class="setting-section-title">Encoding</span>
+            <button type="button" class="btn-ghost" onclick="resetSettings()">Reset Defaults</button>
           </div>
-          <div class="action-right mono" id="batchOverallText">Overall 0%</div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Encoder Engine</div>
+              <div class="setting-desc">Hardware GPU encoding with automatic CPU fallback.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-2">
+                <button type="button" class="seg-btn" id="encNvenc" onclick="setConv('encoder','NVIDIA NVENC')">NVIDIA NVENC</button>
+                <button type="button" class="seg-btn" id="encCpu" onclick="setConv('encoder','CPU x264')">CPU x264</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Speed Preset</div>
+              <div class="setting-desc">Faster finishes sooner; Best improves compression efficiency.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-3">
+                <button type="button" class="seg-btn" id="preFast" onclick="setConv('preset','Fast')">Fast</button>
+                <button type="button" class="seg-btn" id="preBal" onclick="setConv('preset','Balanced')">Balanced</button>
+                <button type="button" class="seg-btn" id="preBest" onclick="setConv('preset','Best')">Best</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Constant Quality (CQ / CRF)</div>
+              <div class="setting-desc">Lower values keep finer detail; 20 is visually transparent.</div>
+            </div>
+            <div class="setting-control">
+              <div class="slider-head">
+                <span>Quality target</span>
+                <span class="slider-readout mono" id="qualityReadout">20 (Transparent)</span>
+              </div>
+              <input type="range" class="sony-slider" id="qualitySlider" min="14" max="30" step="1" value="20"
+                oninput="onQualitySlide(this.value)" onchange="setConv('quality', parseInt(this.value,10))" />
+              <div class="slider-ticks mono"><span>14</span><span>18</span><span>20</span><span>24</span><span>28</span><span>30</span></div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Resolution Scaling</div>
+              <div class="setting-desc">Lanczos filter up to 1080p with no letterboxing or padding.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-2">
+                <button type="button" class="seg-btn" id="scMax" onclick="setConv('scale_mode','Max 1080p')">Max 1080p</button>
+                <button type="button" class="seg-btn" id="scAlways" onclick="setConv('scale_mode','Always 1080p')">Always 1080p</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">HDR to SDR Tone Mapping</div>
+              <div class="setting-desc">Converts 4K 10-bit HDR to clean BT.709 SDR via zscale + hable.</div>
+            </div>
+            <div class="setting-control" style="align-items:flex-end;">
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" id="chkTonemap" onchange="setConv('tonemap_hdr', this.checked)" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="spec-table mono">
+            <div class="spec-row"><span class="spec-key">PRIMARY</span><span class="spec-val" id="specPrimary">--</span></div>
+            <div class="spec-row"><span class="spec-key">FILTER</span><span class="spec-val" id="specFilter">--</span></div>
+            <div class="spec-row"><span class="spec-key">FALLBACK</span><span class="spec-val" id="specFallback">--</span></div>
+            <div class="spec-row"><span class="spec-key">SYSTEM</span><span class="spec-val" id="hwFooter">Detecting system profile...</span></div>
+          </div>
+        </section>
+
+        <!-- AUDIO VIEW -->
+        <section id="tab-audio" class="hidden">
+          <div class="setting-section-head">
+            <span class="setting-section-title">Surround Output</span>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Track Mode</div>
+              <div class="setting-desc">Convert tracks for Sony HT-IV300 USB, copy original, or keep both.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-3">
+                <button type="button" class="seg-btn" id="amConvert" onclick="setConv('audio_mode','Convert')">Convert</button>
+                <button type="button" class="seg-btn" id="amKeep" onclick="setConv('audio_mode','Keep original')">Keep Original</button>
+                <button type="button" class="seg-btn" id="amBoth" onclick="setConv('audio_mode','Convert and keep the original')">Keep Both</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Output Codec</div>
+              <div class="setting-desc">Dolby Digital (AC-3) offers the broadest HT-IV300 compatibility.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-3">
+                <button type="button" class="seg-btn" id="afAc3" onclick="setConv('audio_format','Dolby Digital')">Dolby Digital</button>
+                <button type="button" class="seg-btn" id="afEac3" onclick="setConv('audio_format','Dolby Digital Plus')">DD+ (EAC3)</button>
+                <button type="button" class="seg-btn" id="afDts" onclick="setConv('audio_format','DTS')">DTS 5.1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Bitrate Tier</div>
+              <div class="setting-desc">Standard uses 448k/640k; Maximum lifts ceilings for surround tracks.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-2">
+                <button type="button" class="seg-btn" id="abStd" onclick="setConv('audio_bitrate','Standard')">Standard</button>
+                <button type="button" class="seg-btn" id="abMax" onclick="setConv('audio_bitrate','Maximum')">Maximum</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Upmix Stereo to 5.1</div>
+              <div class="setting-desc">Expands 2.0 stereo tracks into 5.1 surround channels.</div>
+            </div>
+            <div class="setting-control" style="align-items:flex-end;">
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" id="chkUpmix" onchange="setConv('upmix_stereo', this.checked)" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <div class="setting-section-head">
+              <span class="setting-section-title">Selected File Tracks</span>
+              <span class="mono" style="font-size:11px;color:var(--app-text-secondary);" id="audioTracksFileHint">No file selected</span>
+            </div>
+            <div id="audioTracksList"></div>
+          </div>
+        </section>
+
+        <!-- SUBTITLES VIEW -->
+        <section id="tab-subtitles" class="hidden">
+          <div class="setting-section-head">
+            <span class="setting-section-title">Subtitles</span>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Processing Mode</div>
+              <div class="setting-desc">Soft-mux embedded + sidecar subtitles, or burn directly into video.</div>
+            </div>
+            <div class="setting-control">
+              <div class="seg-grid seg-2">
+                <button type="button" class="seg-btn" id="subKeep" onclick="setConv('subtitle_mode','Keep + Add external')">Keep + External</button>
+                <button type="button" class="seg-btn" id="subBurn" onclick="setConv('subtitle_mode','Burn in')">Burn In</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Burn-In Source</div>
+              <div class="setting-desc">Pick a specific track for the selected file or let Studio choose automatically.</div>
+              <div class="mono" style="font-size:10.5px;color:var(--app-text-muted);margin-top:4px;" id="burnFileHint">Auto</div>
+            </div>
+            <div class="setting-control">
+              <select class="sony-select" id="burnSourceSelect" onchange="setConv('burn_source', this.value)">
+                <option value="auto">Auto (Best External or Default Embedded)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="padding:18px 0;">
+            <div class="setting-label" style="margin-bottom:5px;">Automatic Sidecar Detection</div>
+            <p class="note-text" style="margin:0;">
+              Adjacent <span class="mono">.srt</span>, <span class="mono">.ass</span>, <span class="mono">.ssa</span>, and <span class="mono">.vtt</span> files next to each video are automatically normalized to UTF-8 and tagged with language, forced, and SDH metadata.
+            </p>
+          </div>
+        </section>
+
+        <!-- OUTPUT VIEW -->
+        <section id="tab-output" class="hidden">
+          <div class="setting-section-head">
+            <span class="setting-section-title">Destination &amp; Naming</span>
+          </div>
+
+          <div class="setting-row setting-row-top">
+            <div>
+              <div class="setting-label">Output Folder</div>
+              <div class="setting-desc">Defaults to an <span class="mono">IV300 Library</span> folder next to each source video.</div>
+            </div>
+            <div class="setting-control">
+              <div class="path-box mono" id="saveDirDisplay">Auto · IV300 Library (next to each source file)</div>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <button type="button" class="btn-secondary" onclick="pickOutputDir()">Choose Folder...</button>
+                <button type="button" class="btn-ghost" onclick="setConv('save_to_dir','')">Reset to Auto</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Plex Library Structure</div>
+              <div class="setting-desc">Organize output into Movie (Year) and TV Season folders automatically.</div>
+            </div>
+            <div class="setting-control" style="align-items:flex-end;">
+              <label class="switch-wrap">
+                <input type="checkbox" class="switch-input" id="chkPlexLayout" onchange="setConv('plex_layout', this.checked)" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Live Output Preview</div>
+              <div class="setting-desc">Resolved path for the currently selected item in your queue.</div>
+            </div>
+            <div class="setting-control">
+              <div class="path-box mono" id="outputPlexPreview">--</div>
+            </div>
+          </div>
         </section>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 </div>
 
-<!-- Settings Modal: Themes & Performance -->
+<!-- Settings Modal -->
 <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this) closeSettings()">
-  <div class="sony-panel modal-card" role="dialog" aria-modal="true" aria-label="Appearance and Performance Settings">
-    <div class="panel-header" style="margin-bottom:14px;">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Appearance and Performance Settings">
+    <div class="modal-head">
       <div>
-        <h2 class="panel-title">Settings · Themes &amp; Performance</h2>
-        <p class="panel-subtitle">100% synced with the Web &amp; Android v2.3 visual engine</p>
+        <h2 class="modal-title">Appearance &amp; Settings</h2>
+        <p class="modal-sub">Synced with the IV300 Web &amp; Android v2.3 visual themes</p>
       </div>
-      <button type="button" class="btn-secondary" style="padding:6px 10px;" onclick="closeSettings()">✕</button>
+      <button type="button" class="btn-ghost" onclick="closeSettings()">Close</button>
     </div>
 
-    <div class="field-group">
-      <div class="field-label-row"><span class="field-label">Theme Surface Style</span></div>
+    <div class="modal-section">
+      <div class="modal-label">Theme</div>
       <div class="theme-grid">
         <button type="button" class="theme-card" data-theme-card="sony" onclick="selectTheme('sony')">
-          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#000000 0%,#0f1c36 55%,#1d4ed8 100%);"></div>
+          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#07080B 0%,#151923 60%,#3B82F6 100%);"></div>
           <div class="theme-card-name">Sony</div>
-          <div class="theme-card-sub">XMB Wave</div>
+          <div class="theme-card-sub">Cinema Slate</div>
         </button>
         <button type="button" class="theme-card" data-theme-card="apple" onclick="selectTheme('apple')">
-          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#172554 0%,#38bdf8 48%,#a855f7 100%);"></div>
+          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 52%,#38BDF8 100%);"></div>
           <div class="theme-card-name">Apple</div>
-          <div class="theme-card-sub">Liquid Glass</div>
+          <div class="theme-card-sub">Frosted Glass</div>
         </button>
         <button type="button" class="theme-card" data-theme-card="dark" onclick="selectTheme('dark')">
-          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0B0D12 0%,#16181C 65%,#312E81 100%);"></div>
+          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#000000 0%,#0E1015 65%,#6366F1 100%);"></div>
           <div class="theme-card-name">Dark</div>
-          <div class="theme-card-sub">OLED Obsidian</div>
+          <div class="theme-card-sub">Pure OLED</div>
         </button>
         <button type="button" class="theme-card" data-theme-card="light" onclick="selectTheme('light')">
-          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#F9F9F8 0%,#E2E8F0 60%,#0066CC 100%);"></div>
+          <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#FFFFFF 0%,#E2E8F0 65%,#0066CC 100%);"></div>
           <div class="theme-card-name">Light</div>
           <div class="theme-card-sub">Daylight</div>
         </button>
       </div>
     </div>
 
-    <!-- Per-Theme Customizer -->
-    <div class="spec-box" style="margin-bottom:16px;" id="themeCustomizerBox"></div>
+    <div class="modal-section" id="themeCustomizerBox" style="padding:14px;border-radius:8px;background:var(--app-surface-raised);border:1px solid var(--app-border);"></div>
 
-    <div class="field-group">
-      <div class="field-label-row"><span class="field-label">UI Performance Preset</span></div>
+    <div class="modal-section">
+      <div class="modal-label">Render Mode</div>
       <div class="perf-grid">
         <button type="button" class="perf-btn" data-perf-btn="low" onclick="selectPerf('low')">Low</button>
         <button type="button" class="perf-btn" data-perf-btn="medium" onclick="selectPerf('medium')">Medium</button>
@@ -9943,69 +9936,64 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="spec-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
-      <label class="check-row" style="padding:0;">
-        <input type="checkbox" id="chkSfxModal" onchange="setSfx(this.checked)" />
-        <span>PS5 Console UI Sound Effects</span>
+    <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <label class="switch-wrap">
+        <input type="checkbox" class="switch-input" id="chkSfxModal" onchange="setSfx(this.checked)" />
+        <span class="switch-track"></span>
+        <span>PS5 UI Sound Effects</span>
       </label>
-      <button type="button" class="btn-secondary" onclick="playSfx('startup')">Test SFX</button>
+      <button type="button" class="btn-secondary" onclick="playSfx('startup')">Test Sound</button>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn-secondary" onclick="openLegal()">License, Terms &amp; Privacy</button>
+    <div class="modal-footer">
+      <button type="button" class="btn-ghost" onclick="openLegal()">License &amp; Privacy</button>
       <button type="button" class="btn-primary" onclick="closeSettings()">Done</button>
     </div>
   </div>
 </div>
 
-<!-- License, Terms & Privacy Modal -->
+<!-- Legal Modal -->
 <div class="modal-overlay" id="legalModal" onclick="if(event.target===this) closeLegal()">
-  <div class="sony-panel modal-card" style="max-width:540px;max-height:80vh;overflow-y:auto;">
-    <div class="panel-header" style="margin-bottom:12px;">
+  <div class="modal-card" style="max-width:500px;">
+    <div class="modal-head">
       <div>
-        <h2 class="panel-title">License, Terms &amp; Privacy</h2>
-        <p class="panel-subtitle">MIT License · 100% Local Processing</p>
+        <h2 class="modal-title">License, Terms &amp; Privacy</h2>
+        <p class="modal-sub">MIT License · 100% Local Processing</p>
       </div>
-      <button type="button" class="btn-secondary" onclick="closeLegal()">Close</button>
+      <button type="button" class="btn-ghost" onclick="closeLegal()">Close</button>
     </div>
-    <div class="spec-box" style="margin-bottom:12px;font-size:12px;line-height:1.55;">
-      <strong>MIT License</strong> — Copyright (c) 2026 IV300 Converter Contributors. Provided &quot;AS IS&quot; without warranty of any kind. Full text is bundled in <code>LICENSE</code>.
-    </div>
-    <div class="spec-box" style="margin-bottom:12px;font-size:12px;line-height:1.55;">
-      <strong>Terms of Use</strong> — You are responsible for having legal rights to convert your media files. Keep backups of original videos before converting or deleting them. See <code>TERMS.md</code>.
-    </div>
-    <div class="spec-box" style="margin-bottom:14px;font-size:12px;line-height:1.55;">
-      <strong>Privacy &amp; Security</strong> — All video conversion runs locally on your PC with zero ads, telemetry, or uploads. Optional FFmpeg installation downloads strictly over HTTPS from Gyan.dev or BtbN and verifies the executable before use. See <code>PRIVACY.md</code>.
-    </div>
-    <div style="display:flex;justify-content:flex-end;">
+    <p class="note-text"><strong>MIT License</strong> — Copyright (c) 2026 IV300 Converter Contributors. Provided &quot;AS IS&quot; without warranty of any kind. See <span class="mono">LICENSE</span>.</p>
+    <p class="note-text"><strong>Terms of Use</strong> — You are responsible for having rights to convert your media files. Keep backups of originals. See <span class="mono">TERMS.md</span>.</p>
+    <p class="note-text"><strong>Privacy</strong> — All conversion runs locally with zero ads, tracking, or uploads. Optional FFmpeg downloads run strictly over HTTPS from Gyan.dev or BtbN. See <span class="mono">PRIVACY.md</span>.</p>
+    <div class="modal-footer" style="justify-content:flex-end;">
       <button type="button" class="btn-primary" onclick="closeLegal()">Close</button>
     </div>
   </div>
 </div>
 
-<!-- FFmpeg Auto-Download Modal -->
+<!-- FFmpeg Setup Modal -->
 <div class="modal-overlay" id="ffmpegModal">
-  <div class="sony-panel modal-card" style="max-width:460px;">
-    <div class="panel-header" style="margin-bottom:12px;">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-head">
       <div>
-        <h2 class="panel-title">FFmpeg Engine Setup</h2>
-        <p class="panel-subtitle" id="ffModalSub">Native Windows FFmpeg auto-downloader</p>
+        <h2 class="modal-title">FFmpeg Engine Setup</h2>
+        <p class="modal-sub" id="ffModalSub">Automatic Windows installer</p>
       </div>
     </div>
-    <p style="font-size:12.5px;color:var(--app-text-secondary);line-height:1.55;margin:0 0 14px;" id="ffModalMsg">
+    <p class="note-text" style="margin:0 0 14px;" id="ffModalMsg">
       FFmpeg is required to transcode video for Sony HT-IV300. Click Install below to download and configure it automatically into your local AppData folder.
     </p>
-    <div class="vfd-filament-track" style="height:6px;border-radius:999px;margin-bottom:14px;">
-      <div class="vfd-filament-fill" id="ffProgFill" style="background:var(--accent-color);box-shadow:none;"></div>
+    <div class="vfd-filament-track" style="height:5px;border-radius:999px;margin-bottom:16px;">
+      <div class="vfd-filament-fill" id="ffProgFill"></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
+    <div class="modal-footer" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" id="btnFfClose" onclick="closeFfmpegModal()">Close</button>
       <button type="button" class="btn-primary" id="btnFfInstall" onclick="startFfmpegDownload()">Install FFmpeg</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="sony-panel"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const ACCENT_SWATCHES = {
@@ -10015,8 +10003,33 @@ const ACCENT_SWATCHES = {
   light: ['#0066CC', '#2563EB', '#7C3AED', '#059669', '#D97706', '#DC2626'],
 };
 
+const TAB_META = {
+  queue: {
+    title: 'Conversion Queue',
+    sub: 'Add movies or folders to convert for Sony HT-IV300 USB playback.',
+  },
+  video: {
+    title: 'Video Encoding',
+    sub: 'H.264 High@L4.1 encoding tuned for smooth hardware playback.',
+  },
+  audio: {
+    title: 'Audio & Surround',
+    sub: 'Dolby Digital, DD+, and DTS 5.1 output with per-track overrides.',
+  },
+  subtitles: {
+    title: 'Subtitles',
+    sub: 'Soft-mux embedded and sidecar subtitles or burn in a selected track.',
+  },
+  output: {
+    title: 'Output & Library',
+    sub: 'Choose destination folders and optional Plex naming structure.',
+  },
+};
+
+const TAB_ORDER = ['queue', 'video', 'audio', 'subtitles', 'output'];
+
 let appState = null;
-let activeTab = 'video';
+let activeTab = 'queue';
 let logOpen = false;
 let vfdTick = 0;
 let audioCtx = null;
@@ -10048,17 +10061,18 @@ function playSfx(kind) {
       o.start(now + start);
       o.stop(now + start + dur + 0.02);
     };
-    if (kind === 'nav') { tone(880, 0, 0.055, 0.05); tone(1320, 0.01, 0.045, 0.03); }
-    else if (kind === 'select') { tone(587.3, 0, 0.08, 0.06); tone(880, 0.03, 0.09, 0.05); }
-    else if (kind === 'back') { tone(523.2, 0, 0.07, 0.05); tone(392, 0.035, 0.08, 0.04); }
-    else if (kind === 'startup') { tone(523.2, 0, 0.24, 0.06); tone(659.2, 0.06, 0.26, 0.05); tone(783.9, 0.12, 0.30, 0.05); tone(1046.5, 0.18, 0.36, 0.04); }
-    else if (kind === 'error') { tone(240, 0, 0.14, 0.07, 'triangle'); tone(185, 0.1, 0.18, 0.06, 'triangle'); }
+    if (kind === 'nav') { tone(880, 0, 0.055, 0.045); tone(1320, 0.01, 0.045, 0.025); }
+    else if (kind === 'select') { tone(587.3, 0, 0.08, 0.055); tone(880, 0.03, 0.09, 0.045); }
+    else if (kind === 'back') { tone(523.2, 0, 0.07, 0.045); tone(392, 0.035, 0.08, 0.035); }
+    else if (kind === 'startup') { tone(523.2, 0, 0.22, 0.055); tone(659.2, 0.06, 0.24, 0.045); tone(783.9, 0.12, 0.28, 0.045); tone(1046.5, 0.18, 0.34, 0.035); }
+    else if (kind === 'error') { tone(240, 0, 0.14, 0.065, 'triangle'); tone(185, 0.1, 0.18, 0.055, 'triangle'); }
   } catch (e) {}
 }
 
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
@@ -10083,64 +10097,41 @@ function qualityLabel(q) {
 
 function renderBackdrop(ui) {
   const host = document.getElementById('backdrop');
+  if (!host) return;
   const theme = ui.theme || 'sony';
-  const perf = ui.perf || 'high';
-  const isStatic = perf === 'low';
-  const key = `${theme}:${perf}:${ui.dark && ui.dark.oledPureBlack}`;
+  const oled = !!(ui.dark && ui.dark.oledPureBlack);
+  const wave = (ui.sony && ui.sony.waveIntensity) ?? 0.68;
+  const warm = (ui.light && ui.light.daylightWarmth) ?? 0.3;
+  const accent = (ui[theme] && ui[theme].accent) || '';
+  const key = `${theme}:${oled}:${wave.toFixed(2)}:${warm.toFixed(2)}:${accent}`;
   if (host.dataset.key === key) return;
   host.dataset.key = key;
 
   if (theme === 'apple') {
-    host.innerHTML = `
-      <div style="position:absolute;inset:0;background:radial-gradient(circle at 18% 18%, #172554 0%, #091128 45%, #050814 100%);">
-        <div class="${isStatic ? '' : 'orb-a'}" style="position:absolute;top:-12%;left:-8%;width:58vw;height:58vw;max-width:720px;max-height:720px;border-radius:9999px;background:radial-gradient(circle, rgba(56,189,248,0.52) 0%, rgba(99,102,241,0.26) 48%, rgba(0,0,0,0) 72%);"></div>
-        <div class="${isStatic ? '' : 'orb-b'}" style="position:absolute;top:22%;right:-10%;width:54vw;height:54vw;max-width:680px;max-height:680px;border-radius:9999px;background:radial-gradient(circle, rgba(168,85,247,0.46) 0%, rgba(236,72,153,0.24) 48%, rgba(0,0,0,0) 72%);"></div>
-        <div class="${isStatic ? '' : 'orb-c'}" style="position:absolute;bottom:-16%;left:24%;width:52vw;height:52vw;max-width:640px;max-height:640px;border-radius:9999px;background:radial-gradient(circle, rgba(45,212,191,0.42) 0%, rgba(59,130,246,0.22) 50%, rgba(0,0,0,0) 74%);"></div>
-        ${perf === 'extreme' ? `<div class="orb-a" style="position:absolute;top:48%;left:10%;width:34vw;height:34vw;max-width:420px;max-height:420px;border-radius:9999px;animation-delay:-6s;background:radial-gradient(circle, rgba(251,146,60,0.28) 0%, rgba(244,63,94,0.14) 55%, rgba(0,0,0,0) 75%);"></div>` : ''}
-      </div>`;
+    host.style.background = [
+      'radial-gradient(ellipse 80% 55% at 15% 12%, rgba(56,189,248,0.16), transparent 62%)',
+      'radial-gradient(ellipse 70% 50% at 88% 85%, rgba(129,140,248,0.14), transparent 62%)',
+      'linear-gradient(160deg, #0D1526 0%, #09101E 55%, #070B14 100%)',
+    ].join(', ');
   } else if (theme === 'dark') {
-    const oled = ui.dark && ui.dark.oledPureBlack;
-    if (oled) {
-      const stars = [[240,210,2.2],[560,140,1.8],[920,260,2.4],[1280,180,2.0],[420,620,2.2],[1120,690,2.0]];
-      host.innerHTML = `<div style="position:absolute;inset:0;background:#000000;"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">${stars.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(var(--accent-rgb),0.55)" class="${isStatic?'':'xmb-twinkle'}" style="animation-delay:${i*0.8}s"/>`).join('')}</svg></div>`;
-    } else {
-      host.innerHTML = `
-        <div style="position:absolute;inset:0;background:var(--dark-canvas-bg);">
-          <div class="${isStatic ? '' : 'orb-a'}" style="position:absolute;top:-10%;right:8%;width:54vw;height:54vw;max-width:680px;max-height:680px;border-radius:9999px;background:radial-gradient(circle, rgba(var(--accent-rgb),0.14) 0%, rgba(30,41,59,0.12) 48%, rgba(0,0,0,0) 74%);"></div>
-          <div class="${isStatic ? '' : 'orb-b'}" style="position:absolute;bottom:-14%;left:-6%;width:48vw;height:48vw;max-width:620px;max-height:620px;border-radius:9999px;background:radial-gradient(circle, rgba(var(--accent-rgb),0.10) 0%, rgba(15,23,42,0.14) 52%, rgba(0,0,0,0) 74%);"></div>
-        </div>`;
-    }
+    host.style.background = oled
+      ? '#000000'
+      : 'radial-gradient(ellipse 85% 50% at 78% 0%, rgba(var(--accent-rgb), 0.08), transparent 60%), #0B0D12';
   } else if (theme === 'light') {
-    host.innerHTML = `
-      <div style="position:absolute;inset:0;background:var(--light-canvas-bg);">
-        <div class="${isStatic ? '' : 'orb-a'}" style="position:absolute;top:-14%;left:-6%;width:56vw;height:56vw;max-width:720px;max-height:720px;border-radius:9999px;background:radial-gradient(circle, rgba(var(--accent-rgb),0.16) 0%, rgba(186,230,253,0.22) 48%, rgba(255,255,255,0) 74%);"></div>
-        <div class="${isStatic ? '' : 'orb-b'}" style="position:absolute;bottom:-18%;right:-8%;width:54vw;height:54vw;max-width:680px;max-height:680px;border-radius:9999px;background:radial-gradient(circle, rgba(254,215,170,calc(0.24 + var(--daylight-warmth) * 0.24)) 0%, rgba(224,231,255,0.2) 50%, rgba(255,255,255,0) 74%);"></div>
-      </div>`;
+    const wAlpha = (0.06 + warm * 0.08).toFixed(2);
+    host.style.background = [
+      `radial-gradient(ellipse 75% 48% at 10% 0%, rgba(var(--accent-rgb), 0.08), transparent 60%)`,
+      `radial-gradient(ellipse 65% 48% at 95% 100%, rgba(251,191,36,${wAlpha}), transparent 65%)`,
+      'var(--light-canvas-bg)',
+    ].join(', ');
   } else {
-    const stars = [[220,290,9,0.35],[490,190,12,0.45],[740,355,8,0.4],[1160,210,12,0.45],[1390,255,11,0.5],[940,520,10,0.35]];
-    host.innerHTML = `
-      <div style="position:absolute;inset:0;background:#000000;">
-        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;opacity:calc(0.35 + var(--xmb-wave-intensity) * 0.65);">
-          <defs>
-            <radialGradient id="cgTop" cx="72%" cy="22%" r="55%"><stop offset="0%" stop-color="rgba(var(--accent-rgb),0.24)"/><stop offset="48%" stop-color="rgba(var(--accent-rgb),0.06)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
-            <radialGradient id="cgLow" cx="24%" cy="76%" r="50%"><stop offset="0%" stop-color="rgba(220,230,242,0.10)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
-            <linearGradient id="xr1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(255,255,255,0.01)"/><stop offset="30%" stop-color="rgba(var(--accent-rgb),0.18)"/><stop offset="65%" stop-color="rgba(255,255,255,0.22)"/><stop offset="100%" stop-color="rgba(255,255,255,0.03)"/></linearGradient>
-            <linearGradient id="xr2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(255,255,255,0.02)"/><stop offset="44%" stop-color="rgba(255,255,255,0.09)"/><stop offset="78%" stop-color="rgba(var(--accent-rgb),0.24)"/><stop offset="100%" stop-color="rgba(255,255,255,0.02)"/></linearGradient>
-          </defs>
-          <rect width="1600" height="900" fill="url(#cgTop)"/>
-          <rect width="1600" height="900" fill="url(#cgLow)"/>
-          <g class="${isStatic ? '' : 'xmb-ribbon-flow'}">
-            <path d="M-120,410 C280,245 640,510 1080,310 C1280,220 1460,275 1720,235 L1720,320 C1450,350 1270,310 1050,405 C620,585 270,340 -120,475 Z" fill="url(#xr1)"/>
-            <path d="M-120,408 C280,255 640,492 1080,310 C1280,226 1460,276 1720,238" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
-          </g>
-          <g class="${isStatic ? '' : 'xmb-ribbon-flow-alt'}">
-            <path d="M-120,445 C320,315 710,485 1130,335 C1320,268 1490,310 1720,285 L1720,314 C1485,338 1310,305 1110,378 C700,530 320,370 -120,468 Z" fill="url(#xr2)"/>
-            <path d="M-120,465 C350,340 740,490 1160,360 C1340,305 1500,335 1720,312" fill="none" stroke="rgba(var(--accent-rgb),0.26)" stroke-width="1"/>
-          </g>
-          ${!isStatic ? stars.map(([cx,cy,r,op],i)=>`<path d="M${cx},${cy-r} L${cx+r*0.22},${cy-r*0.22} L${cx+r},${cy} L${cx+r*0.22},${cy+r*0.22} L${cx},${cy+r} L${cx-r*0.22},${cy+r*0.22} L${cx-r},${cy} L${cx-r*0.22},${cy-r*0.22} Z" fill="rgba(255,255,255,${op})" class="xmb-twinkle" style="animation-delay:${i*0.9}s"/>`).join('') : ''}
-        </svg>
-      </div>`;
+    const alpha = (0.05 + wave * 0.09).toFixed(2);
+    host.style.background = [
+      `radial-gradient(ellipse 78% 46% at 82% 0%, rgba(var(--accent-rgb), ${alpha}), transparent 62%)`,
+      'linear-gradient(180deg, #0A0C12 0%, #07080B 100%)',
+    ].join(', ');
   }
+  host.innerHTML = '';
 }
 
 function applyThemeTokens(ui) {
@@ -10154,35 +10145,40 @@ function applyThemeTokens(ui) {
   root.style.setProperty('--accent-color', activeAccent);
   root.style.setProperty('--accent-rgb', hexToRgb(activeAccent));
 
-  const animScale = perf === 'extreme' ? 0.78 : perf === 'medium' ? 1.45 : 1;
-  root.style.setProperty('--perf-anim-duration-scale', String(animScale));
-
   const sony = ui.sony || {};
   root.style.setProperty('--xmb-wave-intensity', String(sony.waveIntensity ?? 0.68));
 
   const apple = ui.apple || {};
   const gOp = apple.glassOpacity ?? 0.45;
   const spec = apple.specular ?? 0.75;
-  const blurPx = perf === 'low' ? 0 : perf === 'medium' ? 12 : perf === 'extreme' ? 28 : 24;
+  const blurPx = perf === 'low' ? 0 : perf === 'medium' ? 10 : perf === 'extreme' ? 22 : 16;
   root.style.setProperty('--glass-opacity', String(gOp));
   root.style.setProperty('--glass-surface-rgb', apple.frostedTint !== false ? '24, 34, 58' : '16, 20, 30');
-  root.style.setProperty('--glass-backdrop-filter', blurPx ? `blur(${blurPx}px) saturate(180%)` : 'none');
+  root.style.setProperty('--glass-backdrop-filter', blurPx ? `blur(${blurPx}px) saturate(160%)` : 'none');
   root.style.setProperty('--specular-intensity', String(spec));
-  root.style.setProperty('--specular-rim-top', String((0.18 + spec * 0.28).toFixed(2)));
-  root.style.setProperty('--specular-rim-bottom', String((0.06 + spec * 0.1).toFixed(2)));
+  root.style.setProperty('--specular-rim-top', String((0.18 + spec * 0.24).toFixed(2)));
+  root.style.setProperty('--specular-rim-bottom', String((0.06 + spec * 0.08).toFixed(2)));
 
   const dark = ui.dark || {};
   const oled = !!dark.oledPureBlack;
   const sc = dark.surfaceContrast ?? 0.5;
   const surfLum = Math.round(14 + sc * 20);
   root.style.setProperty('--dark-canvas-bg', oled ? '#000000' : '#0B0D12');
-  root.style.setProperty('--dark-surface-bg', oled ? `rgb(${Math.max(10, surfLum - 6)}, ${Math.max(11, surfLum - 5)}, ${Math.max(14, surfLum - 2)})` : `rgb(${surfLum}, ${surfLum + 2}, ${surfLum + 6})`);
-  root.style.setProperty('--dark-border-alpha', String((0.12 + sc * 0.14).toFixed(2)));
+  root.style.setProperty(
+    '--dark-surface-bg',
+    oled
+      ? `rgb(${Math.max(10, surfLum - 6)}, ${Math.max(11, surfLum - 5)}, ${Math.max(14, surfLum - 2)})`
+      : `rgb(${surfLum}, ${surfLum + 2}, ${surfLum + 6})`
+  );
+  root.style.setProperty('--dark-border-alpha', String((0.1 + sc * 0.14).toFixed(2)));
 
   const light = ui.light || {};
   const warm = light.daylightWarmth ?? 0.3;
   root.style.setProperty('--daylight-warmth', String(warm));
-  root.style.setProperty('--light-canvas-bg', `rgb(${Math.round(248 + warm * 4)}, ${Math.round(249 - warm * 1)}, ${Math.round(252 - warm * 10)})`);
+  root.style.setProperty(
+    '--light-canvas-bg',
+    `rgb(${Math.round(248 + warm * 4)}, ${Math.round(249 - warm * 1)}, ${Math.round(252 - warm * 10)})`
+  );
 
   renderBackdrop(ui);
 }
@@ -10199,6 +10195,7 @@ window.addEventListener('pointercancel', () => { isDraggingSlider = false; }, tr
 function renderThemeCustomizer(ui, force = false) {
   const theme = ui.theme || 'sony';
   const box = document.getElementById('themeCustomizerBox');
+  if (!box) return;
   if (!force && box.dataset.theme === theme && box.children.length > 0) {
     const activeHex = ((ui[theme] && ui[theme].accent) || '').toLowerCase();
     box.querySelectorAll('.color-dot').forEach((btn) => {
@@ -10218,15 +10215,15 @@ function renderThemeCustomizer(ui, force = false) {
   box.dataset.theme = theme;
   const swatches = (ACCENT_SWATCHES[theme] || ACCENT_SWATCHES.sony).map((hex) => {
     const active = ((ui[theme] && ui[theme].accent) || '').toLowerCase() === hex.toLowerCase();
-    return `<button type="button" data-hex="${hex}" class="color-dot ${active ? 'active' : ''}" style="background:${hex};" onclick="updateUiThemeField('${theme}','accent','${hex}')"></button>`;
+    return `<button type="button" data-hex="${hex}" class="color-dot ${active ? 'active' : ''}" style="background:${hex};" aria-label="Accent ${hex}" onclick="updateUiThemeField('${theme}','accent','${hex}')"></button>`;
   }).join('');
 
   let extra = '';
   if (theme === 'sony') {
     const val = Math.round(((ui.sony && ui.sony.waveIntensity) ?? 0.68) * 100);
     extra = `
-      <div class="field-group" style="margin-top:12px;">
-        <div class="field-label-row"><span class="field-label">XMB Silk Wave Intensity</span><span class="field-value mono" id="custValA">${val}%</span></div>
+      <div style="margin-top:14px;">
+        <div class="slider-head"><span>Ambient Horizon Tint</span><span class="slider-readout mono" id="custValA">${val}%</span></div>
         <input type="range" class="sony-slider" min="0" max="100" value="${val}" oninput="updateUiThemeField('sony','waveIntensity', this.value/100, true)" onchange="updateUiThemeField('sony','waveIntensity', this.value/100)" />
       </div>`;
   } else if (theme === 'apple') {
@@ -10234,43 +10231,54 @@ function renderThemeCustomizer(ui, force = false) {
     const sp = Math.round(((ui.apple && ui.apple.specular) ?? 0.75) * 100);
     const frost = !(ui.apple && ui.apple.frostedTint === false);
     extra = `
-      <div class="field-group" style="margin-top:12px;">
-        <div class="field-label-row"><span class="field-label">Glass Opacity</span><span class="field-value mono" id="custValA">${op}%</span></div>
+      <div style="margin-top:14px;">
+        <div class="slider-head"><span>Glass Opacity</span><span class="slider-readout mono" id="custValA">${op}%</span></div>
         <input type="range" class="sony-slider" min="10" max="95" value="${op}" oninput="updateUiThemeField('apple','glassOpacity', this.value/100, true)" onchange="updateUiThemeField('apple','glassOpacity', this.value/100)" />
       </div>
-      <div class="field-group">
-        <div class="field-label-row"><span class="field-label">Specular Rim Highlight</span><span class="field-value mono" id="custValB">${sp}%</span></div>
+      <div style="margin-top:12px;">
+        <div class="slider-head"><span>Specular Rim Highlight</span><span class="slider-readout mono" id="custValB">${sp}%</span></div>
         <input type="range" class="sony-slider" min="0" max="100" value="${sp}" oninput="updateUiThemeField('apple','specular', this.value/100, true)" onchange="updateUiThemeField('apple','specular', this.value/100)" />
       </div>
-      <label class="check-row"><input type="checkbox" ${frost ? 'checked' : ''} onchange="updateUiThemeField('apple','frostedTint', this.checked)" /><span>Cool Aurora Frosted Tint</span></label>`;
+      <div style="margin-top:12px;">
+        <label class="switch-wrap">
+          <input type="checkbox" class="switch-input" ${frost ? 'checked' : ''} onchange="updateUiThemeField('apple','frostedTint', this.checked)" />
+          <span class="switch-track"></span>
+          <span>Cool Frosted Tint</span>
+        </label>
+      </div>`;
   } else if (theme === 'dark') {
     const oled = !!(ui.dark && ui.dark.oledPureBlack);
     const sc = Math.round(((ui.dark && ui.dark.surfaceContrast) ?? 0.5) * 100);
     extra = `
-      <div style="margin-top:10px;">
-        <label class="check-row"><input type="checkbox" ${oled ? 'checked' : ''} onchange="updateUiThemeField('dark','oledPureBlack', this.checked)" /><span>Pure OLED Black Canvas (#000000)</span></label>
+      <div style="margin-top:12px;">
+        <label class="switch-wrap">
+          <input type="checkbox" class="switch-input" ${oled ? 'checked' : ''} onchange="updateUiThemeField('dark','oledPureBlack', this.checked)" />
+          <span class="switch-track"></span>
+          <span>Pure OLED Black Canvas (#000000)</span>
+        </label>
       </div>
-      <div class="field-group" style="margin-top:8px;">
-        <div class="field-label-row"><span class="field-label">Surface Contrast</span><span class="field-value mono" id="custValA">${sc}%</span></div>
+      <div style="margin-top:12px;">
+        <div class="slider-head"><span>Surface Contrast</span><span class="slider-readout mono" id="custValA">${sc}%</span></div>
         <input type="range" class="sony-slider" min="0" max="100" value="${sc}" oninput="updateUiThemeField('dark','surfaceContrast', this.value/100, true)" onchange="updateUiThemeField('dark','surfaceContrast', this.value/100)" />
       </div>`;
   } else {
     const warm = Math.round(((ui.light && ui.light.daylightWarmth) ?? 0.3) * 100);
     extra = `
-      <div class="field-group" style="margin-top:12px;">
-        <div class="field-label-row"><span class="field-label">Daylight Warmth</span><span class="field-value mono" id="custValA">${warm}%</span></div>
+      <div style="margin-top:14px;">
+        <div class="slider-head"><span>Daylight Warmth</span><span class="slider-readout mono" id="custValA">${warm}%</span></div>
         <input type="range" class="sony-slider" min="0" max="100" value="${warm}" oninput="updateUiThemeField('light','daylightWarmth', this.value/100, true)" onchange="updateUiThemeField('light','daylightWarmth', this.value/100)" />
       </div>`;
   }
 
   box.innerHTML = `
-    <div class="field-label-row"><span class="field-label">${theme.toUpperCase()} Accent Color</span></div>
+    <div class="modal-label">${theme.toUpperCase()} Accent Color</div>
     <div class="swatch-row">${swatches}</div>
     ${extra}`;
 }
 
 function initVfdLeds() {
   const host = document.getElementById('vfdLeds');
+  if (!host) return;
   let html = '';
   for (let i = 0; i < 32; i++) html += '<span class="vfd-led"></span>';
   host.innerHTML = html;
@@ -10283,24 +10291,38 @@ function renderState(st) {
 
   applyThemeTokens(ui);
 
-  document.getElementById('brandSub').textContent = `Sony HT-IV300 · H.264 High@L4.1 · Win ${st.winArch.toUpperCase()} v${st.appVersion}`;
-  document.getElementById('btnSfxToggle').textContent = ui.sfxEnabled ? 'PS5 SFX: ON' : 'PS5 SFX: OFF';
-  document.getElementById('chkSfxModal').checked = !!ui.sfxEnabled;
+  // Sidebar branding & utilities
+  const brandSub = document.getElementById('brandSub');
+  if (brandSub) brandSub.textContent = `HT-IV300 · Win ${st.winArch.toUpperCase()} v${st.appVersion}`;
+  const navCount = document.getElementById('navQueueCount');
+  if (navCount) navCount.textContent = `${st.queue.length}`;
 
-  const ffBtn = document.getElementById('btnFfmpegStatus');
-  if (st.ffmpeg.ready) {
-    ffBtn.textContent = 'FFmpeg Ready';
-    ffBtn.style.borderColor = 'var(--app-border)';
-  } else if (st.ffmpeg.download.active) {
-    ffBtn.textContent = `FFmpeg ${st.ffmpeg.download.pct}%`;
-    ffBtn.style.borderColor = 'var(--accent-color)';
-  } else {
-    ffBtn.textContent = 'Install FFmpeg';
-    ffBtn.style.borderColor = '#FFB000';
+  const sfxLabel = document.getElementById('sfxLabel');
+  if (sfxLabel) sfxLabel.textContent = ui.sfxEnabled ? 'Sound: On' : 'Sound: Off';
+  const chkSfx = document.getElementById('chkSfxModal');
+  if (chkSfx) chkSfx.checked = !!ui.sfxEnabled;
+
+  const ffDot = document.getElementById('ffStatusDot');
+  const ffLabel = document.getElementById('ffStatusLabel');
+  if (ffDot && ffLabel) {
+    ffDot.classList.remove('warn', 'active');
+    if (st.ffmpeg.ready) {
+      ffLabel.textContent = 'FFmpeg Ready';
+    } else if (st.ffmpeg.download.active) {
+      ffDot.classList.add('active');
+      ffLabel.textContent = `FFmpeg ${st.ffmpeg.download.pct}%`;
+    } else {
+      ffDot.classList.add('warn');
+      ffLabel.textContent = 'Install FFmpeg';
+    }
+  }
+
+  const gpuHint = document.getElementById('gpuHint');
+  if (gpuHint) {
+    gpuHint.textContent = st.system.hasNvenc ? st.system.gpuName : 'CPU Software';
   }
 
   // Video tab
-  document.getElementById('gpuHint').textContent = st.system.hasNvenc ? `${st.system.gpuName} · Ready` : 'CPU Software Mode';
   document.getElementById('encNvenc').classList.toggle('active', s.encoder === 'NVIDIA NVENC');
   document.getElementById('encCpu').classList.toggle('active', s.encoder === 'CPU x264');
   document.getElementById('preFast').classList.toggle('active', s.preset === 'Fast');
@@ -10316,7 +10338,7 @@ function renderState(st) {
   document.getElementById('specPrimary').textContent = st.pipelinePreview.primary;
   document.getElementById('specFilter').textContent = st.pipelinePreview.filter;
   document.getElementById('specFallback').textContent = st.pipelinePreview.fallback;
-  document.getElementById('hwFooter').textContent = `SYSTEM: ${st.system.summary} · WIN ${st.winArch.toUpperCase()}`;
+  document.getElementById('hwFooter').textContent = `${st.system.summary} · WIN ${st.winArch.toUpperCase()}`;
 
   // Audio tab
   document.getElementById('amConvert').classList.toggle('active', s.audio_mode === 'Convert');
@@ -10331,7 +10353,7 @@ function renderState(st) {
 
   const selItem = st.selectedIndex >= 0 && st.selectedIndex < st.queue.length ? st.queue[st.selectedIndex] : null;
   const audioListEl = document.getElementById('audioTracksList');
-  document.getElementById('audioTracksFileHint').textContent = selItem ? selItem.name : 'Select a file in Queue';
+  document.getElementById('audioTracksFileHint').textContent = selItem ? selItem.name : 'No file selected';
   const audioKey = JSON.stringify({
     p: selItem ? selItem.path : '',
     a: selItem && selItem.info ? selItem.info.audioStreams : [],
@@ -10355,7 +10377,7 @@ function renderState(st) {
         </div>`;
       }).join('');
     } else {
-      audioListEl.innerHTML = `<div class="spec-box" style="color:var(--app-text-secondary);">Add and select a video file to inspect or override individual audio tracks.</div>`;
+      audioListEl.innerHTML = `<p class="note-text" style="margin:0;padding:12px 0;border-top:1px solid var(--app-border);">Add and select a video file in the Queue to inspect or override individual audio tracks.</p>`;
     }
   }
 
@@ -10396,21 +10418,30 @@ function renderState(st) {
   document.getElementById('outputPlexPreview').textContent = st.plexPreview;
   document.getElementById('queuePlexPreview').textContent = st.plexPreview;
 
-  // VFD Display
+  // OLED Monitor Strip
   const b = st.batch;
-  document.getElementById('vfdRes').textContent = s.scale_mode === 'Always 1080p' ? '1080P ALWAYS' : '1080P MAX';
-  document.getElementById('vfdAudio').textContent = s.audio_format.toUpperCase();
+  const resText = s.scale_mode === 'Always 1080p' ? '1080P ALWAYS' : '1080P MAX';
+  const audioText = s.audio_format.toUpperCase();
+  const statusLine = b.statusLine || 'READY FOR QUEUE';
+  const sublineEl = document.getElementById('vfdSubline');
+  if (sublineEl) {
+    sublineEl.innerHTML = `${escapeHtml(statusLine)} · <span id="vfdRes">${escapeHtml(resText)}</span> · HIGH@L4.1 · <span id="vfdAudio">${escapeHtml(audioText)}</span>`;
+  }
   document.getElementById('vfdDot').classList.toggle('active', b.isRunning);
   const pipeEl = document.getElementById('vfdPipeline');
   pipeEl.textContent = b.pipeline || 'STANDBY';
   pipeEl.classList.toggle('active', b.isRunning || b.pipeline === 'COMPLETE');
   pipeEl.classList.toggle('cpu', b.isRunning && String(b.pipeline).includes('CPU'));
-  document.getElementById('vfdSubline').textContent = b.statusLine || 'READY FOR QUEUE';
-  document.getElementById('vfdDigitsBox').classList.toggle('active', b.isRunning);
+
   const pctEl = document.getElementById('vfdPct');
   pctEl.textContent = `${Number(b.currentPct || 0).toFixed(1)}%`;
   pctEl.classList.toggle('active', b.isRunning || b.currentPct >= 99.9);
-  document.getElementById('vfdSpdEta').textContent = `SPD ${b.speed || '--'} · ETA ${b.eta || '--:--'}`;
+
+  const spdEtaEl = document.getElementById('vfdSpdEta');
+  if (spdEtaEl) {
+    const overall = Math.round(b.overallPct || 0);
+    spdEtaEl.innerHTML = `SPD ${escapeHtml(b.speed || '--')} · ETA ${escapeHtml(b.eta || '--:--')} · <span id="batchOverallText">Overall ${overall}%</span>`;
+  }
   document.getElementById('vfdFilament').style.transform = `scaleX(${Math.max(0, Math.min(1, (b.currentPct || 0) / 100)).toFixed(4)})`;
 
   const litCount = b.isRunning || b.currentPct > 0 ? Math.round(((b.currentPct || 0) / 100) * 32) : 0;
@@ -10424,13 +10455,23 @@ function renderState(st) {
     lamps[i].classList.toggle('lit', lit);
   }
 
-  // Queue
+  // Queue view
   document.getElementById('queueCount').textContent = `${st.queue.length} ${st.queue.length === 1 ? 'file' : 'files'}`;
   const qEl = document.getElementById('queueList');
   if (!st.queue.length) {
     qEl.innerHTML = `<div class="queue-empty">
-      <div>Add MKV, MP4, AVI, MOV, or M2TS files to convert for Sony HT-IV300 USB playback.</div>
-      <button type="button" class="btn-secondary" onclick="pickFiles()">+ Add Video Files</button>
+      <div class="queue-empty-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="M10 9l5 3-5 3V9z"></path>
+        </svg>
+      </div>
+      <div class="queue-empty-title">Your queue is empty</div>
+      <div class="queue-empty-sub">Add MKV, MP4, AVI, MOV, or M2TS files to convert for Sony HT-IV300 USB playback.</div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button type="button" class="btn-secondary" onclick="pickFiles()">+ Add Files</button>
+        <button type="button" class="btn-ghost" onclick="pickFolder()">+ Add Folder</button>
+      </div>
     </div>`;
   } else {
     qEl.innerHTML = st.queue.map((it) => {
@@ -10460,18 +10501,19 @@ function renderState(st) {
     }).join('');
   }
 
-  // Action Dock
+  // Primary header action state
   const btnSS = document.getElementById('btnStartStop');
   btnSS.textContent = b.isRunning ? 'Stop Conversion' : 'Start Conversion';
   btnSS.classList.toggle('danger', b.isRunning);
   document.getElementById('btnClearQueue').disabled = b.isRunning;
-  document.getElementById('batchOverallText').textContent = `Overall ${Math.round(b.overallPct || 0)}%`;
 
-  // Log
+  // Console log drawer
   if (logOpen) {
     const pre = document.getElementById('logPre');
-    pre.textContent = (st.logs || []).join('\n');
-    pre.scrollTop = pre.scrollHeight;
+    if (pre) {
+      pre.textContent = (st.logs || []).join('\n');
+      pre.scrollTop = pre.scrollHeight;
+    }
   }
 
   // Settings modal active indicators
@@ -10510,15 +10552,22 @@ function escapeHtml(s) {
 }
 
 function switchTab(tab) {
+  if (!TAB_META[tab]) return;
   if (activeTab === tab) return;
   playSfx('nav');
   activeTab = tab;
-  ['video', 'audio', 'subtitles', 'output'].forEach((t) => {
-    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+  TAB_ORDER.forEach((t) => {
+    const pane = document.getElementById(`tab-${t}`);
+    if (pane) pane.classList.toggle('hidden', t !== tab);
   });
-  document.querySelectorAll('.xmb-tab').forEach((el) => {
+  document.querySelectorAll('.nav-item').forEach((el) => {
     el.classList.toggle('active', el.getAttribute('data-tab') === tab);
   });
+  const meta = TAB_META[tab];
+  const titleEl = document.getElementById('pageTitle');
+  const subEl = document.getElementById('pageSub');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.sub;
 }
 
 function onQualitySlide(val) {
@@ -10659,7 +10708,24 @@ function toggleLog() {
   playSfx('nav');
   logOpen = !logOpen;
   document.getElementById('logDrawer').classList.toggle('hidden', !logOpen);
+  const btn = document.getElementById('btnToggleLog');
+  if (btn) btn.textContent = logOpen ? 'Hide Log' : 'Console Log';
   if (logOpen && appState) renderState(appState);
+}
+
+async function copyLog() {
+  const pre = document.getElementById('logPre');
+  const text = pre ? pre.textContent : '';
+  if (!text) {
+    showToast('Console log is empty.');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Copied console log to clipboard.');
+  } catch (e) {
+    showToast('Could not copy log to clipboard.');
+  }
 }
 
 async function toggleStartStop() {
@@ -10699,8 +10765,23 @@ async function pollState() {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (document.getElementById('legalModal').classList.contains('open')) closeLegal();
     if (document.getElementById('settingsModal').classList.contains('open')) closeSettings();
     if (document.getElementById('ffmpegModal').classList.contains('open')) closeFfmpegModal();
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+    e.preventDefault();
+    pickFiles();
+    return;
+  }
+  if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const idx = parseInt(e.key, 10) - 1;
+    if (idx >= 0 && idx < TAB_ORDER.length) {
+      switchTab(TAB_ORDER[idx]);
+    }
   }
 });
 

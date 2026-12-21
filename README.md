@@ -44,20 +44,22 @@ All packages are stored in [`public/downloads/`](public/downloads/) with SHA-256
 
 | Package | Platform | Size | Notes |
 | --- | --- | --- | --- |
-| [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | Windows x64 (Intel / AMD) | 296 KB | Portable Python app + `.exe` & WiX v4 `.msi` builder + legal docs |
-| [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Windows ARM64 (Snapdragon X) | 296 KB | Portable Python app + `.exe` & WiX v4 `.msi` builder + legal docs |
-| [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Windows x86 (32-bit) | 296 KB | Portable Python app + `.exe` & WiX v4 `.msi` builder + legal docs |
-| [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal (Windows / macOS / Linux) | 295 KB | Auto-detects OS & CPU architecture |
+| [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | Windows x64 (Intel / AMD) | 295 KB | Redesigned IV300 Studio UI + `.exe` & WiX v4 `.msi` builder |
+| [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Windows ARM64 (Snapdragon X) | 295 KB | Redesigned IV300 Studio UI + `.exe` & WiX v4 `.msi` builder |
+| [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Windows x86 (32-bit) | 295 KB | Redesigned IV300 Studio UI + `.exe` & WiX v4 `.msi` builder |
+| [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal (Windows / macOS / Linux) | 294 KB | Auto-detects OS & CPU architecture |
 | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android 7.0–17 Source (API 24–36) | 330 KB | Play Protect hardened source for APK / AAB builds |
 | [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk) | Android 7.0–17 (Prebuilt v2.2) | 2.8 MB | Signed v2.2 sideload APK (APK Signature Scheme v2) |
 | [`IV300-Converter-v2.2-playstore.aab`](public/downloads/IV300-Converter-v2.2-playstore.aab) | Android Play Store (Prebuilt v2.2) | 4.0 MB | Signed v2.2 App Bundle |
 
-> **Compiled v2.3 Binaries (`.apk`, `.aab`, `.exe`, `.msi`):** Trigger **Actions → Build IV300 Converter v2.3 Releases → Run workflow** (with `publish_release: true`) to automatically build and publish a complete **v2.3.0 GitHub Release** containing all compiled binaries, portable ZIPs, legal documents, and a combined `SHA256SUMS.txt`.
+> **Compiled v2.3 Binaries (`.apk`, `.aab`, `.exe`, `.msi`):** Trigger **Actions → Build IV300 Converter v2.3 Releases → Run workflow** (with `publish_release: true`) to build and publish a complete **v2.3.0 GitHub Release** containing all compiled binaries, portable ZIPs, legal documents, and a combined `SHA256SUMS.txt`. The v2.3 Android APK artifact (`iv300-android-v2.3`) builds automatically in under 3 minutes.
 
 ---
 
 ## Features
 
+- **Redesigned Windows Studio Desktop UI (`v2.3`)**: Complete from-scratch sidebar studio layout (`Queue`, `Video`, `Audio`, `Subtitles`, `Output`) with a recessed OLED progress monitor strip, open-canvas hairline settings, copyable console log drawer, keyboard shortcuts (`1–5` tabs, `Ctrl+O` add files, `Esc` close modals), and all 4 synced themes (**Sony**, **Apple**, **Dark**, **Light**) with zero dizzying animations (`--legacy-tk` Tkinter fallback included).
+- **Calm, Zero-Motion-Sick Web Portal**: Updated React + Vite companion site with interactive **Android APK** and **Windows Studio** previews, verified SHA-256 downloads, and calm static transitions across Windows, macOS, and Android.
 - **Sony HT-IV300 Native Output**: Re-encodes video to 8-bit `yuv420p` H.264 High Profile (Level 4.1, or 4.2 above 30 fps) in MKV, copying audio, subtitles, chapters, attachments, and metadata untouched unless modified.
 - **1080p Fitting & HDR Tone-Mapping**: Fits video into `1920x1080` without padding via Lanczos scaling (`Max 1080p` / `Always 1080p`) and tone-maps 4K HDR (`PQ`/`HLG`/`BT.2020`) to SDR (`BT.709`) using `zscale` + `tonemap=hable`.
 - **Universal Laptop & PC Hardware Acceleration**:
@@ -78,7 +80,7 @@ All packages are stored in [`public/downloads/`](public/downloads/) with SHA-256
 ### Windows (No Build Needed)
 1. Download and extract your Windows v2.3 zip (`x64`, `ARM64`, or `x86`).
 2. Ensure Python 3.10+ (from [python.org](https://www.python.org/downloads/) with **"tcl/tk and IDLE"** checked) is installed.
-3. Double-click `desktop/run_without_building.bat` (or `desktop/IV300Converter.pyw`). First launch offers a one-click HTTPS FFmpeg download on x64 & ARM64.
+3. Double-click `desktop/run_without_building.bat` (or `desktop/IV300Converter.pyw`) to open the redesigned **IV300 Studio** interface. First launch offers a one-click HTTPS FFmpeg download on x64 & ARM64. Pass `--legacy-tk` for the classic Tkinter shell.
 
 ### Windows (Build Standalone `.exe` & `.msi`)
 1. Run `desktop/build_exe.bat` → creates `desktop/dist/IV300 Converter.exe`.
@@ -93,7 +95,7 @@ All packages are stored in [`public/downloads/`](public/downloads/) with SHA-256
 ### Android (`v2.3.0`)
 1. Extract `IV300-Android-v2.3.zip` (or open `android/`) in Android Studio with JDK 17.
 2. Copy `local.properties.example` → `local.properties` and (for signed releases) `keystore.properties.example` → `keystore.properties`.
-3. Build via **Build → Generate Signed App Bundle / APK**, or let GitHub Actions build it automatically.
+3. Build via **Build → Generate Signed App Bundle / APK**, or download the compiled `iv300-android-v2.3` artifact directly from GitHub Actions.
 
 ---
 
@@ -103,8 +105,8 @@ This repository includes two ready-to-run GitHub Actions workflows:
 
 | Workflow | Purpose |
 | --- | --- |
-| [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) | Compiles Android v2.3 `.apk`/`.aab` + Windows v2.3 x64 `.exe`/`.msi`, runs Python & Android unit tests, verifies the v2.2 signing certificate SHA-256, bundles all portable ZIPs & legal docs with `SHA256SUMS.txt`, and publishes a GitHub Release on `v*` tags or manual dispatch. |
-| [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) | Builds the React/Vite download portal and publishes it to **GitHub Pages** automatically on every push to `main`. |
+| [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) | Compiles Android v2.3 `.apk`/`.aab` + Windows v2.3 x64 `.exe`/`.msi`, runs Python & Android unit tests (with headless CI dialog/audio guards & 3-min test timeout), verifies the v2.2 signing certificate SHA-256, bundles all portable ZIPs & legal docs with `SHA256SUMS.txt`, and publishes a GitHub Release on `v*` tags or manual dispatch. |
+| [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) | Auto-enables Pages (`enablement: true`), builds the React/Vite download portal, and publishes it to **GitHub Pages** automatically on every push to `main`. |
 
 To enable signed release APKs that update **v2.2** in-place, add these secrets under **Settings → Secrets and variables → Actions**:
 - `IV300_KEYSTORE_BASE64` — Base64-encoded v2.2 `.jks` keystore
@@ -128,7 +130,7 @@ To enable signed release APKs that update **v2.2** in-place, add these secrets u
 │   ├── dependabot.yml          # Automated npm, Gradle & Actions updates
 │   └── pull_request_template.md
 ├── android/                    # Universal Android app (API 24–36, Kotlin)
-├── desktop/                    # Python/Tkinter app and Windows packaging files
+├── desktop/                    # Redesigned IV300 Studio desktop app & Windows packaging
 ├── archive/v1.0/               # Legacy v1.0 release archive
 ├── docs/assets/                # README hero banner & platform preview images
 ├── public/downloads/           # Versioned ZIPs, prebuilt v2.2 APK/AAB & SHA-256 manifests

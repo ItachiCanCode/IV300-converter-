@@ -169,12 +169,13 @@ export async function downloadVerifiedArtifact(
       }
 
       const sha256 = await computeSha256Hex(bytes);
-      const expected = manifest?.[filename];
+      const manifestAny = manifest as Record<string, any> | null;
+      const expected = manifestAny?.files?.[filename] ?? manifestAny?.[filename];
       let integrityVerified = false;
-      if (expected && sha256) {
-        if (sha256.toLowerCase() !== expected.sha256.toLowerCase()) {
+      if (expected?.sha256 && sha256) {
+        if (sha256.toLowerCase() !== String(expected.sha256).toLowerCase()) {
           throw new Error(
-            `SHA-256 integrity mismatch for ${filename}! Expected ${expected.sha256.slice(0, 12)}…, got ${sha256.slice(0, 12)}…. Download aborted for safety.`
+            `SHA-256 integrity mismatch for ${filename}! Expected ${String(expected.sha256).slice(0, 12)}…, got ${sha256.slice(0, 12)}…. Download aborted for safety.`
           );
         }
         integrityVerified = true;

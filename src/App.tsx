@@ -9,10 +9,17 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Film,
+  FolderOpen,
+  ListVideo,
   Monitor,
+  Music2,
+  Play,
   RotateCcw,
   Settings,
   Smartphone,
+  Square,
+  Subtitles,
   Terminal,
   Volume2,
   VolumeX,
@@ -56,12 +63,8 @@ import {
   VelocityTicker,
 } from './components/KineticMotion';
 import {
-  XmbAudioIcon,
   XmbFolderIcon,
   XmbOptionSatelliteIcon,
-  XmbOutputIcon,
-  XmbSubtitlesIcon,
-  XmbVideoIcon,
 } from './components/XmbIcons';
 
 const SAMPLE_FILENAMES = [
@@ -138,32 +141,32 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
 
 const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Windows v2.3 (Portable + MSI Builder)',
+    heading: 'Windows v2.3 (IV300 Studio + MSI Builder)',
     items: [
       {
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (64-bit)',
         href: '/downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '296 KB · Intel / AMD · Includes MSI builder',
+        meta: '295 KB · Redesigned Studio UI · Intel / AMD',
         badge: 'LATEST',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64',
         href: '/downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '296 KB · Snapdragon X · Includes MSI builder',
+        meta: '295 KB · Redesigned Studio UI · Snapdragon X',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (32-bit)',
         href: '/downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '296 KB · 32-bit · Includes MSI builder',
+        meta: '295 KB · Redesigned Studio UI · 32-bit',
       },
       {
         name: 'IV300-Converter.zip',
         label: 'Universal Windows (All CPUs)',
         href: '/downloads/IV300-Converter.zip',
-        meta: '295 KB · Auto-detects CPU · Includes MSI builder',
+        meta: '294 KB · Auto-detects CPU · Includes MSI builder',
       },
     ],
   },
@@ -174,7 +177,7 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter.zip',
         label: 'macOS & Linux Universal ZIP',
         href: '/downloads/IV300-Converter.zip',
-        meta: '295 KB · Apple VideoToolbox / NVENC / VAAPI / CPU',
+        meta: '294 KB · Apple VideoToolbox / NVENC / VAAPI / CPU',
         badge: 'MAC / LINUX',
       },
     ],
@@ -500,13 +503,14 @@ function GithubMark({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   );
 }
 
-type WorkbenchTab = 'Video' | 'Audio' | 'Subtitles' | 'Output';
+type WorkbenchTab = 'Queue' | 'Video' | 'Audio' | 'Subtitles' | 'Output';
 
 const XMB_CATEGORIES = [
-  { id: 'Video' as const, label: 'Video', subtitle: 'Encoder & 1080p Settings', Icon: XmbVideoIcon },
-  { id: 'Audio' as const, label: 'Audio', subtitle: 'Dolby & DTS Settings', Icon: XmbAudioIcon },
-  { id: 'Subtitles' as const, label: 'Subtitles', subtitle: 'Track & Burn Settings', Icon: XmbSubtitlesIcon },
-  { id: 'Output' as const, label: 'Output', subtitle: 'Plex & Container Settings', Icon: XmbOutputIcon },
+  { id: 'Queue' as const, label: 'Queue', keyHint: '1', subtitle: 'Batch Queue & FFmpeg Pipeline', Icon: ListVideo },
+  { id: 'Video' as const, label: 'Video', keyHint: '2', subtitle: 'H.264 High@L4.1 encoding tuned for Sony HT-IV300.', Icon: Film },
+  { id: 'Audio' as const, label: 'Audio', keyHint: '3', subtitle: 'Dolby Digital, DD+, and DTS 5.1 surround output.', Icon: Music2 },
+  { id: 'Subtitles' as const, label: 'Subtitles', keyHint: '4', subtitle: 'Soft-mux embedded & sidecar tracks or burn in.', Icon: Subtitles },
+  { id: 'Output' as const, label: 'Output', keyHint: '5', subtitle: 'Destination folders and Plex library naming.', Icon: FolderOpen },
 ];
 
 const Segmented = memo(function Segmented<T extends string>({
@@ -586,7 +590,7 @@ export default function App() {
   const { manualPreset, watchdogToast, dismissWatchdogToast, theme } = useThemePerf();
   const [cfg, setCfg] = useState<WorkbenchConfig>(() => loadDesktopConfig());
   const [previewMode, setPreviewMode] = useState<'android' | 'desktop'>('android');
-  const [activeTab, setActiveTab] = useState<WorkbenchTab>('Video');
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>('Queue');
   const [simulating, setSimulating] = useState(true);
   const [sampleName, setSampleName] = useState(SAMPLE_FILENAMES[0]);
   const [plexCopied, setPlexCopied] = useState(false);
@@ -988,18 +992,18 @@ export default function App() {
           <section id="xmb" className="space-y-10 sm:space-y-12">
             <SectionHeaderEditorial
               num="01"
-              title={previewMode === 'android' ? 'Live App' : 'Desktop Studio'}
+              title={previewMode === 'android' ? 'Live App' : 'Windows Studio'}
               subtitle={
                 previewMode === 'android'
                   ? 'Tap around the exact 1:1 Android preview.'
-                  : 'Test FFmpeg output and automatic fallback order.'
+                  : 'Preview the redesigned IV300 Studio v2.3 sidebar app and FFmpeg fallback chain.'
               }
               right={
                 <div className="flex items-center gap-1 border-b theme-border">
                   {(
                     [
                       { id: 'android', label: 'Android APK' },
-                      { id: 'desktop', label: 'Desktop XMB' },
+                      { id: 'desktop', label: 'Windows Studio' },
                     ] as const
                   ).map((mode) => {
                     const active = previewMode === mode.id;
@@ -1147,381 +1151,474 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18, ease: AERO_EASE }}
-                className="space-y-6"
+                transition={{ duration: 0.16, ease: AERO_EASE }}
+                className="space-y-4"
               >
-                {/* Open Horizontal XMB Category Bar */}
-                <div className="relative py-2">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px]"
-                    style={{
-                      background:
-                        'linear-gradient(90deg, transparent, var(--app-border), transparent)',
-                    }}
-                  />
-                  <div
-                    role="tablist"
-                    aria-label="PS3 XMB categories"
-                    className="relative z-10 grid grid-cols-4 max-w-2xl mx-auto gap-2 sm:gap-6"
+                {/* Redesigned IV300 Studio v2.3 Desktop Shell */}
+                <div
+                  className="rounded-xl border theme-border overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-[224px_minmax(0,1fr)]"
+                  style={{ backgroundColor: 'var(--app-surface)' }}
+                >
+                  {/* Left Studio Sidebar */}
+                  <aside
+                    className="flex flex-row lg:flex-col items-center lg:items-stretch gap-2 lg:gap-0 border-b lg:border-b-0 lg:border-r theme-border p-3 lg:p-3.5 overflow-x-auto lg:overflow-visible"
+                    style={{ backgroundColor: 'var(--app-surface-raised)' }}
+                    aria-label="IV300 Studio navigation"
                   >
-                    {XMB_CATEGORIES.map(({ id, label, Icon }) => {
-                      const active = activeTab === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => {
-                            if (activeTab !== id) {
-                              void playPs5Sound('nav');
-                              setActiveTab(id);
-                            }
-                          }}
-                          className={`group relative flex flex-col items-center justify-center gap-2 py-2 transition-colors duration-200 cursor-pointer ${
-                            active ? 'theme-text-primary' : 'theme-text-secondary'
-                          }`}
-                        >
-                          <span
-                            className="relative inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full"
-                          >
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute inset-0 rounded-full border"
-                                style={{
-                                  backgroundColor: 'rgba(var(--accent-rgb), 0.14)',
-                                  borderColor: 'var(--accent-color)',
-                                }}
-                              />
-                            )}
-                            <Icon className="relative z-10 w-8 h-8 sm:w-9 sm:h-9" />
-                          </span>
-                          <span
-                            className={`text-[11px] tracking-[0.14em] uppercase whitespace-nowrap shrink-0 ${
-                              active ? 'theme-text-primary font-semibold' : 'font-light'
+                    <div className="flex items-center gap-2.5 lg:pb-4 lg:mb-3 lg:border-b theme-border shrink-0 pr-3 lg:pr-0 border-r lg:border-r-0">
+                      <span
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border theme-border"
+                        style={{
+                          backgroundColor: 'rgba(var(--accent-rgb), 0.14)',
+                          color: 'var(--accent-color)',
+                        }}
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold tracking-tight theme-text-primary leading-tight">
+                          IV300 Studio
+                        </div>
+                        <div className="font-mono text-[10px] theme-text-muted leading-tight mt-0.5">
+                          HT-IV300 · v2.3
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="hidden lg:block px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] theme-text-muted">
+                      Workspace
+                    </div>
+
+                    <nav role="tablist" aria-label="Windows Studio sections" className="flex flex-row lg:flex-col gap-1 shrink-0">
+                      {XMB_CATEGORIES.map(({ id, label, keyHint, Icon }) => {
+                        const active = activeTab === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => {
+                              if (activeTab !== id) {
+                                void playPs5Sound('nav');
+                                setActiveTab(id);
+                              }
+                            }}
+                            className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
+                              active
+                                ? 'theme-text-primary font-medium'
+                                : 'theme-text-secondary hover:theme-text-primary'
                             }`}
+                            style={
+                              active
+                                ? { backgroundColor: 'rgba(var(--accent-rgb), 0.12)' }
+                                : undefined
+                            }
                           >
-                            {label}
-                          </span>
-                          <div className="relative h-[2px] w-12">
                             {active && (
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-0"
+                                className="hidden lg:block absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full"
                                 style={{ backgroundColor: 'var(--accent-color)' }}
                               />
                             )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                            <Icon
+                              className="w-4 h-4 shrink-0"
+                              style={{ color: active ? 'var(--accent-color)' : undefined }}
+                              strokeWidth={1.8}
+                              aria-hidden="true"
+                            />
+                            <span>{label}</span>
+                            <span className="hidden lg:inline ml-auto font-mono text-[10px] theme-text-muted">
+                              {id === 'Queue' ? '1' : keyHint}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </nav>
 
-                {/* Two-Column XMB Option Column + VFD / Pipeline Chain */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  <div className="lg:col-span-5 sony-panel p-5 space-y-5 overflow-hidden">
-                    <div className="flex items-center justify-between gap-3 border-b theme-border pb-3">
-                      <div>
-                        <div className="text-xs tracking-[0.12em] uppercase theme-text-primary font-medium">
-                          {activeMeta.label} Settings
-                        </div>
-                        <div className="text-[11px] theme-text-secondary mt-0.5">
-                          {activeMeta.subtitle}
-                        </div>
+                    <div className="hidden lg:flex flex-col gap-1 mt-auto pt-3 border-t theme-border">
+                      <div className="flex items-center gap-2 px-2 py-1.5 text-[11.5px] theme-text-secondary">
+                        <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+                        <span>FFmpeg Ready</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => {
-                          void playPs5Sound('back');
-                          setCfg(DEFAULT_CONFIG);
+                          void playPs5Sound('select');
+                          setWebSettingsOpen(true);
                         }}
-                        className="sony-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] tracking-[0.1em] uppercase whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] theme-text-secondary hover:theme-text-primary cursor-pointer transition-colors text-left"
                       >
-                        <RotateCcw className="w-3 h-3" strokeWidth={1.5} aria-hidden="true" />
-                        Reset
+                        <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Appearance ({theme})</span>
                       </button>
+                      <div className="px-2 pt-1 font-mono text-[10px] theme-text-muted truncate">
+                        {cfg.encoder === 'NVIDIA NVENC' ? 'NVENC Hardware Ready' : 'CPU Software Mode'}
+                      </div>
+                    </div>
+                  </aside>
+
+                  {/* Right Main Studio Pane */}
+                  <div className="flex flex-col min-w-0">
+                    {/* Top Command Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b theme-border">
+                      <div className="min-w-0">
+                        <h3 className="text-[15px] font-semibold tracking-tight theme-text-primary leading-tight">
+                          {activeMeta.label === 'Queue' ? 'Conversion Queue' : `${activeMeta.label} Settings`}
+                        </h3>
+                        <p className="text-[12px] theme-text-secondary mt-0.5 truncate">
+                          {activeMeta.subtitle}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void playPs5Sound('back');
+                            setCfg(DEFAULT_CONFIG);
+                          }}
+                          className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium whitespace-nowrap cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                          Reset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void playPs5Sound(simulating ? 'back' : 'start');
+                            setSimulating((s) => !s);
+                          }}
+                          className="sony-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-medium whitespace-nowrap cursor-pointer"
+                        >
+                          {simulating ? (
+                            <>
+                              <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+                              Stop Demo
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                              Simulate Run
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
 
-                    <AnimatePresence mode="wait">
-                      {activeTab === 'Video' && (
-                        <motion.div
-                          key="tab-Video"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.16, ease: AERO_EASE }}
-                          className="space-y-4"
-                        >
-                          <Segmented
-                            label="Encoder"
-                            options={['NVIDIA NVENC', 'CPU x264'] as const}
-                            value={cfg.encoder}
-                            onChange={(encoder) => setCfg((c) => ({ ...c, encoder }))}
-                          />
-                          <Segmented
-                            label="Preset (NVENC p2/p4/p6 · x264 veryfast/medium/slow)"
-                            options={['Fast', 'Balanced', 'Best'] as const}
-                            value={cfg.preset}
-                            onChange={(preset) => setCfg((c) => ({ ...c, preset }))}
-                          />
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px] tracking-[0.06em]">
-                              <span id="quality-slider-label" className="flex items-center gap-2 theme-text-secondary">
-                                <XmbOptionSatelliteIcon className="w-4 h-4 theme-accent-text shrink-0" />
-                                Constant Quality (CQ / CRF)
-                              </span>
-                              <span className="font-mono text-xs theme-text-primary tabular-nums">
-                                {cfg.quality}
-                              </span>
-                            </div>
-                            <SmoothQualitySlider
-                              min={14}
-                              max={30}
-                              value={cfg.quality}
-                              ariaLabel="Constant Quality (CQ / CRF)"
-                              onChange={(quality) => {
-                                if (quality !== cfg.quality) {
-                                  void playPs5Sound('nav');
-                                }
-                                setCfg((c) => ({ ...c, quality }));
-                              }}
-                            />
-                          </div>
-                          <Segmented
-                            label="1080p Scaling (Lanczos, no padding)"
-                            options={['Max 1080p', 'Always 1080p'] as const}
-                            value={cfg.scaleMode}
-                            onChange={(scaleMode) => setCfg((c) => ({ ...c, scaleMode }))}
-                          />
-                          <div className="pt-3 border-t theme-border space-y-2.5">
-                            <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={cfg.srcHdr}
-                                onChange={(e) => {
-                                  void playPs5Sound('select');
-                                  setCfg((c) => ({ ...c, srcHdr: e.target.checked }));
-                                }}
-                                className="accent-[var(--accent-color)]"
-                              />
-                              Sample source is 4K 10-bit HDR (3840×1600)
-                            </label>
-                            <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={cfg.tonemapHdr}
-                                onChange={(e) => {
-                                  void playPs5Sound('select');
-                                  setCfg((c) => ({ ...c, tonemapHdr: e.target.checked }));
-                                }}
-                                className="accent-[var(--accent-color)]"
-                              />
-                              Tone-map HDR to SDR (zscale + hable)
-                            </label>
-                          </div>
-                        </motion.div>
-                      )}
+                    {/* Recessed OLED Telemetry Monitor */}
+                    <div className="p-3 sm:px-6 sm:py-4 border-b theme-border bg-black/25">
+                      <VfdPanel
+                        pipeline={primaryActivePipeline}
+                        isSimulating={simulating}
+                        onToggleSim={() => {
+                          void playPs5Sound(simulating ? 'back' : 'start');
+                          setSimulating((s) => !s);
+                        }}
+                        targetResolution={`${targetDims.width}×${targetDims.height} @ ${cfg.srcFps > 30 ? 'L4.2' : 'L4.1'}`}
+                        audioSummary={audioSummary}
+                      />
+                    </div>
 
-                      {activeTab === 'Audio' && (
-                        <motion.div
-                          key="tab-Audio"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.16, ease: AERO_EASE }}
-                          className="space-y-4"
-                        >
-                          <Segmented
-                            label="Track Mode"
-                            options={['Keep original', 'Convert', 'Convert and keep the original'] as const}
-                            value={cfg.audioMode}
-                            onChange={(audioMode) => setCfg((c) => ({ ...c, audioMode }))}
-                          />
-                          <Segmented
-                            label="Target Codec"
-                            options={['Dolby Digital', 'Dolby Digital Plus', 'DTS'] as const}
-                            value={cfg.audioFormat}
-                            onChange={(audioFormat) => setCfg((c) => ({ ...c, audioFormat }))}
-                          />
-                          <Segmented
-                            label="Target Bitrate"
-                            options={['Standard', 'Maximum'] as const}
-                            value={cfg.audioBitrate}
-                            onChange={(audioBitrate) => setCfg((c) => ({ ...c, audioBitrate }))}
-                          />
-                          <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer pt-3 border-t theme-border">
-                            <input
-                              type="checkbox"
-                              checked={cfg.upmixStereo}
-                              onChange={(e) => {
-                                void playPs5Sound('select');
-                                setCfg((c) => ({ ...c, upmixStereo: e.target.checked }));
-                              }}
-                              className="accent-[var(--accent-color)]"
-                            />
-                            Upmix stereo tracks to 5.1 surround (aresample + surround)
-                          </label>
-                        </motion.div>
-                      )}
-
-                      {activeTab === 'Subtitles' && (
-                        <motion.div
-                          key="tab-Subtitles"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.16, ease: AERO_EASE }}
-                          className="space-y-4"
-                        >
-                          <Segmented
-                            label="Subtitle Mode"
-                            options={['Keep + Add external', 'Burn in'] as const}
-                            value={cfg.subtitleMode}
-                            onChange={(subtitleMode) => setCfg((c) => ({ ...c, subtitleMode }))}
-                          />
-                          <p className="text-xs theme-text-secondary leading-relaxed border-t theme-border pt-3">
-                            In <span className="theme-text-primary font-medium">Keep + Add external</span> mode, embedded subtitles copy untouched (<code className="theme-text-primary">mov_text</code> converts to <code className="theme-text-primary">srt</code>) and matching <code className="theme-text-primary">.srt/.ass/.vtt</code> files auto-tag (<code className="theme-text-primary">.en → eng</code>, <code className="theme-text-primary">.hi → hin</code>) with UTF-16/CP1252 normalization.
-                          </p>
-                        </motion.div>
-                      )}
-
-                      {activeTab === 'Output' && (
-                        <motion.div
-                          key="tab-Output"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.16, ease: AERO_EASE }}
-                          className="space-y-4"
-                        >
-                          <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={cfg.plexLayout}
-                              onChange={(e) => {
-                                void playPs5Sound('select');
-                                setCfg((c) => ({ ...c, plexLayout: e.target.checked }));
-                              }}
-                              className="accent-[var(--accent-color)]"
-                            />
-                            Organize into Plex-style folders (IV300 Library)
-                          </label>
-                          <div
-                            className="border theme-border p-3 text-xs space-y-2.5 rounded-[6px]"
-                            style={{ backgroundColor: 'var(--app-surface-raised)' }}
+                    {/* Active Workspace Content (Open-Canvas Hairline Rows) */}
+                    <div className="p-4 sm:p-6 min-h-[340px]">
+                      <AnimatePresence mode="wait">
+                        {activeTab === 'Queue' && (
+                          <motion.div
+                            key="tab-Queue"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: AERO_EASE }}
+                            className="space-y-5"
                           >
-                            <div className="text-[10px] tracking-[0.11em] uppercase theme-text-secondary">
-                              Sample Source Geometry
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  void playPs5Sound('select');
-                                  setCfg((c) => ({ ...c, srcWidth: 3840, srcHeight: 1600, srcFps: 23.976 }));
-                                }}
-                                className="sony-btn-secondary px-2.5 py-1.5 text-[10px] tracking-[0.09em] uppercase cursor-pointer"
-                              >
-                                4K 2.40:1 (24p)
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  void playPs5Sound('select');
-                                  setCfg((c) => ({ ...c, srcWidth: 1280, srcHeight: 720, srcFps: 59.94 }));
-                                }}
-                                className="sony-btn-secondary px-2.5 py-1.5 text-[10px] tracking-[0.09em] uppercase cursor-pointer"
-                              >
-                                720p (60p · L4.2)
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Right: Front-Panel VFD Display + Ordered Pipeline Fallback Chain */}
-                  <div className="lg:col-span-7 space-y-5">
-                    <VfdPanel
-                      pipeline={primaryActivePipeline}
-                      isSimulating={simulating}
-                      onToggleSim={() => {
-                        void playPs5Sound(simulating ? 'back' : 'start');
-                        setSimulating((s) => !s);
-                      }}
-                      targetResolution={`${targetDims.width}×${targetDims.height} @ ${cfg.srcFps > 30 ? 'L4.2' : 'L4.1'}`}
-                      audioSummary={audioSummary}
-                    />
-
-                    <div className="sony-panel p-4 sm:p-5 space-y-3">
-                      <div className="flex items-center justify-between border-b theme-border pb-3">
-                        <div className="flex items-center gap-2 text-[11px] tracking-[0.12em] uppercase theme-text-primary font-medium">
-                          <Terminal className="w-4 h-4 theme-accent-text" strokeWidth={1.5} aria-hidden="true" />
-                          Ordered Pipeline Fallback Chain
-                        </div>
-                        <span className="font-mono text-[11px] tracking-[0.08em] uppercase theme-text-secondary tabular-nums">
-                          TARGET {targetDims.width}×{targetDims.height}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        {pipelines.map((p, idx) => {
-                          const isPrimary = p.available && p.name === primaryActivePipeline;
-                          return (
-                            <div
-                              key={p.name}
-                              className="p-3 space-y-2 rounded-[6px] border transition-colors duration-200"
-                              style={{
-                                borderColor: isPrimary ? 'var(--accent-color)' : 'var(--app-border)',
-                                backgroundColor: isPrimary
-                                  ? 'rgba(var(--accent-rgb), 0.10)'
-                                  : 'var(--app-surface-raised)',
-                              }}
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono text-[11px] theme-text-muted tabular-nums">
-                                    0{idx + 1}
-                                  </span>
-                                  <span
-                                    className={`font-mono text-xs tracking-[0.06em] uppercase ${
-                                      isPrimary
-                                        ? 'theme-text-primary font-semibold'
-                                        : p.available
-                                        ? 'theme-text-primary'
-                                        : 'theme-text-muted line-through'
-                                    }`}
-                                  >
-                                    {p.name}
-                                  </span>
-                                </div>
-                                <span
-                                  className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.11em] uppercase ${
-                                    isPrimary ? 'theme-accent-text font-semibold' : 'theme-text-secondary'
-                                  }`}
-                                >
-                                  {isPrimary && <Check className="w-3 h-3" strokeWidth={2.2} aria-hidden="true" />}
-                                  {p.available
-                                    ? isPrimary
-                                      ? 'Primary Attempt'
-                                      : 'Automatic Fallback'
-                                    : p.reason}
+                            <div className="border-b theme-border pb-4 space-y-2.5">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="font-semibold uppercase tracking-[0.12em] theme-text-secondary">
+                                  Sample Queue Item
+                                </span>
+                                <span className="font-mono theme-accent-text">
+                                  {simulating ? 'CONVERTING' : 'READY'}
                                 </span>
                               </div>
-                              <pre
-                                className="whitespace-pre-wrap break-all rounded-[4px] border theme-border p-2.5 text-[11px] leading-relaxed theme-text-secondary font-mono"
-                                style={{ backgroundColor: 'var(--app-surface)' }}
-                              >
-                                {p.command}
-                              </pre>
+                              <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3 rounded-lg border theme-border" style={{ backgroundColor: 'var(--app-surface-raised)' }}>
+                                <div className="min-w-0">
+                                  <div className="text-[13px] font-medium theme-text-primary truncate">
+                                    {sampleName}
+                                  </div>
+                                  <div className="font-mono text-[11px] theme-text-muted mt-0.5">
+                                    {cfg.srcWidth}×{cfg.srcHeight} · {cfg.srcHdr ? '10-bit HDR' : '8-bit SDR'} → {targetDims.width}×{targetDims.height} H.264 · {audioSummary}
+                                  </div>
+                                </div>
+                                <span className="font-mono text-[10.5px] theme-text-secondary shrink-0">
+                                  {parsedName.kind === 'tv' ? `TV · ${parsedName.relativePath}` : `PLEX · ${parsedName.relativePath}`}
+                                </span>
+                              </div>
                             </div>
-                          );
-                        })}
-                      </div>
+
+                            <div className="space-y-2.5">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] uppercase theme-text-primary">
+                                  <Terminal className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.7} aria-hidden="true" />
+                                  Ordered FFmpeg Fallback Chain
+                                </div>
+                                <span className="font-mono text-[10.5px] theme-text-muted tabular-nums">
+                                  TARGET {targetDims.width}×{targetDims.height}
+                                </span>
+                              </div>
+
+                              <div className="divide-y theme-border border theme-border rounded-lg overflow-hidden">
+                                {pipelines.map((p, idx) => {
+                                  const isPrimary = p.available && p.name === primaryActivePipeline;
+                                  return (
+                                    <div
+                                      key={p.name}
+                                      className="p-3 space-y-1.5"
+                                      style={{
+                                        backgroundColor: isPrimary
+                                          ? 'rgba(var(--accent-rgb), 0.08)'
+                                          : 'var(--app-surface-raised)',
+                                      }}
+                                    >
+                                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                        <div className="flex items-center gap-2">
+                                          <span className="font-mono text-[10.5px] theme-text-muted tabular-nums">
+                                            0{idx + 1}
+                                          </span>
+                                          <span
+                                            className={`font-mono text-[11.5px] tracking-[0.05em] uppercase ${
+                                              isPrimary
+                                                ? 'theme-text-primary font-semibold'
+                                                : p.available
+                                                ? 'theme-text-primary'
+                                                : 'theme-text-muted line-through'
+                                            }`}
+                                          >
+                                            {p.name}
+                                          </span>
+                                        </div>
+                                        <span
+                                          className={`inline-flex items-center gap-1 text-[10px] tracking-[0.1em] uppercase ${
+                                            isPrimary ? 'theme-accent-text font-semibold' : 'theme-text-secondary'
+                                          }`}
+                                        >
+                                          {isPrimary && <Check className="w-3 h-3" strokeWidth={2.2} aria-hidden="true" />}
+                                          {p.available
+                                            ? isPrimary
+                                              ? 'Primary'
+                                              : 'Fallback'
+                                            : p.reason}
+                                        </span>
+                                      </div>
+                                      <pre
+                                        className="whitespace-pre-wrap break-all rounded border theme-border p-2 text-[10.5px] leading-relaxed theme-text-secondary font-mono"
+                                        style={{ backgroundColor: 'var(--app-surface)' }}
+                                      >
+                                        {p.command}
+                                      </pre>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {activeTab === 'Video' && (
+                          <motion.div
+                            key="tab-Video"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: AERO_EASE }}
+                            className="space-y-5 max-w-2xl"
+                          >
+                            <Segmented
+                              label="Encoder Engine"
+                              options={['NVIDIA NVENC', 'CPU x264'] as const}
+                              value={cfg.encoder}
+                              onChange={(encoder) => setCfg((c) => ({ ...c, encoder }))}
+                            />
+                            <Segmented
+                              label="Speed Preset (NVENC p2/p4/p6 · x264 veryfast/medium/slow)"
+                              options={['Fast', 'Balanced', 'Best'] as const}
+                              value={cfg.preset}
+                              onChange={(preset) => setCfg((c) => ({ ...c, preset }))}
+                            />
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] tracking-[0.06em]">
+                                <span id="quality-slider-label" className="theme-text-secondary">
+                                  Constant Quality (CQ / CRF)
+                                </span>
+                                <span className="font-mono text-xs theme-text-primary tabular-nums">
+                                  {cfg.quality}
+                                </span>
+                              </div>
+                              <SmoothQualitySlider
+                                min={14}
+                                max={30}
+                                value={cfg.quality}
+                                ariaLabel="Constant Quality (CQ / CRF)"
+                                onChange={(quality) => {
+                                  if (quality !== cfg.quality) {
+                                    void playPs5Sound('nav');
+                                  }
+                                  setCfg((c) => ({ ...c, quality }));
+                                }}
+                              />
+                            </div>
+                            <Segmented
+                              label="1080p Scaling (Lanczos, no padding)"
+                              options={['Max 1080p', 'Always 1080p'] as const}
+                              value={cfg.scaleMode}
+                              onChange={(scaleMode) => setCfg((c) => ({ ...c, scaleMode }))}
+                            />
+                            <div className="pt-4 border-t theme-border space-y-2.5">
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.srcHdr}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, srcHdr: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Sample source is 4K 10-bit HDR (3840×1600)
+                              </label>
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.tonemapHdr}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, tonemapHdr: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Tone-map HDR to SDR (zscale + hable)
+                              </label>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {activeTab === 'Audio' && (
+                          <motion.div
+                            key="tab-Audio"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: AERO_EASE }}
+                            className="space-y-5 max-w-2xl"
+                          >
+                            <Segmented
+                              label="Track Mode"
+                              options={['Keep original', 'Convert', 'Convert and keep the original'] as const}
+                              value={cfg.audioMode}
+                              onChange={(audioMode) => setCfg((c) => ({ ...c, audioMode }))}
+                            />
+                            <Segmented
+                              label="Output Codec"
+                              options={['Dolby Digital', 'Dolby Digital Plus', 'DTS'] as const}
+                              value={cfg.audioFormat}
+                              onChange={(audioFormat) => setCfg((c) => ({ ...c, audioFormat }))}
+                            />
+                            <Segmented
+                              label="Bitrate Tier"
+                              options={['Standard', 'Maximum'] as const}
+                              value={cfg.audioBitrate}
+                              onChange={(audioBitrate) => setCfg((c) => ({ ...c, audioBitrate }))}
+                            />
+                            <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer pt-4 border-t theme-border">
+                              <input
+                                type="checkbox"
+                                checked={cfg.upmixStereo}
+                                onChange={(e) => {
+                                  void playPs5Sound('select');
+                                  setCfg((c) => ({ ...c, upmixStereo: e.target.checked }));
+                                }}
+                                className="accent-[var(--accent-color)]"
+                              />
+                              Upmix stereo tracks to 5.1 surround (aresample + surround)
+                            </label>
+                          </motion.div>
+                        )}
+
+                        {activeTab === 'Subtitles' && (
+                          <motion.div
+                            key="tab-Subtitles"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: AERO_EASE }}
+                            className="space-y-5 max-w-2xl"
+                          >
+                            <Segmented
+                              label="Processing Mode"
+                              options={['Keep + Add external', 'Burn in'] as const}
+                              value={cfg.subtitleMode}
+                              onChange={(subtitleMode) => setCfg((c) => ({ ...c, subtitleMode }))}
+                            />
+                            <p className="text-xs theme-text-secondary leading-relaxed border-t theme-border pt-4">
+                              In <span className="theme-text-primary font-medium">Keep + Add external</span> mode, embedded subtitles copy untouched (<code className="theme-text-primary">mov_text</code> converts to <code className="theme-text-primary">srt</code>) and matching <code className="theme-text-primary">.srt/.ass/.vtt</code> files auto-tag (<code className="theme-text-primary">.en → eng</code>, <code className="theme-text-primary">.hi → hin</code>) with UTF-16/CP1252 normalization.
+                            </p>
+                          </motion.div>
+                        )}
+
+                        {activeTab === 'Output' && (
+                          <motion.div
+                            key="tab-Output"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: AERO_EASE }}
+                            className="space-y-5 max-w-2xl"
+                          >
+                            <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={cfg.plexLayout}
+                                onChange={(e) => {
+                                  void playPs5Sound('select');
+                                  setCfg((c) => ({ ...c, plexLayout: e.target.checked }));
+                                }}
+                                className="accent-[var(--accent-color)]"
+                              />
+                              Organize into Plex-style folders (IV300 Library)
+                            </label>
+                            <div
+                              className="border theme-border p-3.5 text-xs space-y-2.5 rounded-lg"
+                              style={{ backgroundColor: 'var(--app-surface-raised)' }}
+                            >
+                              <div className="text-[10px] tracking-[0.11em] uppercase theme-text-secondary">
+                                Sample Source Geometry
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, srcWidth: 3840, srcHeight: 1600, srcFps: 23.976 }));
+                                  }}
+                                  className="sony-btn-secondary px-2.5 py-1.5 text-[10px] tracking-[0.09em] uppercase cursor-pointer"
+                                >
+                                  4K 2.40:1 (24p)
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, srcWidth: 1280, srcHeight: 720, srcFps: 59.94 }));
+                                  }}
+                                  className="sony-btn-secondary px-2.5 py-1.5 text-[10px] tracking-[0.09em] uppercase cursor-pointer"
+                                >
+                                  720p (60p · L4.2)
+                                </button>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </div>
                 </div>
