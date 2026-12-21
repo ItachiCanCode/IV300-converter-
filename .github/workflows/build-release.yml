@@ -141,13 +141,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip pyinstaller
           python -m py_compile IV300Converter.pyw
+          $iconPath = (Resolve-Path "iv300.ico").Path
           python -m PyInstaller `
             --noconfirm --clean --onefile --windowed --noupx `
             --distpath dist `
             --workpath "$env:RUNNER_TEMP\pyi_work" `
             --specpath "$env:RUNNER_TEMP" `
-            --icon="iv300.ico" `
-            --add-data "iv300.ico;." `
+            --icon="$iconPath" `
+            --add-data "$iconPath;." `
             --exclude-module matplotlib `
             --exclude-module numpy `
             --exclude-module pandas `
