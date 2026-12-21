@@ -139,7 +139,7 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: |
-          python -m pip install --upgrade pip pyinstaller
+          python -m pip install --upgrade pip pyinstaller pillow
           python -m py_compile IV300Converter.pyw
           $icon = (Resolve-Path "iv300.ico").FullName
           python -m PyInstaller `
