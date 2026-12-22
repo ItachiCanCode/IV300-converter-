@@ -11,13 +11,12 @@
 - **Desktop FFmpeg fixes:** Drained FFmpeg `stderr` concurrently to prevent pipe deadlocks (and surface real error lines), implemented real text subtitle burn-in filtergraph escaping, and muxed external `.vtt` subtitles as `srt` inside MKV.
 - **Android launch & permissions:** Launches straight into the converter screen (Google sign-in stays optional inside Settings) and prompts once on first launch for media & notification permissions (`READ_MEDIA_VIDEO` / `READ_EXTERNAL_STORAGE` + `POST_NOTIFICATIONS`).
 - **Website optimization & Live Preview fix:** Switched the hero glow to a GPU-composited opacity animation, compressed images by 89%, lazy-loaded heavy panels (41% smaller initial JS), and rendered the Live Preview modal in a top-layer portal so **Exit Preview** is always accessible.
-- **Repo cleanup:** Removed 23 unused files and legacy assets (6.21 MB freed), including superseded `archive/v1.0/` and unused images/audio/drawables, and refreshed all ZIPs and SHA-256 checksums.
+- **Original synthesized audio:** Deleted all third-party console audio files (web MP3 and Android WAVs) and replaced them with 100% original synthesized UI chimes (`Web Audio API` on web, generated `ui_*.wav` on Android).
+- **Security purge (latest only):** Removed legacy `v2.0`, `v2.1`, and `v2.2` APK/AAB binaries (19.84 MB) and `archive/v1.0/` (3.3 MB), leaving only the latest clean source packages with the blue camcorder icon and fresh SHA-256 checksums.
+- **Repo cleanup:** Removed 23 additional unused files and legacy assets (6.21 MB freed).
 - **Cross-platform CI:** GitHub Actions compiles and tests native Rust binaries for Windows (Setup Wizard `.exe`, WiX v4 `.msi`, and portable `.exe`), macOS, and Linux (with `libayatana-appindicator3-dev`) alongside Android.
 
 ## 2.3.1 (Liquid Glass & Queue Upgrade) — 2026-12-21
 - **Unified Liquid Glass UI:** Android (`versionCode 6`) and the website default to frosted Liquid Glass (`#2997FF` accent, crisp rim highlights).
 - **Queue upgrades:** Live output size estimation (`Est. ~MB/GB`), **Retry Failed** / auto-retry on Start, and **Clear Done**.
-- **Clean downloads:** Removed duplicate files; verified 13 unique files in `public/downloads/` with fresh SHA-256 checksums.
-
-## 2.3.0 / 2.2.0 / 2.1.0 / 2.0.0 / 1.0.0
-- Earlier releases archived in `public/downloads/`.
+- **Latest-only downloads:** Purged older binaries; `public/downloads/` contains only the latest source packages, docs, and SHA-256 checksums.

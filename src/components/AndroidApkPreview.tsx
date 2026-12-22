@@ -358,7 +358,7 @@ const ApkVfdDisplay = memo(function ApkVfdDisplay({
 
 /**
  * Theme-adaptive ambient background inside the 1:1 Android phone frame.
- * Mirrors CrystalBackdropView.kt across Sony, Apple Liquid Glass, Dark/OLED, and Light themes.
+ * Mirrors CrystalBackdropView.kt across Cinema Slate, Liquid Glass, Dark/OLED, and Light themes.
  */
 const ApkPhoneBackdrop = memo(function ApkPhoneBackdrop() {
   const { theme, configs, presetSpec } = useThemePerf();
@@ -508,7 +508,7 @@ const ApkPhoneBackdrop = memo(function ApkPhoneBackdrop() {
     );
   }
 
-  // Default: Sony XMB flowing waves
+  // Default: Cinema Slate flowing waves
   return (
     <div
       aria-hidden="true"
@@ -890,7 +890,7 @@ export function AndroidApkPreview({
 
   const parsedPlex = useMemo(() => {
     const trimmed = plexSample.trim();
-    if (!trimmed) return 'Type a filename above to preview Plex output path';
+    if (!trimmed) return 'Type a filename above to preview library output path';
     const res = parsePlexMediaName(trimmed);
     return res.relativePath.replace(/\.mkv$/i, '.mp4');
   }, [plexSample]);
@@ -1239,7 +1239,7 @@ export function AndroidApkPreview({
 
       {/* Scrollable Android Workbench Body */}
       <div className="relative z-10 flex-1 overflow-y-auto px-3 pt-2.5 pb-4 space-y-2.5">
-        {/* Zero-Jitter Isolated Sony HT-IV300 Front-Panel VFD Display */}
+        {/* Zero-Jitter Isolated HT-IV300 Front-Panel VFD Display */}
         <ApkVfdDisplay
           audioSummary={vfdAudioSummary}
           encoderMode={encoderMode}
@@ -1295,7 +1295,7 @@ export function AndroidApkPreview({
           </div>
         </div>
 
-        {/* macOS Dock Finger-Glide & Hover Magnification PS3 XMB Bar */}
+        {/* Finger-Glide & Hover Magnification Category Bar */}
         <div
           ref={xmbBarRef}
           role="tablist"
@@ -1376,7 +1376,7 @@ export function AndroidApkPreview({
           />
         </div>
 
-        {/* Material Design 3 XMB Settings Card (Solid on Sony/Dark/Light, Liquid Glass on Apple) */}
+        {/* Material Design 3 Settings Card (Solid on Slate/Dark/Light, Liquid Glass on Glass) */}
         <div className="sony-panel p-3 space-y-2.5 overflow-hidden">
           <div className="border-b theme-border pb-2">
             <div className="text-[10.5px] tracking-[0.12em] uppercase theme-text-primary font-semibold">
@@ -1520,7 +1520,7 @@ export function AndroidApkPreview({
                   />
                 </div>
                 <p className="text-[10.5px] leading-relaxed theme-text-secondary">
-                  External .srt/.ass sidecars remain matched to the Plex output name; Video + Audio Only produces pure single-stream MP4 for HT-IV300 USB.
+                  External .srt/.ass sidecars remain matched to the library output name; Video + Audio Only produces pure single-stream MP4 for HT-IV300 USB.
                 </p>
               </motion.div>
             )}
@@ -1535,7 +1535,7 @@ export function AndroidApkPreview({
                 className="space-y-2"
               >
                 <div className="text-[9.5px] tracking-[0.08em] uppercase theme-text-secondary">
-                  PLEX FILENAME PARSER PREVIEW
+                  LIBRARY FILENAME PARSER PREVIEW
                 </div>
                 <input
                   type="text"
@@ -1795,7 +1795,7 @@ export function AndroidApkPreview({
                 </button>
               </div>
 
-              {/* NEW: THEMES (SONY / APPLE LIQUID GLASS / DARK / LIGHT) + CPU/GPU PERFORMANCE PRESETS */}
+              {/* THEMES (CINEMA SLATE / LIQUID GLASS / DARK / LIGHT) + CPU/GPU PERFORMANCE PRESETS */}
               <ThemePerformanceSettings compact />
 
               {/* GOOGLE ACCOUNT SYNC & PORTABLE BACKUP */}
@@ -1964,7 +1964,7 @@ export function AndroidApkPreview({
                     }}
                     className="accent-[var(--accent-color)]"
                   />
-                  Organize outputs into Plex IV300 Library
+                  Organize outputs into IV300 Library folders
                 </label>
 
                 <div className="space-y-1.5 pt-1">

@@ -3,7 +3,7 @@ import { useThemePerf } from '../context/ThemePerfContext';
 
 /**
  * Calm, steady full-viewport ambient backdrop with zero scroll parallax or swirling motion.
- * Adapts cleanly to Sony (piano black + static XMB silk ribbon), Apple (deep aurora glow),
+ * Adapts cleanly to Cinema Slate (piano black + static silk ribbon), Liquid Glass (deep aurora glow),
  * Dark (low-glare obsidian or pure OLED black), and Light (soft daylight tint).
  */
 export const CrystalBackdrop = memo(function CrystalBackdrop() {
@@ -148,7 +148,7 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
     );
   }
 
-  // DEFAULT THEME: SONY (Pure Piano Black + Static Silk XMB Waves)
+  // DEFAULT THEME: CINEMA SLATE (Pure Piano Black + Static Silk Waves)
   return (
     <div
       aria-hidden="true"

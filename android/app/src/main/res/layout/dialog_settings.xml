@@ -309,7 +309,7 @@
                             android:textSize="11.5sp" />
                     </LinearLayout>
 
-                    <!-- APPLE LIQUID GLASS CUSTOMIZER (EXCLUSIVE) -->
+                    <!-- LIQUID GLASS CUSTOMIZER (EXCLUSIVE) -->
                     <LinearLayout
                         android:id="@+id/customizerApple"
                         android:layout_width="match_parent"
@@ -923,7 +923,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Organize outputs into Plex IV300 Library folders"
+            android:text="Organize outputs into structured IV300 Library folders"
             android:textColor="@color/silver_text"
             android:textSize="12.5sp" />
 

@@ -126,7 +126,7 @@ impl EncoderMode {
             Self::HardwareAuto => "Auto (Best GPU)",
             Self::Nvenc => "NVENC (Discrete)",
             Self::QuickSync => "QuickSync (iGPU)",
-            Self::Amf => "AMF (AMD GPU)",
+            Self::Amf => "AMF (GPU)",
             Self::VideoToolbox => "VideoToolbox",
             Self::Vaapi => "VAAPI (Linux)",
             Self::CpuX264 => "CPU x264",

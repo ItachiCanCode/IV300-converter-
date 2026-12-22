@@ -7,31 +7,38 @@ export type Ps5SoundEvent =
   | 'error'
   | 'startup';
 
-export interface Ps5SoundSlice {
-  offset: number;
+export interface UiToneSpec {
+  freqStart: number;
+  freqEnd: number;
   duration: number;
   volume: number;
+  harmonics?: readonly number[];
+  stepDelay?: number;
 }
 
-export const PS5_AUDIO_URL =
-  './assets/aistudio/ALL_PS5_SOUNDS__STRAIGHT_PURE___DOWNLOAD_IN_DESC__128k_3ab9fbe7.mp3';
-
-export const PS5_SOUND_SLICES: Record<Ps5SoundEvent, Ps5SoundSlice> = {
-  nav: { offset: 1.06, duration: 0.382, volume: 0.72 },
-  select: { offset: 6.551, duration: 0.678, volume: 0.78 },
-  back: { offset: 9.298, duration: 0.862, volume: 0.44 },
-  start: { offset: 2.921, duration: 0.994, volume: 0.3 },
-  complete: { offset: 4.73, duration: 1.12, volume: 0.36 },
-  error: { offset: 11.149, duration: 0.832, volume: 0.45 },
-  startup: { offset: 16.99, duration: 0.752, volume: 0.85 },
+/**
+ * Original synthesized Web Audio API UI feedback chimes.
+ * Zero external or copyrighted audio files.
+ */
+export const UI_CHIME_SPECS: Record<Ps5SoundEvent, UiToneSpec> = {
+  nav: { freqStart: 820, freqEnd: 960, duration: 0.055, volume: 0.045 },
+  select: { freqStart: 660, freqEnd: 990, duration: 0.12, volume: 0.065, harmonics: [1.5], stepDelay: 0.04 },
+  back: { freqStart: 580, freqEnd: 390, duration: 0.11, volume: 0.055 },
+  start: { freqStart: 440, freqEnd: 440, duration: 0.24, volume: 0.065, harmonics: [1.5, 2.0], stepDelay: 0.065 },
+  complete: { freqStart: 523.25, freqEnd: 523.25, duration: 0.32, volume: 0.065, harmonics: [1.26, 1.5, 2.0], stepDelay: 0.075 },
+  error: { freqStart: 300, freqEnd: 225, duration: 0.18, volume: 0.07, harmonics: [0.75], stepDelay: 0.1 },
+  startup: { freqStart: 392, freqEnd: 392, duration: 0.36, volume: 0.055, harmonics: [1.5, 2.0], stepDelay: 0.085 },
 };
 
-const STORAGE_KEY = 'iv300.ps5SfxEnabled';
+const STORAGE_KEY = 'iv300.uiSfxEnabled';
+const LEGACY_STORAGE_KEY = 'iv300.ps5SfxEnabled';
 
 let sfxEnabled = true;
 try {
   if (typeof window !== 'undefined' && window.localStorage) {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (saved === 'false') {
       sfxEnabled = false;
     }
@@ -41,14 +48,11 @@ try {
 }
 
 let audioCtx: AudioContext | null = null;
-let rawAudioPromise: Promise<ArrayBuffer | null> | null = null;
-let decodedBuffer: AudioBuffer | null = null;
-let decodePromise: Promise<AudioBuffer | null> | null = null;
 let lastNavTimestamp = 0;
 let preloadBound = false;
 
-export function resolvePs5Slice(event: Ps5SoundEvent): Ps5SoundSlice {
-  return PS5_SOUND_SLICES[event];
+export function resolveUiChime(event: Ps5SoundEvent): UiToneSpec {
+  return UI_CHIME_SPECS[event];
 }
 
 export function isPs5SfxEnabled(): boolean {
@@ -82,54 +86,11 @@ function getAudioContext(): AudioContext | null {
   return audioCtx;
 }
 
-function fetchRawAudio(): Promise<ArrayBuffer | null> {
-  if (!rawAudioPromise) {
-    rawAudioPromise = fetch(PS5_AUDIO_URL, { cache: 'force-cache' })
-      .then((res) => {
-        if (!res.ok) {
-          rawAudioPromise = null;
-          return null;
-        }
-        return res.arrayBuffer();
-      })
-      .catch(() => {
-        rawAudioPromise = null;
-        return null;
-      });
-  }
-  return rawAudioPromise;
-}
-
-async function ensureBuffer(ctx: AudioContext): Promise<AudioBuffer | null> {
-  if (decodedBuffer) return decodedBuffer;
-  if (!decodePromise) {
-    decodePromise = (async () => {
-      try {
-        const arr = await fetchRawAudio();
-        if (!arr) {
-          decodePromise = null;
-          return null;
-        }
-        const buf = await ctx.decodeAudioData(arr.slice(0));
-        decodedBuffer = buf;
-        return buf;
-      } catch {
-        decodePromise = null;
-        return null;
-      }
-    })();
-  }
-  return decodePromise;
-}
-
 /**
- * Eagerly prefetch PS5 MP3 bytes on load and warm AudioContext on first user gesture
- * so the very first click plays with sub-millisecond latency.
+ * Warm AudioContext on the first user gesture for zero-latency synthesized chimes.
  */
 export function preloadPs5Audio(): () => void {
-  if (typeof window === 'undefined') return () => {};
-  void fetchRawAudio();
-  if (preloadBound) return () => {};
+  if (typeof window === 'undefined' || preloadBound) return () => {};
   preloadBound = true;
 
   const detach = () => {
@@ -141,11 +102,8 @@ export function preloadPs5Audio(): () => void {
   const warmOnGesture = () => {
     detach();
     const ctx = getAudioContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      void ctx.resume().then(() => ensureBuffer(ctx)).catch(() => {});
-    } else {
-      void ensureBuffer(ctx);
+    if (ctx && ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
     }
   };
 
@@ -153,6 +111,40 @@ export function preloadPs5Audio(): () => void {
   window.addEventListener('keydown', warmOnGesture, { once: true, passive: true });
 
   return detach;
+}
+
+function triggerTone(
+  ctx: AudioContext,
+  startAt: number,
+  freqStart: number,
+  freqEnd: number,
+  duration: number,
+  volume: number
+): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freqStart, startAt);
+  if (freqEnd !== freqStart) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startAt + duration);
+  }
+
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.linearRampToValueAtTime(volume, startAt + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.onended = () => {
+    try {
+      osc.disconnect();
+      gain.disconnect();
+    } catch {
+      // Ignore already-disconnected nodes
+    }
+  };
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.01);
 }
 
 export async function playPs5Sound(event: Ps5SoundEvent): Promise<void> {
@@ -173,36 +165,26 @@ export async function playPs5Sound(event: Ps5SoundEvent): Promise<void> {
     if (ctx.state === 'suspended') {
       await ctx.resume();
     }
-    const buf = await ensureBuffer(ctx);
-    if (!buf || !sfxEnabled) return;
+    if (!sfxEnabled) return;
 
-    const slice = resolvePs5Slice(event);
-    const maxDur = Math.max(0.05, buf.duration - slice.offset);
-    const playDur = Math.min(slice.duration, maxDur);
-    if (playDur <= 0.05) return;
-
-    const source = ctx.createBufferSource();
-    source.buffer = buf;
-
-    const gain = ctx.createGain();
+    const spec = resolveUiChime(event);
     const t0 = ctx.currentTime;
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(slice.volume, t0 + 0.004);
-    gain.gain.setValueAtTime(slice.volume, t0 + Math.max(0.01, playDur - 0.03));
-    gain.gain.linearRampToValueAtTime(0.0001, t0 + playDur);
+    triggerTone(ctx, t0, spec.freqStart, spec.freqEnd, spec.duration, spec.volume);
 
-    source.connect(gain);
-    gain.connect(ctx.destination);
-    source.onended = () => {
-      try {
-        source.disconnect();
-        gain.disconnect();
-      } catch {
-        // Ignore already-disconnected nodes
-      }
-    };
-    source.start(t0, slice.offset, playDur);
+    if (spec.harmonics && spec.stepDelay) {
+      spec.harmonics.forEach((mult, idx) => {
+        const at = t0 + spec.stepDelay! * (idx + 1);
+        triggerTone(
+          ctx,
+          at,
+          spec.freqStart * mult,
+          spec.freqEnd * mult,
+          spec.duration * 0.92,
+          spec.volume * Math.max(0.45, 0.85 - idx * 0.14)
+        );
+      });
+    }
   } catch {
-    // Ignore autoplay/headless decode constraints safely
+    // Ignore autoplay/headless audio constraints safely
   }
 }

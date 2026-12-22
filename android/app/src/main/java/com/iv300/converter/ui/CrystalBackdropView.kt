@@ -298,9 +298,9 @@ class CrystalBackdropView @JvmOverloads constructor(
     }
 
     private fun sonyAccentRgb(): Triple<Int, Int, Int> = when (sonyAccentIndex) {
-        1 -> Triple(129, 140, 248) // PlayStation Pulse
-        2 -> Triple(245, 158, 11)  // Walkman Amber
-        else -> Triple(56, 189, 248) // Classic Sony Blue
+        1 -> Triple(129, 140, 248) // Indigo Pulse
+        2 -> Triple(245, 158, 11)  // Warm Amber
+        else -> Triple(56, 189, 248) // Horizon Blue
     }
 
     private fun darkAccentRgb(): Triple<Int, Int, Int> = when (darkAccentIndex) {

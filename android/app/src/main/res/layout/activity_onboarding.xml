@@ -165,7 +165,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Sign in with your Google Account to back up your conversion presets, Plex layout, and optimization profile across sessions."
+                        android:text="Sign in with your Google Account to back up your conversion presets, library layout, and optimization profile across sessions."
                         android:textColor="@color/muted_steel"
                         android:textSize="12sp" />
 

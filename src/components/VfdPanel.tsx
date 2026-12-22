@@ -165,7 +165,7 @@ export function VfdPanel({
         data-testid="vfd-screen"
         className="sony-vfd-window relative overflow-hidden mt-3.5 px-4 py-4 sm:px-6 sm:py-5"
       >
-        {/* Subtle Crystalline Facets & Flowing XMB Silk Wave Inside Black Glass */}
+        {/* Subtle Crystalline Facets & Flowing Silk Wave Inside Black Glass */}
         <svg
           aria-hidden="true"
           viewBox="0 0 800 120"

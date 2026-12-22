@@ -1,9 +1,9 @@
 import type { SVGProps } from 'react';
 
 /**
- * Iconic Sony PS3 XMB (Cross-Media Bar) Monochrome Vector Icons.
+ * Monochrome Vector Category Icons.
  * Tall sprocketed filmstrip, beamed eighth-note, caption display, optical disc,
- * folder, and miniature XMB satellite settings gear.
+ * folder, and miniature satellite settings gear.
  */
 
 export function XmbVideoIcon(props: SVGProps<SVGSVGElement>) {

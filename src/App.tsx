@@ -81,7 +81,7 @@ import {
 } from './components/XmbIcons';
 
 const SAMPLE_FILENAMES = [
-  'Inception.2010.2160p.UHD.BluRay.x265.10bit.HDR.DDP5.1.Atmos-FLUX.mkv',
+  'Inception.2010.2160p.UHD.BluRay.x265.10bit.HDR.DDP5.1-GROUP.mkv',
   '2001.A.Space.Odyssey.1968.1080p.BluRay.x265-SPARKS.mkv',
   'Blade.Runner.2049.2017.2160p.WEB-DL.H.265-FGT.mkv',
   'Breaking.Bad.S02E10.1080p.BluRay.x265-GROUP.mkv',
@@ -126,42 +126,8 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Android-v2.3.zip',
         label: 'v2.3.1 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.3.zip',
-        meta: '628 KB · Build APK/AAB locally',
-      },
-    ],
-  },
-  {
-    heading: 'Signed Prebuilt (v2.2)',
-    items: [
-      {
-        name: 'IV300-Converter-v2.2-universal.apk',
-        label: 'v2.2 Direct APK (Signed)',
-        href: './downloads/IV300-Converter-v2.2-universal.apk',
-        meta: '2.8 MB · Android 7.0–17 · Signed APK',
-        badge: 'SIGNED',
-      },
-      {
-        name: 'IV300-Converter-v2.2-playstore.aab',
-        label: 'v2.2 Play Store Bundle (.aab)',
-        href: './downloads/IV300-Converter-v2.2-playstore.aab',
-        meta: '4.0 MB · Signed v2.2',
-      },
-    ],
-  },
-  {
-    heading: 'Previous Versions',
-    items: [
-      {
-        name: 'IV300-Converter-v2.1.apk',
-        label: 'v2.1 APK',
-        href: './downloads/IV300-Converter-v2.1.apk',
-        meta: '6.6 MB · Android 8.0–17',
-      },
-      {
-        name: 'IV300-Converter-v2.0.apk',
-        label: 'v2.0 APK',
-        href: './downloads/IV300-Converter-v2.0.apk',
-        meta: '6.7 MB · Legacy',
+        meta: '600 KB · Latest clean source (camcorder icon + original chimes)',
+        badge: 'SOURCE',
       },
     ],
   },
@@ -194,20 +160,20 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '194 KB · Native Rust egui · Zero HTML · Intel / AMD',
+        meta: '195 KB · Native Rust egui · Zero HTML · x86-64',
         badge: 'RUST',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '194 KB · Native Rust egui · Zero HTML · ARM64',
+        meta: '195 KB · Native Rust egui · Zero HTML · ARM64',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '194 KB · Native Rust egui · Zero HTML · 32-bit',
+        meta: '195 KB · Native Rust egui · Zero HTML · 32-bit',
       },
     ],
   },
@@ -218,7 +184,7 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter.zip',
         label: 'Universal Rust Desktop ZIP',
         href: './downloads/IV300-Converter.zip',
-        meta: '194 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
+        meta: '195 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
         badge: 'ALL OS',
       },
     ],
@@ -568,7 +534,7 @@ const XMB_CATEGORIES = [
   { id: 'Video' as const, label: 'Video', keyHint: '2', subtitle: 'H.264 High@L4.1 encoding tuned for HT-IV300.', Icon: Film },
   { id: 'Audio' as const, label: 'Audio', keyHint: '3', subtitle: 'AC-3, E-AC-3 (DD+), and DTS 5.1 surround output.', Icon: Music2 },
   { id: 'Subtitles' as const, label: 'Subtitles', keyHint: '4', subtitle: 'Soft-mux embedded & sidecar tracks or burn in.', Icon: Subtitles },
-  { id: 'Output' as const, label: 'Output', keyHint: '5', subtitle: 'Destination folders and Plex library naming.', Icon: FolderOpen },
+  { id: 'Output' as const, label: 'Output', keyHint: '5', subtitle: 'Destination folders and media library naming.', Icon: FolderOpen },
 ];
 
 const Segmented = memo(function Segmented<T extends string>({
@@ -1281,19 +1247,19 @@ export default function App() {
                       </a>
                     </span>
                     <a
-                      href="./downloads/IV300-Converter-v2.2-universal.apk"
-                      download="IV300-Converter-v2.2-universal.apk"
+                      href="./downloads/IV300-Android-v2.3.zip"
+                      download="IV300-Android-v2.3.zip"
                       onClick={(e) =>
                         handleVerifiedDownload(
                           e,
-                          './downloads/IV300-Converter-v2.2-universal.apk',
-                          'IV300-Converter-v2.2-universal.apk'
+                          './downloads/IV300-Android-v2.3.zip',
+                          'IV300-Android-v2.3.zip'
                         )
                       }
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.1em] uppercase whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" />
-                      v2.2 APK (2.8 MB)
+                      Android Source (600 KB)
                     </a>
                     <button
                       type="button"
@@ -1515,7 +1481,7 @@ export default function App() {
                                   </div>
                                 </div>
                                 <span className="font-mono text-[10.5px] theme-text-secondary shrink-0">
-                                  {parsedName.kind === 'tv' ? `TV · ${parsedName.relativePath}` : `PLEX · ${parsedName.relativePath}`}
+                                  {parsedName.kind === 'tv' ? `TV · ${parsedName.relativePath}` : `MOVIE · ${parsedName.relativePath}`}
                                 </span>
                               </div>
                             </div>
@@ -1602,6 +1568,10 @@ export default function App() {
                               options={['NVIDIA NVENC', 'CPU x264'] as const}
                               value={cfg.encoder}
                               onChange={(encoder) => setCfg((c) => ({ ...c, encoder }))}
+                              labelMap={{
+                                'NVIDIA NVENC': 'GPU Hardware',
+                                'CPU x264': 'CPU x264',
+                              }}
                             />
                             <Segmented
                               label="Speed Preset (NVENC p2/p4/p6 · x264 veryfast/medium/slow)"
@@ -1753,7 +1723,7 @@ export default function App() {
                                 }}
                                 className="accent-[var(--accent-color)]"
                               />
-                              Organize into Plex-style folders (IV300 Library)
+                              Organize into structured library folders (IV300 Library)
                             </label>
                             <div
                               className="border theme-border p-3.5 text-xs space-y-2.5 rounded-lg"

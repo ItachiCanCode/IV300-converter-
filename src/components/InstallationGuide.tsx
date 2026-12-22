@@ -55,15 +55,15 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       href: `${RELEASE_BASE}/IV300-Converter-v2.3-universal-debug.apk`,
       filename: 'IV300-Converter-v2.3-universal-debug.apk',
       external: true,
-      secondaryLabel: 'v2.2 Signed APK (2.8 MB)',
-      secondaryHref: './downloads/IV300-Converter-v2.2-universal.apk',
-      secondaryFilename: 'IV300-Converter-v2.2-universal.apk',
+      secondaryLabel: 'Android Source ZIP (600 KB)',
+      secondaryHref: './downloads/IV300-Android-v2.3.zip',
+      secondaryFilename: 'IV300-Android-v2.3.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Download APK',
-        detail: 'Grab the ready-to-install v2.3 APK from GitHub Releases, or the signed v2.2 APK.',
+        title: 'Download latest version',
+        detail: 'Grab the latest APK from GitHub Releases or build from the clean v2.3.1 source ZIP.',
       },
       {
         num: '02',
@@ -72,11 +72,11 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       },
       {
         num: '03',
-        title: 'Pick a theme & convert',
-        detail: 'Queue any movie and save straight to Movies/IV300 Library.',
+        title: 'Grant permissions & convert',
+        detail: 'Launches straight into the converter. Grant media/notification permissions once and queue any movie.',
       },
     ],
-    note: 'Signing v2.3 with the v2.2 keystore updates in place and keeps all saved settings.',
+    note: 'Legacy v2.0–v2.2 binaries have been removed for security. Only the latest version is distributed.',
   },
   {
     id: 'windows',
@@ -91,7 +91,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       href: `${RELEASE_BASE}/IV300-Converter-v2.3-win-x64.exe`,
       filename: 'IV300-Converter-v2.3-win-x64.exe',
       external: true,
-      secondaryLabel: 'Rust Source ZIP (194 KB)',
+      secondaryLabel: 'Rust Source ZIP (195 KB)',
       secondaryHref: './downloads/IV300-Converter-v2.3-win-x64.zip',
       secondaryFilename: 'IV300-Converter-v2.3-win-x64.zip',
     },
@@ -105,7 +105,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '02',
         title: 'Build the Setup Wizard EXE',
-        detail: 'Extract the 194 KB ZIP and run the Inno Setup wizard builder (terms, folder picker, optional FFmpeg, uninstaller).',
+        detail: 'Extract the 195 KB ZIP and run the Inno Setup wizard builder (terms, folder picker, optional FFmpeg, uninstaller).',
         command: 'build_setup.bat',
       },
       {
@@ -126,7 +126,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
     badge: 'RUST · BREW',
     download: {
-      label: 'Download Rust ZIP (194 KB)',
+      label: 'Download Rust ZIP (195 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -160,7 +160,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
     badge: 'RUST · APT',
     download: {
-      label: 'Download Rust ZIP (194 KB)',
+      label: 'Download Rust ZIP (195 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

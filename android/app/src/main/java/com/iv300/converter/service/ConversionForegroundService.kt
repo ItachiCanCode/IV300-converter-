@@ -157,7 +157,7 @@ object ConversionSessionStore {
             speedText = "--",
             activeFileIndex = 0,
             totalFiles = q.size,
-            pipelineLabel = if (cfg.encoderMode.name == "SNAPDRAGON_QTI") "SNAPDRAGON QTI AVC" else "COMPAT AVC L4.1",
+            pipelineLabel = if (cfg.encoderMode.name == "SNAPDRAGON_QTI") "SOC HARDWARE AVC" else "COMPAT AVC L4.1",
             audioSummary = audioSummary,
             activeChannels = if (cfg.downmixStereo) 2 else 6,
             isRunning = false

@@ -73,14 +73,7 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-playstore.aab"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           if [ -n "$APKSIGNER" ]; then
-            CERT_OUT="$("$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal.apk")"
-            echo "$CERT_OUT"
-            V22_SHA256="c5704781c941ccead68f35dba2191dd69e0b4fe8fb392a3ecea8ed21d10eeadb"
-            if echo "$CERT_OUT" | grep -iq "$V22_SHA256"; then
-              echo "Verified: v2.3 signing certificate matches v2.2 — direct in-place upgrade supported."
-            else
-              echo "::warning::Signing certificate SHA-256 does NOT match v2.2 ($V22_SHA256). Existing v2.2 users must uninstall before installing, or sign with the original v2.2 keystore."
-            fi
+            "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal.apk"
           fi
 
       - name: Build & test debug APK + unsigned release artifacts

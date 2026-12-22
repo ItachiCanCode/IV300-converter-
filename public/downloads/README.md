@@ -30,6 +30,7 @@ Open `android/` (`IV300-Android-v2.3.zip`) in Android Studio with JDK 17, or ins
 - **Subtitles:** Soft-mux embedded + sidecar `.srt`/`.ass`/`.vtt` files (`.vtt` muxed as SRT), or burn a text subtitle into the video.
 - **Queue & Reliability:** Drag-and-drop, live size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, concurrent FFmpeg stderr draining (prevents pipe deadlocks), real error messages, and safe `.mkv.part` atomic writes.
 - **Optional System Tray:** Enable in **PC Perf** or **Settings** to keep converting in the background when you close the window (Show / Stop / Quit tray menu + live progress tooltip).
-- **UI:** Blue camcorder app icon across Web, PC, and Android with **Liquid Glass** default (`#2997FF`) + Cinema Slate, Dark, and Light themes.
+- **UI & Audio:** Blue camcorder app icon across Web, PC, and Android with **Liquid Glass** default (`#2997FF`) + Cinema Slate, Dark, and Light themes, and 100% original synthesized UI chimes.
+- **Latest Only:** Older v2.0–v2.2 binaries have been removed for security. Only the latest clean source packages are kept here.
 
 Verify downloads with `SHA256SUMS.txt`. See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.

@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/crystal_black">
 
-    <!-- Full-Bleed 120Hz Sony Crystal + PS3 XMB Silk Wave Backdrop -->
+    <!-- Full-Bleed 120Hz Crystal + Silk Wave Backdrop -->
     <com.iv300.converter.ui.CrystalBackdropView
         android:id="@+id/crystalBackdrop"
         android:layout_width="match_parent"
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Sony HT-IV300 Front-Panel VFD Display Cavity (scales cleanly on phones, tablets & Chromebooks) -->
+                <!-- HT-IV300 Front-Panel VFD Display Cavity (scales cleanly on phones, tablets & Chromebooks) -->
                 <com.iv300.converter.ui.VfdPanelView
                     android:id="@+id/vfdPanel"
                     android:layout_width="match_parent"
@@ -159,14 +159,14 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Open Horizontal PS3 XMB Category Bar with macOS Dock Hover Magnification -->
+                <!-- Open Horizontal Category Bar with Hover Magnification -->
                 <com.iv300.converter.ui.XmbBarView
                     android:id="@+id/xmbBar"
                     android:layout_width="match_parent"
                     android:layout_height="94dp"
                     android:layout_marginTop="6dp" />
 
-                <!-- Material Design 3 XMB Settings Card -->
+                <!-- Material Design 3 Settings Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardXmbSettings"
                     android:layout_width="match_parent"
@@ -548,12 +548,12 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
                                 android:lineSpacingExtra="3dp"
-                                android:text="External .srt/.ass sidecars in the same folder remain matched to the Plex output name; Video + Audio Only produces pure single-video/audio MP4 streams for strict HT-IV300 USB firmware."
+                                android:text="External .srt/.ass sidecars in the same folder remain matched to the library output name; Video + Audio Only produces pure single-video/audio MP4 streams for strict HT-IV300 USB firmware."
                                 android:textColor="@color/muted_steel"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
-                        <!-- TAB 4: OUTPUT & PLEX PARSER -->
+                        <!-- TAB 4: OUTPUT & LIBRARY PARSER -->
                         <LinearLayout
                             android:id="@+id/panelOutput"
                             android:layout_width="match_parent"
@@ -565,7 +565,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:letterSpacing="0.08"
-                                android:text="PLEX FILENAME PARSER PREVIEW"
+                                android:text="LIBRARY FILENAME PARSER PREVIEW"
                                 android:textColor="@color/chrome_text"
                                 android:textSize="10sp" />
 
@@ -593,7 +593,7 @@
                                 android:background="@drawable/bg_seg_idle"
                                 android:fontFamily="monospace"
                                 android:padding="10dp"
-                                android:text="Type a filename above to preview Plex output path"
+                                android:text="Type a filename above to preview library output path"
                                 android:textColor="@color/ice_white"
                                 android:textSize="11sp" />
                         </LinearLayout>

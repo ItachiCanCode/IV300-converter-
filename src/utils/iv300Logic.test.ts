@@ -62,23 +62,21 @@ test('Pipeline preview gates GPU FAST PATH when HDR tone-map is enabled', () => 
   assert.ok(!sdrPipes[0].command.includes('-pix_fmt'));
 });
 
-test('PS5 sound slices map every UI event to valid MP3 windows', async () => {
+test('Original synthesized UI chimes map every event to valid Web Audio specs', async () => {
   const {
-    PS5_AUDIO_URL,
-    PS5_SOUND_SLICES,
+    UI_CHIME_SPECS,
     isPs5SfxEnabled,
-    resolvePs5Slice,
+    resolveUiChime,
     setPs5SfxEnabled,
   } = await import('./ps5Audio');
 
-  assert.match(PS5_AUDIO_URL, /ALL_PS5_SOUNDS.*\.mp3$/);
   const events = ['nav', 'select', 'back', 'start', 'complete', 'error', 'startup'] as const;
   for (const ev of events) {
-    const s = resolvePs5Slice(ev);
-    assert.ok(s && PS5_SOUND_SLICES[ev], `Missing slice for ${ev}`);
-    assert.ok(s.offset > 0 && s.offset < 18, `Invalid offset for ${ev}`);
-    assert.ok(s.duration >= 0.3 && s.duration <= 1.25, `Invalid duration for ${ev}`);
-    assert.ok(s.volume > 0 && s.volume <= 1.0, `Invalid volume for ${ev}`);
+    const s = resolveUiChime(ev);
+    assert.ok(s && UI_CHIME_SPECS[ev], `Missing chime spec for ${ev}`);
+    assert.ok(s.freqStart > 100 && s.freqStart < 4000, `Invalid frequency for ${ev}`);
+    assert.ok(s.duration >= 0.03 && s.duration <= 1.0, `Invalid duration for ${ev}`);
+    assert.ok(s.volume > 0 && s.volume <= 0.2, `Invalid volume for ${ev}`);
   }
 
   assert.equal(isPs5SfxEnabled(), true);

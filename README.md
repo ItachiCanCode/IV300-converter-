@@ -25,11 +25,9 @@
 | Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Same, for ARM64 laptops |
 | Windows x86 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Same, for 32-bit Windows |
 | macOS / Linux | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal native Rust desktop source |
-| Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android Studio Kotlin source (v2.3.1) |
-| Android APK (v2.2) | [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk) | Ready-to-install signed APK |
-| Android AAB (v2.2) | [`IV300-Converter-v2.2-playstore.aab`](public/downloads/IV300-Converter-v2.2-playstore.aab) | Signed Play Store bundle |
+| Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android Studio Kotlin source (v2.3.1, clean camcorder icon + original chimes) |
 
-> **Want prebuilt binaries?** Go to **Actions → Build IV300 Converter v2.4 Releases** for compiled Windows `.exe`/`.msi`, macOS, Linux, and Android artifacts. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
+> **Want prebuilt binaries?** Go to **Actions → Build IV300 Converter v2.4 Releases** for compiled Windows Setup Wizard `.exe`/`.msi`/portable `.exe`, macOS, Linux, and Android artifacts. Older v2.0–v2.2 binaries were purged for security. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
 
 ---
 
@@ -56,7 +54,7 @@ cargo run --release
 - **Tests:** `cd desktop && cargo test`
 
 ### Android (Native Kotlin)
-- **Quick install:** Download the compiled APK from **Actions** or [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk).
+- **Quick install:** Download the latest compiled APK from **Actions** / GitHub Releases.
 - **Build yourself:** Open `android/` (or `IV300-Android-v2.3.zip`) in Android Studio with JDK 17.
 - **Launch flow:** Opens straight into the converter (no forced welcome screen), asks for media & notification permissions once on first launch, and keeps Google account sign-in optional inside **Settings**.
 

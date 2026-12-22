@@ -1023,7 +1023,7 @@ impl Iv300App {
             .inner_margin(Margin::symmetric(12.0, 9.0))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("PLEX TARGET").size(10.5).strong().color(c.text_muted));
+                    ui.label(RichText::new("LIBRARY TARGET").size(10.5).strong().color(c.text_muted));
                     ui.label(
                         RichText::new(self.selected_plex_preview())
                             .size(11.5)
@@ -1346,7 +1346,7 @@ impl Iv300App {
         setting_card(ui, c, |ui| {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
-                    ui.label(RichText::new("Plex Library Structure").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Media Library Structure").size(13.5).strong().color(c.text_primary));
                     ui.label(RichText::new("Organize into Movie (Year)/ and Show/Season XX/ folders.").size(11.5).color(c.text_secondary));
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

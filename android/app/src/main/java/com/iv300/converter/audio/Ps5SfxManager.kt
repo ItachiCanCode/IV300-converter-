@@ -9,13 +9,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.max
 
 enum class Ps5SfxEvent(val rawResId: Int, val volume: Float) {
-    NAV(R.raw.ps5_nav, 0.72f),
-    SELECT(R.raw.ps5_select, 0.78f),
-    BACK(R.raw.ps5_back, 0.44f),
-    START(R.raw.ps5_start, 0.34f),
-    COMPLETE(R.raw.ps5_complete, 0.42f),
-    ERROR(R.raw.ps5_error, 0.48f),
-    STARTUP(R.raw.ps5_startup, 0.85f)
+    NAV(R.raw.ui_nav, 0.72f),
+    SELECT(R.raw.ui_select, 0.78f),
+    BACK(R.raw.ui_back, 0.44f),
+    START(R.raw.ui_start, 0.34f),
+    COMPLETE(R.raw.ui_complete, 0.42f),
+    ERROR(R.raw.ui_error, 0.48f),
+    STARTUP(R.raw.ui_startup, 0.85f)
 }
 
 class Ps5SfxManager(

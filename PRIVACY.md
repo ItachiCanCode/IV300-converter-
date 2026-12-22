@@ -2,9 +2,9 @@
 
 Last updated: December 18, 2026
 
-1. **100% Local Video Processing:** All video probing, encoding, audio conversion, and Plex folder organization happen locally on your phone or PC. Your video files, filenames, and media libraries are never uploaded to any server.
+1. **100% Local Video Processing:** All video probing, encoding, audio conversion, and media library folder organization happen locally on your phone or PC. Your video files, filenames, and media libraries are never uploaded to any server.
 2. **Zero Tracking or Ads:** IV300 Converter contains no advertising SDKs, analytics, crash-telemetry uploads, or third-party tracking scripts.
-3. **Minimal Permissions (Android):** The Android app requests no `INTERNET` permission and no broad storage permissions (`READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`). It accesses only the files and folders you explicitly choose through Android's system file picker (SAF) and MediaStore.
+3. **Minimal Permissions (Android):** The Android app requests no `INTERNET` permission. On first launch it asks for optional media & notification access (`READ_MEDIA_VIDEO` on Android 13+, `READ_EXTERNAL_STORAGE` on Android 12 and below, and `POST_NOTIFICATIONS` for conversion progress) while using Android's system file picker (SAF) for chosen files and folders.
 4. **Optional Backups & Google Sign-In:**
    - Preferences are stored locally (`DataStore` on Android, browser `localStorage` on Web, local app config on Windows).
    - Android Auto Backup is explicitly restricted to your preference file (`iv300_datastore.preferences_pb`).
