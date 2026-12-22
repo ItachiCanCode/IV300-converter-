@@ -128,7 +128,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.1"
-                    android:text="THEMES (SONY DEFAULT · EXCLUSIVE LIQUID GLASS ON APPLE)"
+                    android:text="THEMES (LIQUID GLASS DEFAULT)"
                     android:textColor="@color/chrome_text"
                     android:textSize="9.5sp" />
 
@@ -146,7 +146,7 @@
                         android:layout_marginEnd="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_seg_active"
-                        android:text="SONY"
+                        android:text="SLATE"
                         android:textColor="@color/ice_white"
                         android:textSize="9.5sp" />
 
@@ -158,7 +158,7 @@
                         android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_seg_idle"
-                        android:text="APPLE"
+                        android:text="GLASS"
                         android:textColor="@color/muted_steel"
                         android:textSize="9.5sp" />
 
@@ -210,7 +210,7 @@
                             android:layout_weight="1"
                             android:fontFamily="monospace"
                             android:letterSpacing="0.08"
-                            android:text="CUSTOMIZE SONY"
+                            android:text="CUSTOMIZE SLATE"
                             android:textColor="@color/ice_white"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
@@ -243,7 +243,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:text="XMB Ambient Wave Intensity: 68%"
+                            android:text="Ambient Wave Intensity: 68%"
                             android:textColor="@color/chrome_text"
                             android:textSize="10sp" />
 
@@ -270,7 +270,7 @@
                                 android:layout_marginEnd="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_seg_active"
-                                android:text="SONY BLUE"
+                                android:text="COBALT BLUE"
                                 android:textColor="@color/ice_white"
                                 android:textSize="8.5sp" />
 
@@ -294,7 +294,7 @@
                                 android:layout_marginStart="3dp"
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_seg_idle"
-                                android:text="WALKMAN"
+                                android:text="AMBER"
                                 android:textColor="@color/muted_steel"
                                 android:textSize="8.5sp" />
                         </LinearLayout>
@@ -878,7 +878,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="PS5 Sound Effects (UI SFX)"
+                android:text="UI Sound Effects (SFX)"
                 android:textColor="@color/silver_text"
                 android:textSize="12.5sp" />
 
@@ -950,7 +950,7 @@
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_seg_active"
-                android:text="SNAPDRAGON QTI"
+                android:text="SOC HARDWARE"
                 android:textColor="@color/ice_white"
                 android:textSize="10sp" />
 

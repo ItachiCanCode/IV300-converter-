@@ -1,19 +1,23 @@
 # Changelog
 
-## 2.4.0 (Native Rust Desktop) — 2026-12-21
-- **Native Rust desktop app:** Replaced the legacy Python/Tkinter desktop app with a true native Rust `eframe`/`egui` app (`desktop/` v2.4.0) — zero HTML, zero WebView, zero Python runtime needed.
-- **Full feature parity:** Hardware GPU auto-detection (NVENC, QSV, AMF, MF, VideoToolbox, VAAPI) with CPU `libx264` fallback, Lanczos 1080p scaling, HDR → SDR tone-mapping, Dolby Digital/DD+/DTS 5.1 audio with stereo upmix, embedded & sidecar subtitles, Plex naming, live size estimates (`u64`, zero overflow), Retry Failed, Clear Done, JSON Export/Import, drag-and-drop, and Apple Liquid Glass default theme.
-- **Removed legacy code:** Deleted `IV300Converter.pyw`, `build_exe.bat`, `run_without_building.bat`, and `tests/test_iv300.py` to keep the repo uncluttered; unit tests now live inside `desktop/src/plex.rs` (`cargo test`).
-- **Cross-platform CI:** Updated GitHub Actions to compile and test native Rust binaries for Windows (`.exe` + WiX v4 `.msi`), macOS, and Linux alongside Android.
+## 2.4.0 (Native Rust Desktop & Separate PC/Mobile Perf) — 2026-12-21
+- **Native Rust desktop app:** Replaced the legacy Python/Tkinter desktop app with a native Rust `eframe`/`egui` app (`desktop/` v2.4.0) — zero HTML, zero WebView, zero Python runtime needed.
+- **Separate PC vs Mobile performance tuning:** Desktop adds a dedicated `PC Perf` tab (GPU backend picker, CPU thread cap, 5-step speed presets, `-hwaccel auto` decode, background priority). Mobile adds **Thermal Guard**, **Battery Policy**, **BIG.LITTLE Core Cap**, and mobile bitrate tiers. Website performance settings now separate **PC / Desktop** and **Mobile / Android** with auto-detection.
+- **Neutral branding:** Removed trademarked vendor/theme labels across the website, Rust desktop app, Android app, and documentation (`Liquid Glass`, `Cinema Slate`, `HT-IV300`, `UI Sound Effects`, `SoC Hardware`).
+- **Removed legacy code:** Deleted `IV300Converter.pyw`, `build_exe.bat`, `run_without_building.bat`, and `tests/` to keep the repo uncluttered; Rust unit tests live inside `desktop/src/plex.rs` (`cargo test`).
+- **Unified camcorder app icon:** Replaced the renamed-JPEG `favicon.ico` and legacy dark `"IV"` icons with the blue camcorder icon across the website (proper multi-size `.ico`, PNGs, touch icon, header/footer, Android preview), Rust desktop window/sidebar/tray (`desktop/iv300.ico` + `icon-256.png`), Android launcher/adaptive icons + onboarding screen, and rebuilt source ZIPs.
+- **Optional system tray (Desktop):** Added opt-in close-to-tray background conversion (`desktop/src/tray.rs` + `tray-icon` crate) in **PC Perf** and **Settings** so FFmpeg keeps encoding after closing the window, with live progress tooltips and **Show**, **Stop Conversion**, and **Quit** menu actions.
+- **Windows Setup Wizard & MSI:** Added `desktop/installer.iss` + `build_setup.bat` (Inno Setup 6 wizard with Terms acceptance, folder picker, optional components including FFmpeg via `winget`, and built-in uninstaller) and upgraded `desktop/IV300Converter.wxs` to `WixUI_FeatureTree`.
+- **Desktop FFmpeg fixes:** Drained FFmpeg `stderr` concurrently to prevent pipe deadlocks (and surface real error lines), implemented real text subtitle burn-in filtergraph escaping, and muxed external `.vtt` subtitles as `srt` inside MKV.
+- **Android launch & permissions:** Launches straight into the converter screen (Google sign-in stays optional inside Settings) and prompts once on first launch for media & notification permissions (`READ_MEDIA_VIDEO` / `READ_EXTERNAL_STORAGE` + `POST_NOTIFICATIONS`).
+- **Website optimization & Live Preview fix:** Switched the hero glow to a GPU-composited opacity animation, compressed images by 89%, lazy-loaded heavy panels (41% smaller initial JS), and rendered the Live Preview modal in a top-layer portal so **Exit Preview** is always accessible.
+- **Repo cleanup:** Removed 23 unused files and legacy assets (6.21 MB freed), including superseded `archive/v1.0/` and unused images/audio/drawables, and refreshed all ZIPs and SHA-256 checksums.
+- **Cross-platform CI:** GitHub Actions compiles and tests native Rust binaries for Windows (Setup Wizard `.exe`, WiX v4 `.msi`, and portable `.exe`), macOS, and Linux (with `libayatana-appindicator3-dev`) alongside Android.
 
 ## 2.3.1 (Liquid Glass & Queue Upgrade) — 2026-12-21
-- **Unified Apple Liquid Glass UI:** Android (`versionCode 6`) and the website default to frosted Liquid Glass (`#2997FF` accent, SF Pro font stack, crisp rim highlights).
-- **Smoother animations:** Tuned Apple deceleration easing (`cubic-bezier(0.22, 1, 0.36, 1)`), click-to-open Live Preview modal on the website.
+- **Unified Liquid Glass UI:** Android (`versionCode 6`) and the website default to frosted Liquid Glass (`#2997FF` accent, crisp rim highlights).
 - **Queue upgrades:** Live output size estimation (`Est. ~MB/GB`), **Retry Failed** / auto-retry on Start, and **Clear Done**.
 - **Clean downloads:** Removed duplicate files; verified 13 unique files in `public/downloads/` with fresh SHA-256 checksums.
 
-## 2.3.0 (Studio Refresh) — 2026-12-20
-- Universal Android 7–17 (`versionCode 5`), VideoToolbox/VAAPI hardware support, WiX v4 `.msi` builder, and MIT/Terms/Privacy docs.
-
-## 2.2.0 / 2.1.0 / 2.0.0 / 1.0.0
-- Earlier releases archived in `public/downloads/` and `archive/v1.0/`.
+## 2.3.0 / 2.2.0 / 2.1.0 / 2.0.0 / 1.0.0
+- Earlier releases archived in `public/downloads/`.

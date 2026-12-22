@@ -30,8 +30,8 @@ SOFTWARE.
 Third-Party Notice:
 On Windows, IV300 Converter can optionally download and invoke FFmpeg
 (https://ffmpeg.org/), licensed separately under LGPL/GPL by its authors.
-Sony and HT-IV300 are trademarks of Sony Corporation; Plex is a trademark
-of Plex, Inc. This project is independent and unaffiliated with either company.`;
+IV300 Converter is an independent open-source project and is not affiliated with
+or endorsed by any hardware manufacturer or media-server vendor.`;
 
 const TERMS_POINTS = [
   {

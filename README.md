@@ -5,7 +5,7 @@
 <h1 align="center">IV300 Converter</h1>
 
 <p align="center">
-  Convert H.265/HEVC videos so they play cleanly over USB on the <strong>Sony HT-IV300</strong>.<br/>
+  Convert H.265/HEVC videos so they play cleanly over USB on the <strong>HT-IV300</strong>.<br/>
   Native <strong>Rust</strong> desktop app (Windows, macOS, Linux) + native <strong>Kotlin</strong> Android app (7–17).
 </p>
 
@@ -22,7 +22,7 @@
 | Platform | File | What you get |
 | --- | --- | --- |
 | Windows x64 | [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | Native Rust desktop source (`desktop/`) + `.msi` builder |
-| Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Same, for Snapdragon X laptops |
+| Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Same, for ARM64 laptops |
 | Windows x86 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Same, for 32-bit Windows |
 | macOS / Linux | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal native Rust desktop source |
 | Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android Studio Kotlin source (v2.3.1) |
@@ -45,50 +45,42 @@ winget install Gyan.FFmpeg
 brew install ffmpeg
 
 # Ubuntu / Debian
-sudo apt install ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config
+sudo apt install ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev libayatana-appindicator3-dev pkg-config
 
 cd desktop
 cargo run --release
 ```
-- **Shortcuts:** `1–5` switch tabs, `Ctrl/Cmd+O` adds files, `Esc` closes popups.
-- **Windows MSI:** Run `desktop\build_msi.bat` (requires .NET 8 + WiX v4).
+- **Shortcuts:** `1–6` switch tabs (`PC Perf` on `3`), `Ctrl/Cmd+O` adds files, `Esc` closes popups.
+- **Windows Setup Wizard (`.exe`):** Run `desktop\build_setup.bat` (Inno Setup 6) for a full wizard with **Terms acceptance**, **custom install folder**, **optional components** (shortcuts, auto-start, optional FFmpeg via `winget`), and a **built-in uninstaller**.
+- **Windows MSI:** Run `desktop\build_msi.bat` (requires .NET 8 + WiX v4) for a `WixUI_FeatureTree` installer.
 - **Tests:** `cd desktop && cargo test`
 
 ### Android (Native Kotlin)
 - **Quick install:** Download the compiled APK from **Actions** or [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk).
 - **Build yourself:** Open `android/` (or `IV300-Android-v2.3.zip`) in Android Studio with JDK 17.
+- **Launch flow:** Opens straight into the converter (no forced welcome screen), asks for media & notification permissions once on first launch, and keeps Google account sign-in optional inside **Settings**.
 
 ---
 
-## What It Does
+## Separate Performance Tuning (PC vs Mobile)
 
-- **Native UI:** Built with Rust `eframe`/`egui` (zero HTML/WebView) with **Apple Liquid Glass** default (`#2997FF`) and smooth transitions, plus Sony, Dark, and Light themes.
+- **PC / Desktop (Rust):** GPU backend selector (`Auto GPU`, `NVENC`, `QuickSync`, `AMF`, `VideoToolbox`, `VAAPI`, `CPU x264`), CPU thread cap (`All` / `75%` / `50%` / `4`), 5-step speed presets (`UltraFast` → `Archive`), GPU decode assist (`-hwaccel auto`), and below-normal background priority.
+- **Mobile / Android (Kotlin):** SoC hardware (`MediaCodec`) vs compatibility mode, **Thermal Guard** (`Strict` / `Balanced` / `Off`), **Battery Policy** (`Charging Only` / `Pause ≤ 30%` / `Allow`), **BIG.LITTLE Core Cap**, and mobile bitrate tiers (`~4 / ~6 / ~8.5 Mbps`).
+
+---
+
+## Features
+
+- **Native UI:** Built with Rust `eframe`/`egui` (zero HTML/WebView) with the blue camcorder app icon, **Liquid Glass** default (`#2997FF`), Cinema Slate, Dark, and Light themes.
+- **Optional System Tray:** Enable in **PC Perf** or **Settings** to hide the window to the tray on close so FFmpeg keeps converting in the background (with live progress tooltip + Show / Stop / Quit menu).
 - **Video:** H.264 High@L4.1 (`yuv420p`) in MKV, Lanczos-scaled to 1080p max, optional 4K HDR → SDR tone-mapping (`zscale` + `hable`).
-- **Hardware:** Auto-picks NVENC, QuickSync, AMF, Windows MF, VideoToolbox, or VAAPI with automatic CPU `libx264` fallback.
 - **Audio:** Keeps original, converts, or keeps both — AC-3, E-AC-3, or DTS 5.1 with optional stereo-to-5.1 upmix.
-- **Subtitles:** Keeps embedded tracks and auto-adds sidecar `.srt`/`.ass`/`.vtt` files, or strips them for smaller output.
-- **Queue:** Drag-and-drop, live output size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, and collapsible console log.
-- **Safety:** Writes to `.mkv.part`, atomically renames on completion, cleans up on cancel/error, zero telemetry.
-
----
-
-## Repo Map
-
-```text
-desktop/            Native Rust desktop app (eframe / egui, v2.4.0)
-android/            Native Kotlin Android app (API 24–36, v2.3.1)
-src/                Web download portal (React + Vite)
-public/downloads/   Portable ZIPs, prebuilt v2.2 APK/AAB, SHA-256 sums
-.github/workflows/  Cross-platform Rust + Android CI & GitHub Pages deploy
-```
-
-### GitHub Secrets (for signed Android updates over v2.2)
-Add under **Settings → Secrets and variables → Actions**:
-`IV300_KEYSTORE_BASE64`, `IV300_STORE_PASS`, `IV300_KEY_ALIAS`, `IV300_KEY_PASS` *(plus optional `IV300_GOOGLE_WEB_CLIENT_ID`)*.
+- **Subtitles:** Keeps embedded tracks and auto-adds sidecar `.srt`/`.ass`/`.vtt` files (`.vtt` muxed as SRT), or burns a text subtitle into the video.
+- **Queue:** Drag-and-drop, live output size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, safe `.mkv.part` atomic writes.
 
 ---
 
 ## License
 
 MIT — see [`LICENSE`](LICENSE), [`TERMS.md`](TERMS.md), [`PRIVACY.md`](PRIVACY.md), and [`.github/SECURITY.md`](.github/SECURITY.md).
-*FFmpeg is licensed separately under LGPL/GPL. Not affiliated with Sony or Plex.*
+*FFmpeg is licensed separately under LGPL/GPL. Independent open-source project; not affiliated with any hardware or media-server vendor.*

@@ -10,11 +10,15 @@ import {
   useState,
 } from 'react';
 import {
+  DEFAULT_DESKTOP_PERF,
+  DEFAULT_MOBILE_PERF,
   detectBrowserHardware,
   PERF_PRESET_SPECS,
   scoreHardwarePreset,
   stepDownPreset,
+  type DesktopPerfSettings,
   type DetectedHardwareProfile,
+  type MobilePerfSettings,
   type PerformancePreset,
   type PresetRuntimeConfig,
 } from '../utils/hardwarePerf';
@@ -105,6 +109,8 @@ interface PersistedPayload {
   theme: AppThemeId;
   configs: AllThemeConfigs;
   manualPreset: PerformancePreset | null;
+  desktopPerf: DesktopPerfSettings;
+  mobilePerf: MobilePerfSettings;
 }
 
 function clampInt(raw: unknown, min: number, max: number, fallback: number): number {
@@ -123,7 +129,13 @@ function loadPersisted(): PersistedPayload {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { theme: 'apple', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
+      return {
+        theme: 'apple',
+        configs: DEFAULT_THEME_CONFIGS,
+        manualPreset: null,
+        desktopPerf: DEFAULT_DESKTOP_PERF,
+        mobilePerf: DEFAULT_MOBILE_PERF,
+      };
     }
     const parsed = JSON.parse(raw) as Partial<PersistedPayload>;
     const theme: AppThemeId = 'apple';
@@ -183,9 +195,23 @@ function loadPersisted(): PersistedPayload {
       parsed?.manualPreset === 'extreme'
         ? parsed.manualPreset
         : null;
-    return { theme, configs, manualPreset };
+    const desktopPerf: DesktopPerfSettings = {
+      ...DEFAULT_DESKTOP_PERF,
+      ...(parsed?.desktopPerf ?? {}),
+    };
+    const mobilePerf: MobilePerfSettings = {
+      ...DEFAULT_MOBILE_PERF,
+      ...(parsed?.mobilePerf ?? {}),
+    };
+    return { theme, configs, manualPreset, desktopPerf, mobilePerf };
   } catch {
-    return { theme: 'apple', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
+    return {
+      theme: 'apple',
+      configs: DEFAULT_THEME_CONFIGS,
+      manualPreset: null,
+      desktopPerf: DEFAULT_DESKTOP_PERF,
+      mobilePerf: DEFAULT_MOBILE_PERF,
+    };
   }
 }
 
@@ -294,6 +320,12 @@ interface ThemePerfContextValue {
   updateLightConfig: (patch: Partial<LightThemeConfig>) => void;
   resetThemeDefaults: (target: AppThemeId) => void;
   setPreset: (next: PerformancePreset) => void;
+  desktopPerf: DesktopPerfSettings;
+  mobilePerf: MobilePerfSettings;
+  updateDesktopPerf: (patch: Partial<DesktopPerfSettings>) => void;
+  updateMobilePerf: (patch: Partial<MobilePerfSettings>) => void;
+  resetDesktopPerf: () => void;
+  resetMobilePerf: () => void;
   previewSliderLive: (
     themeId: AppThemeId,
     patch: Partial<SonyThemeConfig & AppleThemeConfig & DarkThemeConfig & LightThemeConfig>
@@ -310,6 +342,8 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
   const [preset, setPresetState] = useState<PerformancePreset>(initial.manualPreset ?? 'medium');
   const [manualOverride, setManualOverride] = useState<PerformancePreset | null>(initial.manualPreset);
   const [hardwareProfile, setHardwareProfile] = useState<DetectedHardwareProfile | null>(null);
+  const [desktopPerf, setDesktopPerf] = useState<DesktopPerfSettings>(initial.desktopPerf);
+  const [mobilePerf, setMobilePerf] = useState<MobilePerfSettings>(initial.mobilePerf);
   const [watchdogToast, setWatchdogToast] = useState<string | null>(null);
 
   const persistTimerRef = useRef<number | null>(null);
@@ -321,9 +355,19 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
   presetRef.current = preset;
   const manualOverrideRef = useRef(manualOverride);
   manualOverrideRef.current = manualOverride;
+  const desktopPerfRef = useRef(desktopPerf);
+  desktopPerfRef.current = desktopPerf;
+  const mobilePerfRef = useRef(mobilePerf);
+  mobilePerfRef.current = mobilePerf;
 
   const schedulePersist = useCallback(
-    (nextTheme: AppThemeId, nextConfigs: AllThemeConfigs, nextManual: PerformancePreset | null) => {
+    (
+      nextTheme: AppThemeId,
+      nextConfigs: AllThemeConfigs,
+      nextManual: PerformancePreset | null,
+      nextDesktop: DesktopPerfSettings = desktopPerfRef.current,
+      nextMobile: MobilePerfSettings = mobilePerfRef.current
+    ) => {
       if (persistTimerRef.current !== null) {
         window.clearTimeout(persistTimerRef.current);
       }
@@ -331,7 +375,13 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
         try {
           window.localStorage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ theme: nextTheme, configs: nextConfigs, manualPreset: nextManual })
+            JSON.stringify({
+              theme: nextTheme,
+              configs: nextConfigs,
+              manualPreset: nextManual,
+              desktopPerf: nextDesktop,
+              mobilePerf: nextMobile,
+            })
           );
         } catch {
           // Ignore quota errors
@@ -534,6 +584,42 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
     [schedulePersist]
   );
 
+  const updateDesktopPerf = useCallback(
+    (patch: Partial<DesktopPerfSettings>) => {
+      setDesktopPerf((prev) => {
+        const next = { ...prev, ...patch };
+        desktopPerfRef.current = next;
+        schedulePersist(themeRef.current, configsRef.current, manualOverrideRef.current, next, mobilePerfRef.current);
+        return next;
+      });
+    },
+    [schedulePersist]
+  );
+
+  const updateMobilePerf = useCallback(
+    (patch: Partial<MobilePerfSettings>) => {
+      setMobilePerf((prev) => {
+        const next = { ...prev, ...patch };
+        mobilePerfRef.current = next;
+        schedulePersist(themeRef.current, configsRef.current, manualOverrideRef.current, desktopPerfRef.current, next);
+        return next;
+      });
+    },
+    [schedulePersist]
+  );
+
+  const resetDesktopPerf = useCallback(() => {
+    setDesktopPerf(DEFAULT_DESKTOP_PERF);
+    desktopPerfRef.current = DEFAULT_DESKTOP_PERF;
+    schedulePersist(themeRef.current, configsRef.current, manualOverrideRef.current, DEFAULT_DESKTOP_PERF, mobilePerfRef.current);
+  }, [schedulePersist]);
+
+  const resetMobilePerf = useCallback(() => {
+    setMobilePerf(DEFAULT_MOBILE_PERF);
+    mobilePerfRef.current = DEFAULT_MOBILE_PERF;
+    schedulePersist(themeRef.current, configsRef.current, manualOverrideRef.current, desktopPerfRef.current, DEFAULT_MOBILE_PERF);
+  }, [schedulePersist]);
+
   const dismissWatchdogToast = useCallback(() => setWatchdogToast(null), []);
 
   const value = useMemo<ThemePerfContextValue>(
@@ -554,6 +640,12 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
       updateLightConfig,
       resetThemeDefaults,
       setPreset,
+      desktopPerf,
+      mobilePerf,
+      updateDesktopPerf,
+      updateMobilePerf,
+      resetDesktopPerf,
+      resetMobilePerf,
       previewSliderLive,
     }),
     [
@@ -572,6 +664,12 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
       updateLightConfig,
       resetThemeDefaults,
       setPreset,
+      desktopPerf,
+      mobilePerf,
+      updateDesktopPerf,
+      updateMobilePerf,
+      resetDesktopPerf,
+      resetMobilePerf,
       previewSliderLive,
     ]
   );

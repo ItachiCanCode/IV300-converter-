@@ -2,14 +2,14 @@ package com.iv300.converter.model
 
 enum class XmbTab(val title: String, val subtitle: String) {
     VIDEO("Video", "Encoder & 1080p Settings"),
-    AUDIO("Audio", "Dolby & AAC Settings"),
+    AUDIO("Audio", "Surround & AAC Settings"),
     SUBTITLES("Subtitles", "Track & Embed Policy"),
-    OUTPUT("Output", "Plex & USB Destination")
+    OUTPUT("Output", "Library & USB Destination")
 }
 
 enum class AppThemeMode(val title: String, val badge: String) {
-    SONY("Sony", "Default"),
-    APPLE("Apple", "Liquid Glass"),
+    SONY("Slate", "Cinema"),
+    APPLE("Glass", "Liquid Glass"),
     DARK("Dark", "Solid / OLED"),
     LIGHT("Light", "Daylight")
 }
@@ -21,8 +21,32 @@ enum class PerformancePreset(val label: String, val shortDesc: String) {
     EXTREME("Extreme", "Uncapped 120Hz native refresh & max optical depth")
 }
 
+enum class ThermalGuardMode(val label: String, val shortDesc: String) {
+    AGGRESSIVE("Strict", "Throttles early to keep phone cool"),
+    BALANCED("Balanced", "Balances conversion speed & device warmth"),
+    OFF("Off", "Maximum speed, no thermal throttling")
+}
+
+enum class BatteryPolicy(val label: String) {
+    CHARGING_ONLY("Charging Only"),
+    PAUSE_BELOW_30("Pause ≤ 30%"),
+    ALLOW_BATTERY("Allow on Battery")
+}
+
+enum class MobileCoreCap(val label: String, val threads: Int) {
+    ECO("Eco (2–4 Cores)", 2),
+    BALANCED("Balanced", 4),
+    FULL("Performance (All)", 6)
+}
+
+enum class MobileBitrateProfile(val label: String, val targetMbps: Float) {
+    BATTERY("Battery (~4 Mbps)", 4.0f),
+    BALANCED("Balanced (~6 Mbps)", 6.0f),
+    HIGH("Quality (~8.5 Mbps)", 8.5f)
+}
+
 enum class EncoderMode(val label: String) {
-    SNAPDRAGON_QTI("Snapdragon QTI"),
+    SNAPDRAGON_QTI("SoC Hardware"),
     COMPAT_AVC("Compat AVC")
 }
 
@@ -86,12 +110,18 @@ data class ConversionConfig(
     val uiAnimationTier: UiAnimationTier = UiAnimationTier.FULL_120HZ,
     val hardwareOptimized: Boolean = false,
     val lastOptimizedSummary: String = "",
-    // Theme & per-theme customization (Apple Liquid Glass default across all platforms)
+    // Mobile-specific thermal, battery & BIG.LITTLE SoC tuning
+    val thermalGuard: ThermalGuardMode = ThermalGuardMode.BALANCED,
+    val batteryPolicy: BatteryPolicy = BatteryPolicy.PAUSE_BELOW_30,
+    val mobileCoreCap: MobileCoreCap = MobileCoreCap.BALANCED,
+    val mobileBitrateProfile: MobileBitrateProfile = MobileBitrateProfile.BALANCED,
+    val pauseWhenScreenOff: Boolean = false,
+    // Theme & per-theme customization (Liquid Glass default across all platforms)
     val themeMode: AppThemeMode = AppThemeMode.APPLE,
     val performancePreset: PerformancePreset = PerformancePreset.HIGH,
     val performancePresetManual: Boolean = false,
     val sonyWaveIntensity: Int = 68,
-    val sonyAccentIndex: Int = 0, // 0=Sony Blue, 1=PS Pulse, 2=Walkman Amber
+    val sonyAccentIndex: Int = 0, // 0=Cobalt Blue, 1=Electric Violet, 2=Studio Amber
     val sonyElevated: Boolean = true,
     val appleGlassOpacity: Int = 42, // 10..95
     val appleSpecularIntensity: Int = 82, // 0..100
@@ -175,7 +205,7 @@ data class VfdUiState(
     val speedText: String = "--",
     val activeFileIndex: Int = 0,
     val totalFiles: Int = 0,
-    val pipelineLabel: String = "SNAPDRAGON QTI AVC",
+    val pipelineLabel: String = "SOC HARDWARE AVC",
     val audioSummary: String = "DIGITAL CINEMA AUTO · 5.1CH",
     val activeChannels: Int = 6,
     val isRunning: Boolean = false

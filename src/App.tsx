@@ -1,4 +1,4 @@
-import { memo, type MouseEvent, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, memo, type MouseEvent, Suspense, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
@@ -41,12 +41,22 @@ import {
 } from './utils/ps5Audio';
 import { useThemePerf } from './context/ThemePerfContext';
 import { CrystalBackdrop } from './components/CrystalBackdrop';
-import { AndroidApkPreview } from './components/AndroidApkPreview';
 import { SmoothQualitySlider } from './components/SmoothQualitySlider';
-import { ThemePerformanceSettings } from './components/ThemePerformanceSettings';
 import { VfdPanel } from './components/VfdPanel';
-import { LegalModal, type LegalTab } from './components/LegalModal';
-import { InstallationGuide } from './components/InstallationGuide';
+import type { LegalTab } from './components/LegalModal';
+
+const AndroidApkPreview = lazy(() =>
+  import('./components/AndroidApkPreview').then((m) => ({ default: m.AndroidApkPreview }))
+);
+const ThemePerformanceSettings = lazy(() =>
+  import('./components/ThemePerformanceSettings').then((m) => ({ default: m.ThemePerformanceSettings }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((m) => ({ default: m.LegalModal }))
+);
+const InstallationGuide = lazy(() =>
+  import('./components/InstallationGuide').then((m) => ({ default: m.InstallationGuide }))
+);
 import heroStageImg from './assets/images/iv300_hero_stage_1797662173343.jpg';
 import cinemaFrameImg from './assets/images/iv300_cinema_frame_1797662174169.jpg';
 import {
@@ -116,7 +126,7 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Android-v2.3.zip',
         label: 'v2.3.1 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.3.zip',
-        meta: '330 KB · Build APK/AAB locally',
+        meta: '628 KB · Build APK/AAB locally',
       },
     ],
   },
@@ -184,20 +194,20 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '38 KB · Native Rust egui · Zero HTML · Intel / AMD',
+        meta: '194 KB · Native Rust egui · Zero HTML · Intel / AMD',
         badge: 'RUST',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '38 KB · Native Rust egui · Zero HTML · Snapdragon X',
+        meta: '194 KB · Native Rust egui · Zero HTML · ARM64',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '38 KB · Native Rust egui · Zero HTML · 32-bit',
+        meta: '194 KB · Native Rust egui · Zero HTML · 32-bit',
       },
     ],
   },
@@ -208,7 +218,7 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter.zip',
         label: 'Universal Rust Desktop ZIP',
         href: './downloads/IV300-Converter.zip',
-        meta: '38 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
+        meta: '194 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
         badge: 'ALL OS',
       },
     ],
@@ -555,8 +565,8 @@ type WorkbenchTab = 'Queue' | 'Video' | 'Audio' | 'Subtitles' | 'Output';
 
 const XMB_CATEGORIES = [
   { id: 'Queue' as const, label: 'Queue', keyHint: '1', subtitle: 'Batch Queue & FFmpeg Pipeline', Icon: ListVideo },
-  { id: 'Video' as const, label: 'Video', keyHint: '2', subtitle: 'H.264 High@L4.1 encoding tuned for Sony HT-IV300.', Icon: Film },
-  { id: 'Audio' as const, label: 'Audio', keyHint: '3', subtitle: 'Dolby Digital, DD+, and DTS 5.1 surround output.', Icon: Music2 },
+  { id: 'Video' as const, label: 'Video', keyHint: '2', subtitle: 'H.264 High@L4.1 encoding tuned for HT-IV300.', Icon: Film },
+  { id: 'Audio' as const, label: 'Audio', keyHint: '3', subtitle: 'AC-3, E-AC-3 (DD+), and DTS 5.1 surround output.', Icon: Music2 },
   { id: 'Subtitles' as const, label: 'Subtitles', keyHint: '4', subtitle: 'Soft-mux embedded & sidecar tracks or burn in.', Icon: Subtitles },
   { id: 'Output' as const, label: 'Output', keyHint: '5', subtitle: 'Destination folders and Plex library naming.', Icon: FolderOpen },
 ];
@@ -566,14 +576,16 @@ const Segmented = memo(function Segmented<T extends string>({
   options,
   value,
   onChange,
+  labelMap,
 }: {
   label: string;
   options: readonly T[];
   value: T;
   onChange: (next: T) => void;
+  labelMap?: Partial<Record<T, string>>;
 }) {
   const layoutKey = useId();
-  const colClass = options.some((o) => o.length > 18)
+  const colClass = options.some((o) => (labelMap?.[o] ?? o).length > 18)
     ? 'grid-cols-1'
     : options.length >= 3
     ? 'grid-cols-1 sm:grid-cols-3'
@@ -591,7 +603,8 @@ const Segmented = memo(function Segmented<T extends string>({
       >
         {options.map((opt) => {
           const active = opt === value;
-          const isDenseRow = options.length >= 3 && !options.some((o) => o.length > 18);
+          const displayLabel = labelMap?.[opt] ?? opt;
+          const isDenseRow = options.length >= 3 && !options.some((o) => (labelMap?.[o] ?? o).length > 18);
           return (
             <button
               key={opt}
@@ -620,7 +633,7 @@ const Segmented = memo(function Segmented<T extends string>({
                   }}
                 />
               )}
-              <span className="relative z-10">{opt}</span>
+              <span className="relative z-10">{displayLabel}</span>
             </button>
           );
         })}
@@ -632,6 +645,7 @@ const Segmented = memo(function Segmented<T extends string>({
   options: readonly T[];
   value: T;
   onChange: (next: T) => void;
+  labelMap?: Partial<Record<T, string>>;
 }) => React.ReactElement;
 
 export default function App() {
@@ -836,9 +850,14 @@ export default function App() {
           <div className="max-w-6xl mx-auto safe-x min-h-[44px] sm:min-h-[48px] flex items-center justify-between gap-3 sm:gap-6">
             <a
               href="#top"
-              className="font-display text-[17px] sm:text-[18px] font-semibold tracking-[-0.025em] theme-text-primary whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2.5 font-display text-[17px] sm:text-[18px] font-semibold tracking-[-0.025em] theme-text-primary whitespace-nowrap shrink-0"
             >
-              IV300
+              <img
+                src="./icon-rounded.png"
+                alt="IV300 Converter"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] shadow-sm ring-1 ring-white/15 shrink-0"
+              />
+              <span>IV300</span>
             </a>
 
             <nav
@@ -939,8 +958,10 @@ export default function App() {
             {/* Studio Hardware Photography softened behind midnight glass scrim */}
             <img
               src={heroStageImg}
-              alt="Matte-black Sony HT-IV300 style receiver and slim soundbar with cool sapphire light"
+              alt="Matte-black HT-IV300 style receiver and slim soundbar with cool sapphire light"
               referrerPolicy="no-referrer"
+              fetchPriority="high"
+              decoding="async"
               className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
             />
             <div
@@ -972,7 +993,7 @@ export default function App() {
                     className="text-[17px] sm:text-[21px] font-normal tracking-[-0.015em] text-[#F5F5F7]/80 max-w-xl leading-[1.4]"
                     style={{ textWrap: 'balance' }}
                   >
-                    Hardware-accelerated conversion for Sony HT-IV300. Built for Android, Windows, macOS, and Linux.
+                    Hardware-accelerated conversion for HT-IV300. Built for Android, Windows, macOS, and Linux.
                   </p>
                 </KineticLineReveal>
 
@@ -1098,81 +1119,84 @@ export default function App() {
           </AeroClipReveal>
           </div>
 
-          <AnimatePresence>
-            {previewOpen && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16 }}
-                onClick={() => {
-                  void playPs5Sound('back');
-                  setPreviewOpen(false);
-                }}
-                className="fixed inset-0 z-50 bg-[#050814]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-              >
-                <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="Interactive Live Preview"
-                  data-testid="live-preview-modal"
-                  initial={{ opacity: 0, scale: 0.985 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.985 }}
-                  transition={{ duration: 0.18, ease: AERO_EASE }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="sony-panel w-full max-w-6xl max-h-[92svh] flex flex-col overflow-hidden"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b theme-border shrink-0">
-                    <div className="flex items-center gap-1 border-b border-transparent">
-                      {(
-                        [
-                          { id: 'android', label: 'Android APK' },
-                          { id: 'desktop', label: 'Rust Studio' },
-                        ] as const
-                      ).map((mode) => {
-                        const active = previewMode === mode.id;
-                        return (
-                          <button
-                            key={mode.id}
-                            type="button"
-                            onClick={() => {
-                              void playPs5Sound('nav');
-                              setPreviewMode(mode.id);
-                            }}
-                            className={`relative px-3 sm:px-4 py-2 text-[11px] font-medium tracking-[0.1em] uppercase whitespace-nowrap cursor-pointer transition-colors ${
-                              active
-                                ? 'theme-text-primary font-semibold'
-                                : 'theme-text-secondary hover:theme-text-primary'
-                            }`}
-                          >
-                            {mode.label}
-                            {active && (
-                              <motion.span
-                                layoutId="preview-mode-active"
-                                transition={AERO_SPRING}
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
-                                style={{ backgroundColor: 'var(--accent-color)' }}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <button
-                      type="button"
-                      data-testid="close-live-preview"
-                      onClick={() => {
-                        void playPs5Sound('back');
-                        setPreviewOpen(false);
-                      }}
-                      className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.09em] whitespace-nowrap cursor-pointer"
+          {typeof document !== 'undefined' &&
+            createPortal(
+              <AnimatePresence>
+                {previewOpen && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    onClick={() => {
+                      void playPs5Sound('back');
+                      setPreviewOpen(false);
+                    }}
+                    className="fixed inset-0 z-[100] bg-[#050814]/80 backdrop-blur-md flex items-center justify-center p-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-6"
+                  >
+                    <motion.div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Interactive Live Preview"
+                      data-testid="live-preview-modal"
+                      initial={{ opacity: 0, scale: 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.985 }}
+                      transition={{ duration: 0.18, ease: AERO_EASE }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="sony-panel w-full max-w-6xl max-h-[92svh] flex flex-col overflow-hidden"
                     >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                      Close
-                    </button>
-                  </div>
+                      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b theme-border shrink-0">
+                        <div className="flex items-center gap-1 border-b border-transparent">
+                          {(
+                            [
+                              { id: 'android', label: 'Android APK' },
+                              { id: 'desktop', label: 'Rust Studio' },
+                            ] as const
+                          ).map((mode) => {
+                            const active = previewMode === mode.id;
+                            return (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                onClick={() => {
+                                  void playPs5Sound('nav');
+                                  setPreviewMode(mode.id);
+                                }}
+                                className={`relative px-3 sm:px-4 py-2 text-[11px] font-medium tracking-[0.1em] uppercase whitespace-nowrap cursor-pointer transition-colors ${
+                                  active
+                                    ? 'theme-text-primary font-semibold'
+                                    : 'theme-text-secondary hover:theme-text-primary'
+                                }`}
+                              >
+                                {mode.label}
+                                {active && (
+                                  <motion.span
+                                    layoutId="preview-mode-active"
+                                    transition={AERO_SPRING}
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
+                                    style={{ backgroundColor: 'var(--accent-color)' }}
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <button
+                          type="button"
+                          data-testid="close-live-preview"
+                          aria-label="Exit live preview"
+                          onClick={() => {
+                            void playPs5Sound('back');
+                            setPreviewOpen(false);
+                          }}
+                          className="sony-btn-primary inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.09em] whitespace-nowrap cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
+                          Exit Preview
+                        </button>
+                      </div>
 
                   <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
             <AnimatePresence mode="wait">
@@ -1194,7 +1218,15 @@ export default function App() {
                     }}
                   />
                   <TelemetryStage3D maxTilt={4}>
-                    <AndroidApkPreview sfxEnabled={sfxEnabled} onSfxGlobalSync={setSfxEnabled} />
+                    <Suspense
+                      fallback={
+                        <div className="mx-auto w-full max-w-[380px] aspect-[9/19] rounded-[42px] apple-glass-card flex items-center justify-center text-xs theme-text-muted">
+                          Loading interactive preview…
+                        </div>
+                      }
+                    >
+                      <AndroidApkPreview sfxEnabled={sfxEnabled} onSfxGlobalSync={setSfxEnabled} />
+                    </Suspense>
                   </TelemetryStage3D>
                 </div>
 
@@ -1202,7 +1234,7 @@ export default function App() {
                 <AeroClipReveal delay={0.08} className="lg:col-span-6 space-y-8">
                   <div className="space-y-2">
                     <div className="font-mono text-[10px] tracking-[0.2em] uppercase theme-accent-text">
-                      Apple Liquid Glass
+                      Liquid Glass
                     </div>
                     <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.02] theme-text-primary">
                       Built for every screen in your pocket.
@@ -1654,6 +1686,11 @@ export default function App() {
                               options={['Dolby Digital', 'Dolby Digital Plus', 'DTS'] as const}
                               value={cfg.audioFormat}
                               onChange={(audioFormat) => setCfg((c) => ({ ...c, audioFormat }))}
+                              labelMap={{
+                                'Dolby Digital': 'AC-3 5.1',
+                                'Dolby Digital Plus': 'E-AC-3 (DD+)',
+                                DTS: 'DTS 5.1',
+                              }}
                             />
                             <Segmented
                               label="Bitrate Tier"
@@ -1761,7 +1798,9 @@ export default function App() {
                 </motion.div>
               </motion.div>
             )}
-          </AnimatePresence>
+          </AnimatePresence>,
+              document.body
+            )}
 
           {/* FULL-BLEED APPLE SCROLL-PARALLAX CINEMA INTERLUDE */}
           <AppleParallaxFrame
@@ -1778,7 +1817,7 @@ export default function App() {
                   style={{ textWrap: 'balance' }}
                 >
                   1080p precision.{' '}
-                  <span className="hero-stroke-text">Zero compromise.</span>
+                  <span data-text="Zero compromise." className="hero-stroke-text">Zero compromise.</span>
                 </div>
               </AeroClipReveal>
             </div>
@@ -1788,12 +1827,12 @@ export default function App() {
 
           {/* SECTION 02 — APPLE GLASS PLEX LIBRARY PARSER */}
           <div className="max-w-5xl w-full mx-auto safe-x py-20 sm:py-28 space-y-24 sm:space-y-32">
-          <AeroClipReveal>
+          <AeroClipReveal className="cv-auto">
           <section id="plex" className="space-y-10">
             <SectionHeaderEditorial
               eyebrow="Library Parser"
               title="Clean folders, automatically."
-              subtitle="Type any movie or episode filename to see how IV300 organizes it for Plex and Sony USB playback."
+              subtitle="Type any movie or episode filename to see how IV300 organizes it for media library and USB playback."
             />
 
             <div className="apple-glass-card p-6 sm:p-8 space-y-6">
@@ -1902,8 +1941,16 @@ export default function App() {
           <ContourTrackDivider variant="b" />
 
           {/* SECTION 03 — OPEN-CANVAS DEVICE INSTALLATION GUIDE */}
-          <AeroClipReveal>
-            <InstallationGuide onDownload={handleVerifiedDownload} githubUrl={githubUrl} />
+          <AeroClipReveal className="cv-auto">
+            <Suspense
+              fallback={
+                <div className="py-12 text-center text-xs theme-text-muted">
+                  Loading installation guide…
+                </div>
+              }
+            >
+              <InstallationGuide onDownload={handleVerifiedDownload} githubUrl={githubUrl} />
+            </Suspense>
           </AeroClipReveal>
           </div>
         </main>
@@ -1912,11 +1959,16 @@ export default function App() {
         <footer className="relative z-10 border-t border-white/12 sony-brushed-rail pb-[env(safe-area-inset-bottom,0px)]">
           <div className="max-w-5xl mx-auto safe-x py-12 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-6 space-y-2.5">
-              <div className="font-display text-2xl font-semibold tracking-[-0.03em] leading-none theme-text-primary">
-                IV300
+              <div className="inline-flex items-center gap-2.5 font-display text-2xl font-semibold tracking-[-0.03em] leading-none theme-text-primary">
+                <img
+                  src="./icon-rounded.png"
+                  alt="IV300 Converter"
+                  className="w-8 h-8 rounded-[9px] ring-1 ring-white/15 shrink-0"
+                />
+                <span>IV300</span>
               </div>
               <p className="text-[13px] theme-text-secondary max-w-sm leading-[1.5]">
-                Local, hardware-accelerated video conversion built for Sony HT-IV300 home theaters.
+                Local, hardware-accelerated video conversion built for HT-IV300 home theaters.
               </p>
             </div>
 
@@ -1998,7 +2050,7 @@ export default function App() {
           </div>
           <div className="border-t border-white/10">
             <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
-              <span>Sony HT-IV300 · H.264 High@L4.1 · 1080p</span>
+              <span>HT-IV300 · H.264 High@L4.1 · 1080p</span>
               <span>v2.4.0 Rust · Android v2.3.1</span>
             </div>
           </div>
@@ -2021,7 +2073,7 @@ export default function App() {
               <motion.div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Apple Glass and Performance Settings"
+                aria-label="Liquid Glass and Performance Settings"
                 data-testid="web-settings-modal"
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -2033,10 +2085,10 @@ export default function App() {
                 <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3">
                   <div>
                     <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] theme-text-primary">
-                      Apple Glass &amp; Performance
+                      Liquid Glass &amp; Performance
                     </h2>
                     <p className="text-[12px] theme-text-secondary mt-0.5">
-                      Tune frosted translucency, specular edges, and CPU/GPU stability presets
+                      Customize themes, liquid glass depth, and separate PC or mobile performance profiles
                     </p>
                   </div>
                   <button
@@ -2052,7 +2104,15 @@ export default function App() {
                   </button>
                 </div>
 
-                <ThemePerformanceSettings />
+                <Suspense
+                  fallback={
+                    <div className="py-8 text-center text-xs theme-text-muted">
+                      Loading performance controls…
+                    </div>
+                  }
+                >
+                  <ThemePerformanceSettings />
+                </Suspense>
 
                 {/* Audio Feedback Quick Toggle */}
                 <div
@@ -2066,12 +2126,12 @@ export default function App() {
                       onChange={(e) => setSfxEnabled(setPs5SfxEnabled(e.target.checked))}
                       className="w-4 h-4 accent-[var(--accent-color)] cursor-pointer"
                     />
-                    PS5 Console UI Sound Effects
+                    UI Sound Effects
                   </label>
                   <button
                     type="button"
                     disabled={!sfxEnabled}
-                    title={sfxEnabled ? 'Play PS5 startup chime' : 'Enable PS5 sound effects first'}
+                    title={sfxEnabled ? 'Play startup chime' : 'Enable UI sound effects first'}
                     onClick={() => {
                       if (sfxEnabled) void playPs5Sound('startup');
                     }}
@@ -2232,11 +2292,15 @@ export default function App() {
             )}
           </div>
         )}
-        <LegalModal
-          open={legalModal.open}
-          initialTab={legalModal.tab}
-          onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
-        />
+        {legalModal.open && (
+          <Suspense fallback={null}>
+            <LegalModal
+              open={legalModal.open}
+              initialTab={legalModal.tab}
+              onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+            />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

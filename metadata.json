@@ -1,6 +1,6 @@
 {
   "name": "IV300 Converter",
-  "description": "Free native Rust desktop (Windows, macOS, Linux) and Android converter for H.265/HEVC movies to Sony HT-IV300 USB-compatible H.264/MKV with NVENC fallback, Dolby/DTS audio, subtitles, Plex naming, MSI builder, and SHA-256 verification.",
+  "description": "Free native Rust desktop (Windows, macOS, Linux) and Android converter for H.265/HEVC videos to HT-IV300 USB-compatible H.264/MKV with separate PC and mobile performance tuning, GPU fallback, surround audio, subtitles, library naming, MSI builder, and SHA-256 verification.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

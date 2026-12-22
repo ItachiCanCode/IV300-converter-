@@ -139,7 +139,7 @@ jobs:
             throw "Expected target\release\iv300-converter.exe was not created."
           }
 
-      - name: Install WiX v4 & build MSI installer
+      - name: Install WiX v4 & Inno Setup 6 and build Windows installers
         working-directory: desktop
         shell: pwsh
         run: |
@@ -147,17 +147,25 @@ jobs:
           dotnet tool install --global wix --version 4.0.6
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           wix extension add -g WixToolset.UI.wixext/4.0.6
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
           Copy-Item ..\LICENSE, ..\TERMS.md, ..\PRIVACY.md, ..\README.md . -Force
           try {
             wix build IV300Converter.wxs `
               -ext WixToolset.UI.wixext `
               -arch x64 `
               -o "dist\IV300-Converter-v2.4-win-x64.msi"
+            & $iscc installer.iss
           } finally {
             Remove-Item LICENSE, TERMS.md, PRIVACY.md, README.md -ErrorAction SilentlyContinue
           }
           if (-not (Test-Path "dist\IV300-Converter-v2.4-win-x64.msi")) {
             throw "Expected dist\IV300-Converter-v2.4-win-x64.msi was not created."
+          }
+          if (-not (Test-Path "dist\IV300-Converter-v2.4.0-win-x64-Setup.exe")) {
+            throw "Expected dist\IV300-Converter-v2.4.0-win-x64-Setup.exe was not created."
           }
 
       - name: Collect Windows artifacts
@@ -165,8 +173,9 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP "windows-out"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4-win-x64.exe")
+          Copy-Item "desktop\dist\IV300-Converter-v2.4.0-win-x64-Setup.exe" (Join-Path $out "IV300-Converter-v2.4.0-win-x64-Setup.exe")
           Copy-Item "desktop\dist\IV300-Converter-v2.4-win-x64.msi" (Join-Path $out "IV300-Converter-v2.4-win-x64.msi")
+          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4-win-x64-portable.exe")
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -222,6 +231,7 @@ jobs:
             libxcb-render0-dev \
             libxcb-shape0-dev \
             libxcb-xfixes0-dev \
+            libayatana-appindicator3-dev \
             pkg-config
 
       - name: Install Rust stable toolchain

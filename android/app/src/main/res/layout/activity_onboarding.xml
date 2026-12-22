@@ -26,19 +26,20 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <!-- Crystal Top Accent Line -->
-            <View
-                android:layout_width="56dp"
-                android:layout_height="2dp"
-                android:background="@color/ice_white" />
+            <!-- Camcorder App Icon -->
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:contentDescription="@string/app_name"
+                android:src="@mipmap/ic_launcher" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.18"
-                android:text="SONY HT-IV300 · ANDROID 17"
+                android:text="HT-IV300 · ANDROID 17"
                 android:textColor="@color/muted_steel"
                 android:textSize="10.5sp" />
 
@@ -93,7 +94,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Qualcomm QTI hardware encoding, WorkManager background queues, and pooled buffers convert 4K HDR videos rapidly without UI stutter."
+                        android:text="SoC hardware encoding (MediaCodec), WorkManager background queues, and pooled buffers convert 4K HDR videos rapidly without UI stutter."
                         android:textColor="@color/muted_steel"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -128,7 +129,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Detects your device RAM, CPU cores, free storage, and SoC/GPU (Snapdragon, Tensor, Exynos, MediaTek, Kirin, x86) to tune thread count, I/O cache, and smooth animations with one tap."
+                        android:text="Detects your device RAM, CPU cores, free storage, and mobile SoC/GPU to tune thread count, thermal protection, I/O cache, and smooth animations with one tap."
                         android:textColor="@color/muted_steel"
                         android:textSize="12sp" />
                 </LinearLayout>

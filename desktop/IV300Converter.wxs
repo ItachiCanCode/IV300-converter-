@@ -14,7 +14,7 @@
     <Property Id="ARPPRODUCTICON" Value="IV300AppIcon" />
 
     <WixVariable Id="WixUILicenseRtf" Value="LICENSE.rtf" />
-    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <ui:WixUI Id="WixUI_FeatureTree" />
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="IV300 Converter" />
@@ -42,21 +42,24 @@
       </Component>
     </ComponentGroup>
 
-    <ComponentGroup Id="ShortcutComponents">
+    <ComponentGroup Id="StartMenuShortcutGroup">
       <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="B8C1E300-2D44-4E81-A102-91D300220004">
         <Shortcut Id="StartMenuIV300"
                   Name="IV300 Converter"
-                  Description="Convert videos to H.264 High@L4.1 for Sony HT-IV300 USB playback"
+                  Description="Convert videos to H.264 High@L4.1 for HT-IV300 USB playback"
                   Target="[INSTALLFOLDER]iv300-converter.exe"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="IV300AppIcon" />
         <RemoveFolder Id="RemoveAppProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\IV300Converter" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="DesktopShortcutGroup">
       <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="B8C1E300-2D44-4E81-A102-91D300220005">
         <Shortcut Id="DesktopIV300"
                   Name="IV300 Converter"
-                  Description="Convert videos for Sony HT-IV300 USB playback"
+                  Description="Convert videos for HT-IV300 USB playback"
                   Target="[INSTALLFOLDER]iv300-converter.exe"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="IV300AppIcon" />
@@ -64,9 +67,25 @@
       </Component>
     </ComponentGroup>
 
-    <Feature Id="ProductFeature" Title="IV300 Converter" Level="1">
+    <Feature Id="ProductFeature"
+             Title="IV300 Converter (Required)"
+             Description="Native Rust video converter, icon, and legal documents."
+             Level="1"
+             Absent="disallow"
+             ConfigurableDirectory="INSTALLFOLDER">
       <ComponentGroupRef Id="ProductComponents" />
-      <ComponentGroupRef Id="ShortcutComponents" />
+      <Feature Id="StartMenuFeature"
+               Title="Start Menu Shortcut"
+               Description="Add IV300 Converter to your Windows Start Menu."
+               Level="1">
+        <ComponentGroupRef Id="StartMenuShortcutGroup" />
+      </Feature>
+      <Feature Id="DesktopFeature"
+               Title="Desktop Shortcut"
+               Description="Place a shortcut to IV300 Converter on your Desktop."
+               Level="1">
+        <ComponentGroupRef Id="DesktopShortcutGroup" />
+      </Feature>
     </Feature>
   </Package>
 </Wix>

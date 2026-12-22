@@ -99,10 +99,16 @@ export function KineticHeroTitle() {
       className="font-display font-semibold tracking-[-0.038em] leading-[1.03] text-center select-none"
       style={{ textWrap: 'balance' }}
     >
-      <span className="block text-[clamp(2.75rem,7vw,5.6rem)] apple-headline-ink">
+      <span
+        data-text="Every movie,"
+        className="block text-[clamp(2.75rem,7vw,5.6rem)] apple-headline-ink"
+      >
         Every movie,
       </span>
-      <span className="block text-[clamp(2.75rem,7vw,5.6rem)] hero-stroke-text">
+      <span
+        data-text="theater ready."
+        className="block text-[clamp(2.75rem,7vw,5.6rem)] hero-stroke-text"
+      >
         theater ready.
       </span>
     </h1>
@@ -221,6 +227,7 @@ export function AppleParallaxFrame({
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
+        decoding="async"
         style={canAnimate ? { scale, y } : undefined}
         className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
       />
@@ -253,7 +260,7 @@ export function ContourTrackDivider({ variant: _variant = 'a' }: { variant?: 'a'
  * Quiet Apple spec strip.
  */
 export function ScrollScrubBand({
-  text = 'H.264 High@L4.1 · 1080p Lanczos · HDR10 to SDR · Dolby & DTS 5.1 · Automatic Library Folders',
+  text = 'H.264 High@L4.1 · 1080p Lanczos · HDR10 to SDR · AC-3, E-AC-3 & DTS 5.1 · Automatic Library Folders',
 }: {
   text?: string;
 }) {
@@ -271,7 +278,7 @@ export function ScrollScrubBand({
 
 const HIGHLIGHT_ITEMS = [
   { label: 'H.264 High@L4.1', sub: 'Native HT-IV300 USB' },
-  { label: 'Dolby & DTS 5.1', sub: 'Lossless passthrough' },
+  { label: 'AC-3 & DTS 5.1', sub: 'Lossless passthrough' },
   { label: 'HDR10 → SDR', sub: 'Natural tone mapping' },
   { label: 'SHA-256 Verified', sub: 'Local & open source' },
 ];

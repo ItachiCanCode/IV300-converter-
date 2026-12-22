@@ -99,6 +99,7 @@ test('Hardware preset scoring & watchdog step-down are deterministic', async () 
   // Low-power / reduced-motion always recommends low
   assert.equal(
     scoreHardwarePreset({
+      deviceClass: 'mobile',
       cpuCores: 12,
       deviceMemoryGb: 16,
       dpr: 3,
@@ -115,6 +116,7 @@ test('Hardware preset scoring & watchdog step-down are deterministic', async () 
   // Restricted browser safely defaults to medium
   assert.equal(
     scoreHardwarePreset({
+      deviceClass: 'desktop',
       cpuCores: null,
       deviceMemoryGb: null,
       dpr: 2,
@@ -131,6 +133,7 @@ test('Hardware preset scoring & watchdog step-down are deterministic', async () 
   // Flagship 120Hz device recommends extreme
   assert.equal(
     scoreHardwarePreset({
+      deviceClass: 'mobile',
       cpuCores: 10,
       deviceMemoryGb: 12,
       dpr: 3,
@@ -147,6 +150,7 @@ test('Hardware preset scoring & watchdog step-down are deterministic', async () 
   // Midrange 8-core 8GB device recommends high
   assert.equal(
     scoreHardwarePreset({
+      deviceClass: 'mobile',
       cpuCores: 8,
       deviceMemoryGb: 8,
       dpr: 2.5,

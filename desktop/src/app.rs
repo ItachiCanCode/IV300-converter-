@@ -1,10 +1,11 @@
 use crate::ffmpeg::{self, FfmpegPair, WorkerEvent};
 use crate::models::{
     load_prefs, save_prefs, AppTheme, AudioBitrate, AudioFormat, AudioMode, ConversionSettings,
-    EncoderMode, QueueExportPayload, QueueItem, QueueStatus, ScaleMode, SpeedPreset, StudioTab,
-    SubtitleMode, APP_NAME, APP_VERSION,
+    CpuThreadLimit, EncoderMode, QueueExportPayload, QueueItem, QueueStatus, ScaleMode,
+    SpeedPreset, StudioTab, SubtitleMode, APP_NAME, APP_VERSION,
 };
 use crate::plex::{compute_output_path, estimate_output_size_bytes, format_byte_size, format_eta};
+use crate::tray::{SystemTray, TrayAction};
 use eframe::egui::{self, Color32, Margin, RichText, Rounding, Stroke, Vec2};
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -12,6 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
+use std::time::Duration;
 
 struct ThemeColors {
     canvas: Color32,
@@ -33,7 +35,7 @@ struct ThemeColors {
 impl ThemeColors {
     fn from_settings(s: &ConversionSettings) -> Self {
         match s.theme {
-            AppTheme::Apple => {
+            AppTheme::Glass => {
                 let a = (s.glass_opacity.clamp(0.15, 0.95) * 255.0) as u8;
                 let rim = (0.18 + s.specular_intensity.clamp(0.0, 1.0) * 0.24) * 255.0;
                 Self {
@@ -53,7 +55,7 @@ impl ThemeColors {
                     danger: Color32::from_rgb(239, 68, 68),
                 }
             }
-            AppTheme::Sony => Self {
+            AppTheme::Slate => Self {
                 canvas: Color32::from_rgb(7, 8, 11),
                 sidebar: Color32::from_rgb(11, 13, 18),
                 surface: Color32::from_rgb(15, 18, 24),
@@ -129,10 +131,18 @@ pub struct Iv300App {
     show_ffmpeg_help: bool,
     toast: Option<(String, f64)>,
     logs: VecDeque<String>,
+
+    app_icon_tex: Option<egui::TextureHandle>,
+    tray: Option<SystemTray>,
+    hidden_to_tray: bool,
+    allow_quit: bool,
 }
 
 impl Iv300App {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        icon_rgba: Option<(Vec<u8>, u32, u32)>,
+    ) -> Self {
         let (tx, rx) = mpsc::channel();
         let settings = load_prefs();
 
@@ -150,6 +160,20 @@ impl Iv300App {
         let mut visuals = egui::Visuals::dark();
         visuals.window_rounding = Rounding::same(16.0);
         cc.egui_ctx.set_visuals(visuals);
+
+        let (app_icon_tex, tray) = match icon_rgba {
+            Some((rgba, w, h)) => {
+                let color_img = egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], &rgba);
+                let tex = cc.egui_ctx.load_texture(
+                    "iv300_app_icon",
+                    color_img,
+                    egui::TextureOptions::LINEAR,
+                );
+                let sys_tray = SystemTray::new(rgba, w, h);
+                (Some(tex), sys_tray)
+            }
+            None => (None, None),
+        };
 
         Self {
             settings,
@@ -172,6 +196,10 @@ impl Iv300App {
             show_ffmpeg_help: false,
             toast: None,
             logs,
+            app_icon_tex,
+            tray,
+            hidden_to_tray: false,
+            allow_quit: false,
         }
     }
 
@@ -568,21 +596,19 @@ impl Iv300App {
             .show(ctx, |ui| {
                 // Brand
                 ui.horizontal(|ui| {
-                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(30.0), egui::Sense::hover());
-                    ui.painter()
-                        .rect_filled(rect, Rounding::same(8.0), c.accent.linear_multiply(0.18));
-                    ui.painter()
-                        .rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0, c.border));
-                    let ctr = rect.center();
-                    ui.painter().add(egui::Shape::convex_polygon(
-                        vec![
-                            ctr + Vec2::new(-3.5, -5.5),
-                            ctr + Vec2::new(5.5, 0.0),
-                            ctr + Vec2::new(-3.5, 5.5),
-                        ],
-                        c.accent,
-                        Stroke::NONE,
-                    ));
+                    if let Some(ref tex) = self.app_icon_tex {
+                        ui.add(
+                            egui::Image::new(tex)
+                                .fit_to_exact_size(Vec2::splat(32.0))
+                                .rounding(Rounding::same(8.0)),
+                        );
+                    } else {
+                        let (rect, _) = ui.allocate_exact_size(Vec2::splat(32.0), egui::Sense::hover());
+                        ui.painter()
+                            .rect_filled(rect, Rounding::same(8.0), Color32::from_rgb(18, 72, 142));
+                        ui.painter()
+                            .rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0, c.border));
+                    }
                     ui.vertical(|ui| {
                         ui.label(RichText::new(APP_NAME).size(14.0).strong().color(c.text_primary));
                         ui.label(
@@ -1032,29 +1058,13 @@ impl Iv300App {
     fn render_video_tab(&mut self, ui: &mut egui::Ui, c: &ThemeColors) {
         let mut changed = false;
         setting_card(ui, c, |ui| {
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
-                    ui.label(RichText::new("Encoder Engine").size(13.5).strong().color(c.text_primary));
-                    ui.label(RichText::new("Hardware GPU encoding with automatic CPU fallback.").size(11.5).color(c.text_secondary));
-                });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    changed |= ui.selectable_value(&mut self.settings.encoder, EncoderMode::CpuX264, EncoderMode::CpuX264.label()).changed();
-                    changed |= ui.selectable_value(&mut self.settings.encoder, EncoderMode::HardwareAuto, EncoderMode::HardwareAuto.label()).changed();
-                });
-            });
-        });
-
-        setting_card(ui, c, |ui| {
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
-                    ui.label(RichText::new("Speed Preset").size(13.5).strong().color(c.text_primary));
-                    ui.label(RichText::new("Faster finishes sooner; Best improves compression.").size(11.5).color(c.text_secondary));
-                });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    changed |= ui.selectable_value(&mut self.settings.preset, SpeedPreset::Best, SpeedPreset::Best.label()).changed();
-                    changed |= ui.selectable_value(&mut self.settings.preset, SpeedPreset::Balanced, SpeedPreset::Balanced.label()).changed();
-                    changed |= ui.selectable_value(&mut self.settings.preset, SpeedPreset::Fast, SpeedPreset::Fast.label()).changed();
-                });
+            ui.label(RichText::new("Speed Preset").size(13.5).strong().color(c.text_primary));
+            ui.label(RichText::new("Faster finishes sooner; Quality & Archive improve compression.").size(11.5).color(c.text_secondary));
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                for p in SpeedPreset::ALL {
+                    changed |= ui.selectable_value(&mut self.settings.preset, p, p.label()).changed();
+                }
             });
         });
 
@@ -1114,6 +1124,111 @@ impl Iv300App {
         }
     }
 
+    fn render_performance_tab(&mut self, ui: &mut egui::Ui, c: &ThemeColors) {
+        let mut changed = false;
+        let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
+        let detected = match &self.ffmpeg {
+            Some(p) if !p.hw_encoders.is_empty() => p.hw_encoders.join(", "),
+            Some(_) => "CPU libx264 only".to_string(),
+            None => "FFmpeg not detected yet".to_string(),
+        };
+
+        setting_card(ui, c, |ui| {
+            ui.label(RichText::new("Detected Desktop Hardware").size(13.5).strong().color(c.text_primary));
+            ui.label(
+                RichText::new(format!("{} CPU logical threads · Encoders: {}", cores, detected))
+                    .size(11.5)
+                    .monospace()
+                    .color(c.accent),
+            );
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.label(RichText::new("Desktop GPU / CPU Backend").size(13.5).strong().color(c.text_primary));
+            ui.label(RichText::new("Choose a dedicated PC graphics encoder or multi-core CPU x264.").size(11.5).color(c.text_secondary));
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                for mode in EncoderMode::ALL {
+                    changed |= ui.selectable_value(&mut self.settings.encoder, mode, mode.label()).changed();
+                }
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.label(RichText::new("CPU Thread Limit").size(13.5).strong().color(c.text_primary));
+            ui.label(RichText::new("Leave headroom for browsing/gaming or push all cores.").size(11.5).color(c.text_secondary));
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                for limit in CpuThreadLimit::ALL {
+                    changed |= ui.selectable_value(&mut self.settings.cpu_threads, limit, limit.label()).changed();
+                }
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("GPU Hardware Decode (-hwaccel auto)").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Offloads 4K HEVC decoding from CPU to desktop GPU VRAM.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.hw_decode, "").changed();
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Background Process Priority").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Runs FFmpeg below normal priority so your PC stays responsive.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.low_priority, "").changed();
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Run in System Tray on Close (Optional)").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Hides the window to your tray instead of quitting so FFmpeg keeps converting.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.minimize_to_tray, "").changed();
+                });
+            });
+            if self.settings.minimize_to_tray {
+                ui.add_space(6.0);
+                changed |= ui
+                    .checkbox(
+                        &mut self.settings.tray_only_when_converting,
+                        "Only hide to tray while a conversion is actively running",
+                    )
+                    .changed();
+            }
+            if self.tray.is_some() {
+                ui.add_space(6.0);
+                if ui.button("Hide to System Tray Now").clicked() {
+                    self.hidden_to_tray = true;
+                    ctx_hide_request(ui.ctx());
+                }
+            } else {
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("System tray unavailable in this desktop session.")
+                        .size(11.0)
+                        .color(c.text_muted),
+                );
+            }
+        });
+
+        if changed {
+            save_prefs(&self.settings);
+        }
+    }
+
     fn render_audio_tab(&mut self, ui: &mut egui::Ui, c: &ThemeColors) {
         let mut changed = false;
         setting_card(ui, c, |ui| {
@@ -1132,8 +1247,8 @@ impl Iv300App {
                 ui.label(RichText::new("Output Codec").size(13.5).strong().color(c.text_primary));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     changed |= ui.selectable_value(&mut self.settings.audio_format, AudioFormat::Dts, AudioFormat::Dts.label()).changed();
-                    changed |= ui.selectable_value(&mut self.settings.audio_format, AudioFormat::DolbyDigitalPlus, AudioFormat::DolbyDigitalPlus.label()).changed();
-                    changed |= ui.selectable_value(&mut self.settings.audio_format, AudioFormat::DolbyDigital, AudioFormat::DolbyDigital.label()).changed();
+                    changed |= ui.selectable_value(&mut self.settings.audio_format, AudioFormat::Eac3, AudioFormat::Eac3.label()).changed();
+                    changed |= ui.selectable_value(&mut self.settings.audio_format, AudioFormat::Ac3, AudioFormat::Ac3.label()).changed();
                 });
             });
         });
@@ -1171,7 +1286,7 @@ impl Iv300App {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.label(RichText::new("Processing Mode").size(13.5).strong().color(c.text_primary));
-                    ui.label(RichText::new("Soft-mux embedded + sidecar subs, or strip for minimal size.").size(11.5).color(c.text_secondary));
+                    ui.label(RichText::new("Soft-mux embedded + sidecar subs, or burn a text subtitle into the video.").size(11.5).color(c.text_secondary));
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     changed |= ui.selectable_value(&mut self.settings.subtitle_mode, SubtitleMode::BurnIn, SubtitleMode::BurnIn.label()).changed();
@@ -1262,16 +1377,28 @@ impl Iv300App {
                 .show(ctx, |ui| {
                     ui.label(RichText::new("Theme").strong().color(c.text_primary));
                     ui.horizontal_wrapped(|ui| {
-                        for t in [AppTheme::Apple, AppTheme::Sony, AppTheme::Dark, AppTheme::Light] {
+                        for t in [AppTheme::Glass, AppTheme::Slate, AppTheme::Dark, AppTheme::Light] {
                             changed |= ui.selectable_value(&mut self.settings.theme, t, t.label()).changed();
                         }
                     });
-                    if self.settings.theme == AppTheme::Apple {
+                    if self.settings.theme == AppTheme::Glass {
                         ui.add_space(10.0);
                         ui.label(RichText::new("Glass Opacity").color(c.text_secondary));
                         changed |= ui.add(egui::Slider::new(&mut self.settings.glass_opacity, 0.15..=0.95)).changed();
                         ui.label(RichText::new("Specular Rim").color(c.text_secondary));
                         changed |= ui.add(egui::Slider::new(&mut self.settings.specular_intensity, 0.0..=1.0)).changed();
+                    }
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.add_space(8.0);
+                    ui.label(RichText::new("System Tray (Background Processing)").strong().color(c.text_primary));
+                    changed |= ui
+                        .checkbox(&mut self.settings.minimize_to_tray, "Minimize to system tray when closed")
+                        .changed();
+                    if self.settings.minimize_to_tray {
+                        changed |= ui
+                            .checkbox(&mut self.settings.tray_only_when_converting, "Only hide while converting")
+                            .changed();
                     }
                     ui.add_space(12.0);
                     if ui.button("Reset to Defaults").clicked() {
@@ -1334,7 +1461,65 @@ impl eframe::App for Iv300App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.drain_events(ctx);
 
-        // Keyboard shortcuts (1-5 switch tabs, Ctrl/Cmd+O adds files, Esc closes modals)
+        // Handle system tray menu & click actions even when the window is hidden
+        if let Some(action) = self.tray.as_ref().and_then(|t| t.poll()) {
+            match action {
+                TrayAction::Show => {
+                    self.hidden_to_tray = false;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                }
+                TrayAction::Stop => {
+                    if self.is_running {
+                        self.stop_flag.store(true, Ordering::SeqCst);
+                        self.push_log("Stop requested from system tray.");
+                    }
+                }
+                TrayAction::Quit => {
+                    self.allow_quit = true;
+                    self.hidden_to_tray = false;
+                    self.stop_flag.store(true, Ordering::SeqCst);
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            }
+        }
+
+        // Update tray tooltip with live progress
+        if let Some(ref mut tray) = self.tray {
+            let tip = if self.is_running {
+                let done = self.queue.iter().filter(|q| q.status.is_completed()).count();
+                format!(
+                    "{} — Converting {:.1}% ({}/{})",
+                    APP_NAME,
+                    self.overall_pct,
+                    done,
+                    self.queue.len()
+                )
+            } else {
+                format!("{} — Idle", APP_NAME)
+            };
+            tray.set_tooltip(&tip);
+        }
+
+        // Intercept window close if optional system tray mode is enabled
+        if ctx.input(|i| i.viewport().close_requested()) && !self.allow_quit {
+            let should_tray = self.settings.minimize_to_tray
+                && (!self.settings.tray_only_when_converting || self.is_running)
+                && self.tray.is_some();
+            if should_tray {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+                self.hidden_to_tray = true;
+                self.push_log("Window hidden to system tray — background processing continues.");
+            }
+        }
+
+        if self.hidden_to_tray || self.is_running {
+            ctx.request_repaint_after(Duration::from_millis(250));
+        }
+
+        // Keyboard shortcuts (1-6 switch tabs, Ctrl/Cmd+O adds files, Esc closes modals)
         ctx.input(|i| {
             if i.key_pressed(egui::Key::Escape) {
                 self.show_settings = false;
@@ -1346,10 +1531,12 @@ impl eframe::App for Iv300App {
                 } else if i.key_pressed(egui::Key::Num2) {
                     self.active_tab = StudioTab::Video;
                 } else if i.key_pressed(egui::Key::Num3) {
-                    self.active_tab = StudioTab::Audio;
+                    self.active_tab = StudioTab::Performance;
                 } else if i.key_pressed(egui::Key::Num4) {
-                    self.active_tab = StudioTab::Subtitles;
+                    self.active_tab = StudioTab::Audio;
                 } else if i.key_pressed(egui::Key::Num5) {
+                    self.active_tab = StudioTab::Subtitles;
+                } else if i.key_pressed(egui::Key::Num6) {
                     self.active_tab = StudioTab::Output;
                 }
             }
@@ -1443,6 +1630,7 @@ impl eframe::App for Iv300App {
                     .show(ui, |ui| match self.active_tab {
                         StudioTab::Queue => self.render_queue_tab(ctx, ui, &colors),
                         StudioTab::Video => self.render_video_tab(ui, &colors),
+                        StudioTab::Performance => self.render_performance_tab(ui, &colors),
                         StudioTab::Audio => self.render_audio_tab(ui, &colors),
                         StudioTab::Subtitles => self.render_subtitles_tab(ui, &colors),
                         StudioTab::Output => self.render_output_tab(ui, &colors),

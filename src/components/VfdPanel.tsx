@@ -128,7 +128,7 @@ export function VfdPanel({
 
   return (
     <section
-      aria-label="Sony HT-IV300 front-panel VFD display"
+      aria-label="HT-IV300 front-panel VFD display"
       className="sony-panel p-4 sm:p-5"
     >
       {/* Clean Hardware Display Strip */}

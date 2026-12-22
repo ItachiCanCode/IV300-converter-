@@ -2,7 +2,62 @@ export type PerformancePreset = 'low' | 'medium' | 'high' | 'extreme';
 
 export type GpuTier = 'unknown' | 'software' | 'integrated' | 'midrange' | 'flagship';
 
+export type DeviceClass = 'desktop' | 'mobile';
+
+export type DesktopBackend =
+  | 'auto'
+  | 'nvenc'
+  | 'qsv'
+  | 'amf'
+  | 'videotoolbox'
+  | 'vaapi'
+  | 'cpu';
+
+export type DesktopThreadCap = 'all' | '75' | '50' | '4';
+export type DesktopSpeedPreset = 'ultrafast' | 'fast' | 'balanced' | 'quality' | 'archive';
+
+export interface DesktopPerfSettings {
+  backend: DesktopBackend;
+  threadCap: DesktopThreadCap;
+  speedPreset: DesktopSpeedPreset;
+  hwDecode: boolean;
+  lowPriority: boolean;
+}
+
+export type MobileEncoder = 'mediacodec' | 'hybrid' | 'software';
+export type ThermalGuardMode = 'strict' | 'balanced' | 'off';
+export type BatteryPolicy = 'charging' | 'pause30' | 'allow';
+export type MobileCoreCap = 'eco' | 'balanced' | 'full';
+export type MobileBitrateTier = 'battery' | 'balanced' | 'quality';
+
+export interface MobilePerfSettings {
+  encoder: MobileEncoder;
+  thermalGuard: ThermalGuardMode;
+  batteryPolicy: BatteryPolicy;
+  coreCap: MobileCoreCap;
+  bitrateTier: MobileBitrateTier;
+  pauseScreenOff: boolean;
+}
+
+export const DEFAULT_DESKTOP_PERF: DesktopPerfSettings = {
+  backend: 'auto',
+  threadCap: 'all',
+  speedPreset: 'balanced',
+  hwDecode: true,
+  lowPriority: false,
+};
+
+export const DEFAULT_MOBILE_PERF: MobilePerfSettings = {
+  encoder: 'mediacodec',
+  thermalGuard: 'balanced',
+  batteryPolicy: 'pause30',
+  coreCap: 'balanced',
+  bitrateTier: 'balanced',
+  pauseScreenOff: false,
+};
+
 export interface DetectedHardwareProfile {
+  deviceClass: DeviceClass;
   cpuCores: number | null;
   deviceMemoryGb: number | null;
   dpr: number;
@@ -12,6 +67,19 @@ export interface DetectedHardwareProfile {
   lowPowerSignal: boolean;
   prefersReducedMotion: boolean;
   restricted: boolean;
+}
+
+export function detectDeviceClass(): DeviceClass {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return 'desktop';
+  }
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const coarsePointer = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  const mobileUa = /android|iphone|ipad|ipod|mobile|tablet/.test(ua);
+  if (mobileUa || (coarsePointer && window.innerWidth <= 1024)) {
+    return 'mobile';
+  }
+  return 'desktop';
 }
 
 export interface PresetRuntimeConfig {
@@ -197,6 +265,7 @@ function probeWebGlRenderer(): { renderer: string; tier: GpuTier } {
 export async function detectBrowserHardware(): Promise<DetectedHardwareProfile> {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return {
+      deviceClass: 'desktop',
       cpuCores: null,
       deviceMemoryGb: null,
       dpr: 1,
@@ -285,6 +354,7 @@ export async function detectBrowserHardware(): Promise<DetectedHardwareProfile> 
   const restricted = cpuCores === null && deviceMemoryGb === null && tier === 'unknown';
 
   return {
+    deviceClass: detectDeviceClass(),
     cpuCores,
     deviceMemoryGb,
     dpr,

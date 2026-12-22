@@ -102,6 +102,17 @@ class MainActivity : AppCompatActivity() {
         startConversionWorkNow()
     }
 
+    private val startupPermsLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val denied = results.filterValues { !it }.keys
+        if (denied.isNotEmpty()) {
+            ConversionSessionStore.appendLog("[PERMS] Some permissions declined: ${denied.joinToString()}")
+        } else {
+            ConversionSessionStore.appendLog("[PERMS] Media & notification permissions granted.")
+        }
+    }
+
     private val pickVideosLauncher = registerForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
@@ -243,8 +254,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Off-main-thread startup hydration: loads persisted DataStore settings, triggers
-     * first-launch OnboardingActivity if not yet completed, and probes device hardware specs
+     * Off-main-thread startup hydration: loads persisted DataStore settings, requests
+     * required media/notification permissions once on first launch (keeping Google account
+     * sign-in strictly optional inside Settings), and probes device hardware specs
      * asynchronously so onCreate() never drops a single frame on 120Hz OLED displays.
      */
     private fun hydrateAsyncStartup() {
@@ -257,9 +269,8 @@ class MainActivity : AppCompatActivity() {
             ConversionSessionStore.updateConfig { persisted.config }
             isHydratingConfig = false
 
-            if (!persisted.onboardingCompleted) {
-                startActivity(Intent(this@MainActivity, OnboardingActivity::class.java))
-            }
+            // Launch straight into the main converter; ask for runtime permissions once
+            requestStartupPermissionsIfNeeded()
 
             // Detect device RAM, CPU, Storage, GPU/SoC on Dispatchers.Default (zero UI lag)
             val report = HardwareOptimizer.detectHardware(applicationContext, activeDisplayHz)
@@ -697,7 +708,7 @@ class MainActivity : AppCompatActivity() {
             custLight.visibility = if (c.themeMode == AppThemeMode.LIGHT) View.VISIBLE else View.GONE
 
             // Sony
-            tvSonyWaveLabel.text = "XMB Ambient Wave Intensity: ${c.sonyWaveIntensity}%"
+            tvSonyWaveLabel.text = "Ambient Wave Intensity: ${c.sonyWaveIntensity}%"
             seekSonyWave.progress = (c.sonyWaveIntensity - 10).coerceIn(0, 90)
             setSeg(btnSonyBlue, c.sonyAccentIndex == 0)
             setSeg(btnSonyPulse, c.sonyAccentIndex == 1)
@@ -783,7 +794,7 @@ class MainActivity : AppCompatActivity() {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 val pct = 10 + p
-                tvSonyWaveLabel.text = "XMB Ambient Wave Intensity: $pct%"
+                tvSonyWaveLabel.text = "Ambient Wave Intensity: $pct%"
                 updateAndPersistConfig { it.copy(sonyWaveIntensity = pct) }
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
@@ -1033,7 +1044,7 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<MaterialButton>(R.id.btnTestSfx).setOnClickListener { btn ->
             pulseTap(btn)
             if (!sfx.enabled) {
-                Toast.makeText(this, "Enable PS5 Sound Effects first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Enable UI Sound Effects first", Toast.LENGTH_SHORT).show()
             } else {
                 sfx.play(Ps5SfxEvent.STARTUP)
             }
@@ -1730,6 +1741,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun requestStartupPermissionsIfNeeded() {
+        val sp = getSharedPreferences("iv300_startup_prefs", MODE_PRIVATE)
+        if (sp.getBoolean("perms_prompted_once", false)) return
+
+        val missing = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                missing.add(Manifest.permission.READ_MEDIA_VIDEO)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                missing.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                missing.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+        }
+
+        if (missing.isEmpty()) {
+            sp.edit().putBoolean("perms_prompted_once", true).apply()
+            return
+        }
+        if (!isFinishing && !isDestroyed) {
+            sp.edit().putBoolean("perms_prompted_once", true).apply()
+            startupPermsLauncher.launch(missing.toTypedArray())
+        }
+    }
+
     private fun requestNotifAndStart() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -1752,7 +1797,7 @@ class MainActivity : AppCompatActivity() {
             appendLine("TERMS OF USE")
             appendLine("• You are responsible for having legal rights to convert your media files.")
             appendLine("• Keep backups of original videos before converting or deleting them.")
-            appendLine("• Sony and HT-IV300 are trademarks of Sony Corporation; Plex is a trademark of Plex, Inc.")
+            appendLine("• Independent open-source project; not affiliated with or endorsed by any hardware or media-server vendor.")
             appendLine()
             appendLine("PRIVACY POLICY")
             appendLine("• 100% local video processing — files never leave your device.")

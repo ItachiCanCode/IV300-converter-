@@ -15,8 +15,8 @@ pub const SUBTITLE_EXTENSIONS: &[&str] = &["srt", "ass", "ssa", "vtt"];
 #[serde(rename_all = "lowercase")]
 pub enum AppTheme {
     #[default]
-    Apple,
-    Sony,
+    Glass,
+    Slate,
     Dark,
     Light,
 }
@@ -24,8 +24,8 @@ pub enum AppTheme {
 impl AppTheme {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Apple => "Apple Liquid Glass",
-            Self::Sony => "Sony Cinema Slate",
+            Self::Glass => "Liquid Glass",
+            Self::Slate => "Cinema Slate",
             Self::Dark => "Pure OLED Dark",
             Self::Light => "Daylight",
         }
@@ -37,15 +37,17 @@ pub enum StudioTab {
     #[default]
     Queue,
     Video,
+    Performance,
     Audio,
     Subtitles,
     Output,
 }
 
 impl StudioTab {
-    pub const ALL: [StudioTab; 5] = [
+    pub const ALL: [StudioTab; 6] = [
         StudioTab::Queue,
         StudioTab::Video,
+        StudioTab::Performance,
         StudioTab::Audio,
         StudioTab::Subtitles,
         StudioTab::Output,
@@ -55,6 +57,7 @@ impl StudioTab {
         match self {
             Self::Queue => "Queue",
             Self::Video => "Video",
+            Self::Performance => "PC Perf",
             Self::Audio => "Audio",
             Self::Subtitles => "Subtitles",
             Self::Output => "Output",
@@ -65,6 +68,7 @@ impl StudioTab {
         match self {
             Self::Queue => "Conversion Queue",
             Self::Video => "Video Encoding",
+            Self::Performance => "Desktop CPU & GPU Performance",
             Self::Audio => "Audio & Surround",
             Self::Subtitles => "Subtitles",
             Self::Output => "Output & Library",
@@ -73,11 +77,12 @@ impl StudioTab {
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::Queue => "Add movies or folders to convert for Sony HT-IV300 USB playback.",
+            Self::Queue => "Add movies or folders to convert for HT-IV300 USB playback.",
             Self::Video => "H.264 High@L4.1 encoding tuned for smooth hardware playback.",
-            Self::Audio => "Dolby Digital, DD+, and DTS 5.1 output with stereo upmix.",
+            Self::Performance => "Tune desktop GPU backend, CPU thread cap, hardware decode, and priority.",
+            Self::Audio => "Surround 5.1 AC-3, E-AC-3, and DTS output with stereo upmix.",
             Self::Subtitles => "Soft-mux embedded and sidecar subtitles or burn in a track.",
-            Self::Output => "Choose destination folders and Plex library naming.",
+            Self::Output => "Choose destination folders and media library naming.",
         }
     }
 
@@ -85,9 +90,10 @@ impl StudioTab {
         match self {
             Self::Queue => "1",
             Self::Video => "2",
-            Self::Audio => "3",
-            Self::Subtitles => "4",
-            Self::Output => "5",
+            Self::Performance => "3",
+            Self::Audio => "4",
+            Self::Subtitles => "5",
+            Self::Output => "6",
         }
     }
 }
@@ -96,56 +102,133 @@ impl StudioTab {
 pub enum EncoderMode {
     #[default]
     HardwareAuto,
+    Nvenc,
+    QuickSync,
+    Amf,
+    VideoToolbox,
+    Vaapi,
     CpuX264,
 }
 
 impl EncoderMode {
+    pub const ALL: [EncoderMode; 7] = [
+        Self::HardwareAuto,
+        Self::Nvenc,
+        Self::QuickSync,
+        Self::Amf,
+        Self::VideoToolbox,
+        Self::Vaapi,
+        Self::CpuX264,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
-            Self::HardwareAuto => "Hardware Auto",
+            Self::HardwareAuto => "Auto (Best GPU)",
+            Self::Nvenc => "NVENC (Discrete)",
+            Self::QuickSync => "QuickSync (iGPU)",
+            Self::Amf => "AMF (AMD GPU)",
+            Self::VideoToolbox => "VideoToolbox",
+            Self::Vaapi => "VAAPI (Linux)",
             Self::CpuX264 => "CPU x264",
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum CpuThreadLimit {
+    #[default]
+    Auto,
+    ThreeQuarter,
+    Half,
+    Four,
+}
+
+impl CpuThreadLimit {
+    pub const ALL: [CpuThreadLimit; 4] = [
+        Self::Auto,
+        Self::ThreeQuarter,
+        Self::Half,
+        Self::Four,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Auto => "All Cores",
+            Self::ThreeQuarter => "75% Cores",
+            Self::Half => "50% (Quiet)",
+            Self::Four => "4 Threads",
+        }
+    }
+
+    pub fn ffmpeg_threads(self) -> Option<usize> {
+        let cores = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(4);
+        match self {
+            Self::Auto => None,
+            Self::ThreeQuarter => Some(((cores * 3) / 4).max(1)),
+            Self::Half => Some((cores / 2).max(1)),
+            Self::Four => Some(4.min(cores).max(1)),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum SpeedPreset {
+    UltraFast,
     Fast,
     #[default]
     Balanced,
-    Best,
+    Quality,
+    Archive,
 }
 
 impl SpeedPreset {
+    pub const ALL: [SpeedPreset; 5] = [
+        Self::UltraFast,
+        Self::Fast,
+        Self::Balanced,
+        Self::Quality,
+        Self::Archive,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
+            Self::UltraFast => "UltraFast",
             Self::Fast => "Fast",
             Self::Balanced => "Balanced",
-            Self::Best => "Best",
+            Self::Quality => "Quality",
+            Self::Archive => "Archive",
         }
     }
 
     pub fn x264_name(self) -> &'static str {
         match self {
+            Self::UltraFast => "superfast",
             Self::Fast => "veryfast",
             Self::Balanced => "medium",
-            Self::Best => "slow",
+            Self::Quality => "slow",
+            Self::Archive => "slower",
         }
     }
 
     pub fn nvenc_name(self) -> &'static str {
         match self {
+            Self::UltraFast => "p1",
             Self::Fast => "p2",
             Self::Balanced => "p4",
-            Self::Best => "p6",
+            Self::Quality => "p6",
+            Self::Archive => "p7",
         }
     }
 
     pub fn factor(self) -> f64 {
         match self {
-            Self::Fast => 1.15,
+            Self::UltraFast => 1.25,
+            Self::Fast => 1.12,
             Self::Balanced => 1.0,
-            Self::Best => 0.94,
+            Self::Quality => 0.94,
+            Self::Archive => 0.88,
         }
     }
 }
@@ -187,24 +270,24 @@ impl AudioMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum AudioFormat {
     #[default]
-    DolbyDigital,
-    DolbyDigitalPlus,
+    Ac3,
+    Eac3,
     Dts,
 }
 
 impl AudioFormat {
     pub fn label(self) -> &'static str {
         match self {
-            Self::DolbyDigital => "Dolby Digital",
-            Self::DolbyDigitalPlus => "DD+ (EAC3)",
+            Self::Ac3 => "AC-3 5.1",
+            Self::Eac3 => "E-AC-3 (DD+)",
             Self::Dts => "DTS 5.1",
         }
     }
 
     pub fn ffmpeg_codec(self) -> &'static str {
         match self {
-            Self::DolbyDigital => "ac3",
-            Self::DolbyDigitalPlus => "eac3",
+            Self::Ac3 => "ac3",
+            Self::Eac3 => "eac3",
             Self::Dts => "dca",
         }
     }
@@ -229,10 +312,10 @@ impl AudioBitrate {
         match (format, self) {
             (AudioFormat::Dts, Self::Maximum) => 1_509_000.0,
             (AudioFormat::Dts, Self::Standard) => 768_000.0,
-            (AudioFormat::DolbyDigitalPlus, Self::Maximum) => 640_000.0,
-            (AudioFormat::DolbyDigitalPlus, Self::Standard) => 384_000.0,
-            (AudioFormat::DolbyDigital, Self::Maximum) => 640_000.0,
-            (AudioFormat::DolbyDigital, Self::Standard) => 448_000.0,
+            (AudioFormat::Eac3, Self::Maximum) => 640_000.0,
+            (AudioFormat::Eac3, Self::Standard) => 384_000.0,
+            (AudioFormat::Ac3, Self::Maximum) => 640_000.0,
+            (AudioFormat::Ac3, Self::Standard) => 448_000.0,
         }
     }
 
@@ -240,10 +323,10 @@ impl AudioBitrate {
         match (format, self) {
             (AudioFormat::Dts, Self::Maximum) => "1509k",
             (AudioFormat::Dts, Self::Standard) => "768k",
-            (AudioFormat::DolbyDigitalPlus, Self::Maximum) => "640k",
-            (AudioFormat::DolbyDigitalPlus, Self::Standard) => "384k",
-            (AudioFormat::DolbyDigital, Self::Maximum) => "640k",
-            (AudioFormat::DolbyDigital, Self::Standard) => "448k",
+            (AudioFormat::Eac3, Self::Maximum) => "640k",
+            (AudioFormat::Eac3, Self::Standard) => "384k",
+            (AudioFormat::Ac3, Self::Maximum) => "640k",
+            (AudioFormat::Ac3, Self::Standard) => "448k",
         }
     }
 }
@@ -273,6 +356,13 @@ pub struct ConversionSettings {
     pub scale_mode: ScaleMode,
     pub tonemap_hdr: bool,
 
+    // Desktop-specific PC CPU/GPU & tray behavior
+    pub cpu_threads: CpuThreadLimit,
+    pub hw_decode: bool,
+    pub low_priority: bool,
+    pub minimize_to_tray: bool,
+    pub tray_only_when_converting: bool,
+
     pub audio_mode: AudioMode,
     pub audio_format: AudioFormat,
     pub audio_bitrate: AudioBitrate,
@@ -298,8 +388,13 @@ impl Default for ConversionSettings {
             quality: 20,
             scale_mode: ScaleMode::Max1080p,
             tonemap_hdr: true,
+            cpu_threads: CpuThreadLimit::Auto,
+            hw_decode: true,
+            low_priority: false,
+            minimize_to_tray: false,
+            tray_only_when_converting: true,
             audio_mode: AudioMode::Convert,
-            audio_format: AudioFormat::DolbyDigital,
+            audio_format: AudioFormat::Ac3,
             audio_bitrate: AudioBitrate::Standard,
             upmix_stereo: false,
             track_mode_overrides: BTreeMap::new(),
@@ -307,7 +402,7 @@ impl Default for ConversionSettings {
             burn_source: "auto".to_string(),
             save_to_dir: String::new(),
             plex_layout: true,
-            theme: AppTheme::Apple,
+            theme: AppTheme::Glass,
             glass_opacity: 0.42,
             specular_intensity: 0.82,
         }
@@ -335,22 +430,6 @@ pub struct AudioStreamInfo {
     pub channels: u32,
     pub language: String,
     pub title: String,
-}
-
-impl AudioStreamInfo {
-    pub fn display_label(&self) -> String {
-        let mut parts = vec![format!("#{} {}", self.audio_index + 1, self.codec_name.to_uppercase())];
-        if self.channels > 0 {
-            parts.push(format!("{}ch", self.channels));
-        }
-        if !self.language.is_empty() {
-            parts.push(self.language.to_uppercase());
-        }
-        if !self.title.is_empty() {
-            parts.push(self.title.clone());
-        }
-        parts.join(" · ")
-    }
 }
 
 #[derive(Debug, Clone, Default)]

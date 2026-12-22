@@ -26,9 +26,9 @@
   /* Exclusive Apple Liquid Glass tokens */
   --glass-opacity: 0.42;
   --glass-surface-rgb: 18, 22, 34;
-  --glass-blur: 24px;
-  --glass-saturate: 180%;
-  --glass-backdrop-filter: blur(24px) saturate(180%);
+  --glass-blur: 18px;
+  --glass-saturate: 165%;
+  --glass-backdrop-filter: blur(18px) saturate(165%);
   --specular-intensity: 0.82;
   --specular-rim-top: 0.42;
   --specular-rim-bottom: 0.14;
@@ -414,18 +414,81 @@ input[type="range"].sony-slider::-moz-range-thumb {
   letter-spacing: -0.025em;
 }
 
+/* GPU-composited hero glow: blur is rasterized ONCE on ::before, only opacity animates */
+@keyframes hero-glow-opacity {
+  0%, 100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
 .hero-stroke-text {
-  background: linear-gradient(180deg, #9AD0FF 0%, #2997FF 100%);
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(180deg, #CBE8FF 0%, #2997FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  isolation: isolate;
+}
+
+.hero-stroke-text::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: rgba(41, 151, 255, 0.01);
+  text-shadow:
+    0 0 18px rgba(154, 208, 255, 0.72),
+    0 0 42px rgba(41, 151, 255, 0.58),
+    0 0 78px rgba(41, 151, 255, 0.34);
+  will-change: opacity;
+  animation: hero-glow-opacity 4.5s ease-in-out infinite;
 }
 
 .apple-headline-ink {
-  background: linear-gradient(180deg, #FFFFFF 0%, rgba(245, 245, 247, 0.78) 100%);
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(180deg, #FFFFFF 0%, rgba(235, 244, 255, 0.92) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  isolation: isolate;
+}
+
+.apple-headline-ink::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.01);
+  text-shadow:
+    0 0 14px rgba(255, 255, 255, 0.45),
+    0 0 32px rgba(154, 208, 255, 0.28);
+}
+
+/* Skip offscreen layout & paint for heavy below-the-fold bands */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: 10px;
+    --glass-backdrop-filter: blur(10px) saturate(140%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stroke-text::before {
+    animation: none;
+    opacity: 0.78;
+  }
 }
 
 

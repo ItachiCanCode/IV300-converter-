@@ -39,9 +39,9 @@ const APK_TABS: readonly {
   Icon: typeof XmbVideoIcon;
 }[] = [
   { id: 'Video', title: 'Video', subtitle: 'Encoder & 1080p Settings', Icon: XmbVideoIcon },
-  { id: 'Audio', title: 'Audio', subtitle: 'Dolby & AAC Settings', Icon: XmbAudioIcon },
+  { id: 'Audio', title: 'Audio', subtitle: 'Surround & AAC Settings', Icon: XmbAudioIcon },
   { id: 'Subtitles', title: 'Subtitles', subtitle: 'Track & Embed Policy', Icon: XmbSubtitlesIcon },
-  { id: 'Output', title: 'Output', subtitle: 'Plex & USB Destination', Icon: XmbOutputIcon },
+  { id: 'Output', title: 'Output', subtitle: 'Library & USB Destination', Icon: XmbOutputIcon },
 ];
 
 function formatFileSize(bytes: number): string {
@@ -567,10 +567,12 @@ const ApkFluidSegmentRow = memo(function ApkFluidSegmentRow<T extends string>({
   options,
   value,
   onChange,
+  labelMap,
 }: {
   options: readonly T[];
   value: T;
   onChange: (next: T) => void;
+  labelMap?: Partial<Record<T, string>>;
 }) {
   const id = useId();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -620,7 +622,7 @@ const ApkFluidSegmentRow = memo(function ApkFluidSegmentRow<T extends string>({
                 }}
               />
             )}
-            <span className="relative z-10">{opt}</span>
+            <span className="relative z-10">{labelMap?.[opt] ?? opt}</span>
           </motion.button>
         );
       })}
@@ -630,6 +632,7 @@ const ApkFluidSegmentRow = memo(function ApkFluidSegmentRow<T extends string>({
   options: readonly T[];
   value: T;
   onChange: (next: T) => void;
+  labelMap?: Partial<Record<T, string>>;
 }) => React.ReactElement;
 
 /**
@@ -1204,8 +1207,13 @@ export function AndroidApkPreview({
         </div>
 
         <div className="min-h-[52px] flex items-center justify-between gap-2">
-          <span className="text-[12px] font-medium tracking-[0.14em] uppercase theme-text-primary">
-            IV300 CONVERTER
+          <span className="inline-flex items-center gap-2 text-[12px] font-medium tracking-[0.14em] uppercase theme-text-primary">
+            <img
+              src="./icon-rounded.png"
+              alt="IV300 Converter"
+              className="w-6 h-6 rounded-[6px] ring-1 ring-white/15 shrink-0"
+            />
+            <span>IV300 CONVERTER</span>
           </span>
           {/* Unobstructed 48x48px/dp Touch Target clear of system top edge */}
           <motion.button
@@ -1291,7 +1299,7 @@ export function AndroidApkPreview({
         <div
           ref={xmbBarRef}
           role="tablist"
-          aria-label="Android APK XMB categories"
+          aria-label="Android app categories"
           onPointerMove={handleDockPointerMove}
           onPointerDown={handleDockPointerDown}
           onPointerUp={handleDockPointerUp}
@@ -1902,12 +1910,12 @@ export function AndroidApkPreview({
                       }}
                       className="accent-[var(--accent-color)]"
                     />
-                    PS5 Sound Effects (UI SFX)
+                    UI Sound Effects (SFX)
                   </label>
                   <button
                     type="button"
                     disabled={!sfxOn}
-                    title={sfxOn ? 'Play PS5 startup chime' : 'Enable PS5 Sound Effects first'}
+                    title={sfxOn ? 'Play startup chime' : 'Enable UI Sound Effects first'}
                     onClick={() => {
                       if (sfxOn) void playPs5Sound('startup');
                     }}
@@ -1967,6 +1975,7 @@ export function AndroidApkPreview({
                     options={['SNAPDRAGON QTI', 'COMPAT AVC'] as const}
                     value={encoderMode}
                     onChange={setEncoderMode}
+                    labelMap={{ 'SNAPDRAGON QTI': 'SoC Hardware', 'COMPAT AVC': 'Compat AVC' }}
                   />
                 </div>
               </div>
@@ -2037,9 +2046,13 @@ export function AndroidApkPreview({
             style={{ backgroundColor: 'var(--app-canvas)' }}
           >
             <div className="space-y-3 pt-6">
-              <div className="w-12 h-[2px] mx-auto" style={{ backgroundColor: 'var(--accent-color)' }} />
+              <img
+                src="./icon-rounded.png"
+                alt="IV300 Converter"
+                className="w-14 h-14 mx-auto rounded-[14px] shadow-md ring-1 ring-white/15"
+              />
               <div className="text-center font-mono text-[9.5px] tracking-[0.18em] theme-text-secondary">
-                SONY HT-IV300 · ANDROID 17
+                HT-IV300 · ANDROID 17
               </div>
               <div className="text-center text-[22px] font-light tracking-[0.04em] theme-text-primary leading-tight">
                 Welcome to IV300 Converter
@@ -2054,7 +2067,7 @@ export function AndroidApkPreview({
                     01 · ZERO-LAG HARDWARE ENGINE
                   </div>
                   <p className="text-[10.5px] theme-text-secondary mt-1 leading-relaxed">
-                    Qualcomm QTI hardware encoding, WorkManager background queues, and pooled buffers convert 4K HDR videos rapidly.
+                    SoC hardware encoding (MediaCodec), WorkManager background queues, and pooled buffers convert 4K HDR videos rapidly.
                   </p>
                 </div>
                 <div className="sony-panel p-3">
@@ -2062,7 +2075,7 @@ export function AndroidApkPreview({
                     02 · THEMES &amp; PERFORMANCE PRESETS
                   </div>
                   <p className="text-[10.5px] theme-text-secondary mt-1 leading-relaxed">
-                    Choose Sony, Apple Liquid Glass, Dark OLED, or Light daylight themes with hardware-recommended CPU/GPU performance presets.
+                    Choose Cinema Slate, Liquid Glass, Dark OLED, or Light daylight themes with separate PC and mobile performance profiles.
                   </p>
                 </div>
                 <div className="sony-panel p-3 space-y-2">

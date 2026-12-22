@@ -17,6 +17,8 @@ use std::os::windows::process::CommandExt;
 
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+#[cfg(target_os = "windows")]
+const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
 
 #[derive(Debug, Clone)]
 pub struct FfmpegPair {
@@ -58,12 +60,22 @@ pub enum WorkerEvent {
     FfmpegDetected(Option<FfmpegPair>),
 }
 
-fn configure_cmd(cmd: &mut Command) {
+fn configure_cmd_prio(cmd: &mut Command, low_priority: bool) {
     cmd.stdin(Stdio::null());
     #[cfg(target_os = "windows")]
     {
-        cmd.creation_flags(CREATE_NO_WINDOW);
+        let mut flags = CREATE_NO_WINDOW;
+        if low_priority {
+            flags |= BELOW_NORMAL_PRIORITY_CLASS;
+        }
+        cmd.creation_flags(flags);
     }
+    #[cfg(not(target_os = "windows"))]
+    let _ = low_priority;
+}
+
+fn configure_cmd(cmd: &mut Command) {
+    configure_cmd_prio(cmd, false);
 }
 
 fn which_binary(name: &str) -> Option<PathBuf> {
@@ -358,7 +370,53 @@ pub fn probe_media(ffprobe: &Path, path: &Path) -> Option<MediaInfo> {
     Some(info)
 }
 
-fn build_video_filter(info: &MediaInfo, settings: &ConversionSettings) -> String {
+fn escape_ffmpeg_filter_path(path: &Path) -> String {
+    let raw = path.to_string_lossy();
+    let mut out = String::with_capacity(raw.len() + 16);
+    for ch in raw.chars() {
+        match ch {
+            '\\' => out.push('/'),
+            ':' => out.push_str("\\:"),
+            '\'' => out.push_str("'\\\\\\''"),
+            '[' => out.push_str("\\["),
+            ']' => out.push_str("\\]"),
+            ',' => out.push_str("\\,"),
+            ';' => out.push_str("\\;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn build_burn_in_filter(
+    item: &QueueItem,
+    info: &MediaInfo,
+    settings: &ConversionSettings,
+) -> Option<String> {
+    if settings.subtitle_mode != SubtitleMode::BurnIn {
+        return None;
+    }
+
+    // Prefer matching external text subtitle (SRT/ASS/SSA/VTT) if present
+    if let Some(ext) = item.external_subs.first() {
+        let escaped = escape_ffmpeg_filter_path(&ext.path);
+        return Some(format!("subtitles='{}'", escaped));
+    }
+
+    // Otherwise burn the first embedded text subtitle track
+    if let Some(sub) = info.subtitle_streams.iter().find(|s| !s.is_image_based) {
+        let escaped = escape_ffmpeg_filter_path(&item.path);
+        return Some(format!("subtitles='{}':si={}", escaped, sub.sub_index));
+    }
+
+    None
+}
+
+fn build_video_filter(
+    item: &QueueItem,
+    info: &MediaInfo,
+    settings: &ConversionSettings,
+) -> (String, bool) {
     let mut filters = Vec::new();
     let (tw, th, needs_scale) = compute_target_dimensions(
         info.width.max(2),
@@ -373,148 +431,148 @@ fn build_video_filter(info: &MediaInfo, settings: &ConversionSettings) -> String
     if needs_scale || settings.scale_mode == ScaleMode::Always1080p {
         filters.push(format!("scale={}:{}:flags=lanczos", tw, th));
     }
+    let burned = if let Some(sub_filter) = build_burn_in_filter(item, info, settings) {
+        filters.push(sub_filter);
+        true
+    } else {
+        false
+    };
     filters.push("format=yuv420p".to_string());
-    filters.join(",")
+    (filters.join(","), burned)
 }
 
 fn encoder_chain(pair: &FfmpegPair, settings: &ConversionSettings) -> Vec<(&'static str, Vec<String>)> {
     let q = settings.quality.clamp(14, 30).to_string();
+    let avail = &pair.hw_encoders;
     let mut chain = Vec::new();
 
-    if settings.encoder == EncoderMode::HardwareAuto {
-        let avail = &pair.hw_encoders;
-        if avail.iter().any(|e| e == "h264_nvenc") {
-            chain.push((
-                "NVENC",
-                vec![
-                    "-c:v".into(),
-                    "h264_nvenc".into(),
-                    "-preset".into(),
-                    settings.preset.nvenc_name().into(),
-                    "-profile:v".into(),
-                    "high".into(),
-                    "-level:v".into(),
-                    "4.1".into(),
-                    "-rc".into(),
-                    "vbr".into(),
-                    "-cq".into(),
-                    q.clone(),
-                    "-b:v".into(),
-                    "0".into(),
-                ],
-            ));
-        }
-        if avail.iter().any(|e| e == "h264_qsv") {
-            chain.push((
-                "QSV",
-                vec![
-                    "-c:v".into(),
-                    "h264_qsv".into(),
-                    "-profile:v".into(),
-                    "high".into(),
-                    "-level".into(),
-                    "4.1".into(),
-                    "-global_quality".into(),
-                    q.clone(),
-                ],
-            ));
-        }
-        if avail.iter().any(|e| e == "h264_amf") {
-            chain.push((
-                "AMF",
-                vec![
-                    "-c:v".into(),
-                    "h264_amf".into(),
-                    "-quality".into(),
-                    "balanced".into(),
-                    "-profile:v".into(),
-                    "high".into(),
-                    "-level".into(),
-                    "4.1".into(),
-                    "-qp_i".into(),
-                    q.clone(),
-                    "-qp_p".into(),
-                    q.clone(),
-                ],
-            ));
-        }
-        if avail.iter().any(|e| e == "h264_videotoolbox") {
-            chain.push((
-                "VideoToolbox",
-                vec![
-                    "-c:v".into(),
-                    "h264_videotoolbox".into(),
-                    "-profile:v".into(),
-                    "high".into(),
-                    "-level".into(),
-                    "4.1".into(),
-                    "-b:v".into(),
-                    "6M".into(),
-                ],
-            ));
-        }
-        if avail.iter().any(|e| e == "h264_mf") {
-            chain.push((
-                "MediaFoundation",
-                vec![
-                    "-c:v".into(),
-                    "h264_mf".into(),
-                    "-b:v".into(),
-                    "6M".into(),
-                ],
-            ));
-        }
+    let wants = |target: EncoderMode, codec: &str| {
+        (settings.encoder == EncoderMode::HardwareAuto || settings.encoder == target)
+            && avail.iter().any(|e| e == codec)
+    };
+
+    if wants(EncoderMode::Nvenc, "h264_nvenc") {
+        chain.push((
+            "NVENC",
+            vec![
+                "-c:v".into(), "h264_nvenc".into(),
+                "-preset".into(), settings.preset.nvenc_name().into(),
+                "-profile:v".into(), "high".into(),
+                "-level:v".into(), "4.1".into(),
+                "-rc".into(), "vbr".into(),
+                "-cq".into(), q.clone(),
+                "-b:v".into(), "0".into(),
+            ],
+        ));
+    }
+    if wants(EncoderMode::QuickSync, "h264_qsv") {
+        chain.push((
+            "QSV",
+            vec![
+                "-c:v".into(), "h264_qsv".into(),
+                "-profile:v".into(), "high".into(),
+                "-level".into(), "4.1".into(),
+                "-global_quality".into(), q.clone(),
+            ],
+        ));
+    }
+    if wants(EncoderMode::Amf, "h264_amf") {
+        chain.push((
+            "AMF",
+            vec![
+                "-c:v".into(), "h264_amf".into(),
+                "-quality".into(), "balanced".into(),
+                "-profile:v".into(), "high".into(),
+                "-level".into(), "4.1".into(),
+                "-qp_i".into(), q.clone(),
+                "-qp_p".into(), q.clone(),
+            ],
+        ));
+    }
+    if wants(EncoderMode::VideoToolbox, "h264_videotoolbox") {
+        chain.push((
+            "VideoToolbox",
+            vec![
+                "-c:v".into(), "h264_videotoolbox".into(),
+                "-profile:v".into(), "high".into(),
+                "-level".into(), "4.1".into(),
+                "-b:v".into(), "6M".into(),
+            ],
+        ));
+    }
+    if wants(EncoderMode::Vaapi, "h264_vaapi") {
+        chain.push((
+            "VAAPI",
+            vec![
+                "-c:v".into(), "h264_vaapi".into(),
+                "-profile:v".into(), "high".into(),
+                "-level".into(), "4.1".into(),
+                "-qp".into(), q.clone(),
+            ],
+        ));
+    }
+    if settings.encoder == EncoderMode::HardwareAuto && avail.iter().any(|e| e == "h264_mf") {
+        chain.push((
+            "MediaFoundation",
+            vec![
+                "-c:v".into(), "h264_mf".into(),
+                "-b:v".into(), "6M".into(),
+            ],
+        ));
     }
 
     chain.push((
         "CPU x264",
         vec![
-            "-c:v".into(),
-            "libx264".into(),
-            "-preset".into(),
-            settings.preset.x264_name().into(),
-            "-crf".into(),
-            q,
-            "-profile:v".into(),
-            "high".into(),
-            "-level:v".into(),
-            "4.1".into(),
-            "-pix_fmt".into(),
-            "yuv420p".into(),
+            "-c:v".into(), "libx264".into(),
+            "-preset".into(), settings.preset.x264_name().into(),
+            "-crf".into(), q,
+            "-profile:v".into(), "high".into(),
+            "-level:v".into(), "4.1".into(),
+            "-pix_fmt".into(), "yuv420p".into(),
         ],
     ));
     chain
 }
 
 pub fn pipeline_preview(pair: Option<&FfmpegPair>, settings: &ConversionSettings) -> (String, String) {
-    let primary = if settings.encoder == EncoderMode::HardwareAuto {
-        if let Some(p) = pair {
-            if let Some(first) = p.hw_encoders.first() {
-                format!("{} · CQ {} · High@L4.1", first, settings.quality)
+    let threads = settings
+        .cpu_threads
+        .ffmpeg_threads()
+        .map(|t| format!("{} threads", t))
+        .unwrap_or_else(|| "all cores".to_string());
+    let primary = match settings.encoder {
+        EncoderMode::HardwareAuto => {
+            if let Some(p) = pair {
+                if let Some(first) = p.hw_encoders.first() {
+                    format!("{} · CQ {} · {}", first, settings.quality, threads)
+                } else {
+                    format!("libx264 · {} · CRF {} · {}", settings.preset.x264_name(), settings.quality, threads)
+                }
             } else {
-                format!("libx264 · {} · CRF {}", settings.preset.x264_name(), settings.quality)
+                format!("Auto GPU -> CPU x264 · CQ {} · {}", settings.quality, threads)
             }
-        } else {
-            format!("Hardware Auto -> CPU x264 fallback · CQ {}", settings.quality)
         }
-    } else {
-        format!(
-            "libx264 · {} · CRF {} · High@L4.1",
+        EncoderMode::CpuX264 => format!(
+            "libx264 · {} · CRF {} · {}",
             settings.preset.x264_name(),
-            settings.quality
-        )
+            settings.quality,
+            threads
+        ),
+        other => format!("{} -> CPU fallback · CQ {} · {}", other.label(), settings.quality, threads),
     };
     let hdr = if settings.tonemap_hdr {
         "Hable HDR->SDR (BT.709)"
     } else {
         "Direct SDR / Passthrough"
     };
+    let hwdec = if settings.hw_decode { " · hwaccel" } else { "" };
     let scale = if settings.scale_mode == ScaleMode::Always1080p {
         "Always 1080p (Lanczos)"
     } else {
         "Max 1080p (Lanczos)"
     };
-    (primary, format!("{} · {}", scale, hdr))
+    (primary, format!("{} · {}{}", scale, hdr, hwdec))
 }
 
 pub fn run_batch(
@@ -563,7 +621,13 @@ pub fn run_batch(
             (p.to_path_buf(), existed)
         });
         let part_path = out_path.with_extension("mkv.part");
-        let vf = build_video_filter(&info, &settings);
+        let (vf, burned_sub) = build_video_filter(&item, &info, &settings);
+        if settings.subtitle_mode == SubtitleMode::BurnIn && !burned_sub {
+            let _ = tx.send(WorkerEvent::Log(format!(
+                "No text subtitle found to burn into {} — stripping subtitle tracks.",
+                item.file_name()
+            )));
+        }
         let attempts = encoder_chain(&pair, &settings);
         let mut final_status = QueueStatus::Error("All encoder attempts failed".to_string());
 
@@ -593,9 +657,14 @@ pub fn run_batch(
                 "-progress",
                 "pipe:1",
                 "-nostats",
-                "-i",
-            ])
-            .arg(&item.path);
+            ]);
+            if settings.hw_decode {
+                cmd.args(["-hwaccel", "auto"]);
+            }
+            if let Some(t) = settings.cpu_threads.ffmpeg_threads() {
+                cmd.args(["-threads", &t.to_string()]);
+            }
+            cmd.arg("-i").arg(&item.path);
 
             // External subtitles when keeping soft subs
             let ext_subs = if settings.subtitle_mode == SubtitleMode::KeepExternal {
@@ -666,12 +735,27 @@ pub fn run_batch(
 
             // Subtitles mapping
             if settings.subtitle_mode == SubtitleMode::KeepExternal {
-                cmd.args(["-map", "0:s?", "-c:s", "copy"]);
+                cmd.args(["-map", "0:s?"]);
+                for i in 0..info.subtitle_streams.len() {
+                    cmd.args([format!("-c:s:{}", i), "copy".to_string()]);
+                }
                 for (si, sub) in ext_subs.iter().enumerate() {
+                    let out_s = info.subtitle_streams.len() + si;
+                    let sub_ext = sub
+                        .path
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .unwrap_or("")
+                        .to_ascii_lowercase();
                     cmd.args(["-map", &format!("{}:0", si + 1)]);
+                    if sub_ext == "vtt" {
+                        cmd.args([format!("-c:s:{}", out_s), "srt".to_string()]);
+                    } else {
+                        cmd.args([format!("-c:s:{}", out_s), "copy".to_string()]);
+                    }
                     if !sub.language.is_empty() {
                         cmd.args([
-                            format!("-metadata:s:s:{}", info.subtitle_streams.len() + si),
+                            format!("-metadata:s:s:{}", out_s),
                             format!("language={}", sub.language),
                         ]);
                     }
@@ -682,7 +766,7 @@ pub fn run_batch(
 
             cmd.args(["-f", "matroska"]).arg(&part_path);
             cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
-            configure_cmd(&mut cmd);
+            configure_cmd_prio(&mut cmd, settings.low_priority);
 
             let mut child = match cmd.spawn() {
                 Ok(c) => c,
@@ -691,6 +775,25 @@ pub fn run_batch(
                     continue;
                 }
             };
+
+            // Drain stderr concurrently on a helper thread so FFmpeg can never
+            // deadlock on a full OS pipe buffer when emitting warnings/errors.
+            let stderr_handle = child.stderr.take().map(|stderr| {
+                std::thread::spawn(move || {
+                    let mut tail = std::collections::VecDeque::with_capacity(8);
+                    let reader = BufReader::new(stderr);
+                    for line in reader.lines().map_while(Result::ok) {
+                        let trimmed = line.trim();
+                        if !trimmed.is_empty() {
+                            if tail.len() >= 6 {
+                                tail.pop_front();
+                            }
+                            tail.push_back(trimmed.to_string());
+                        }
+                    }
+                    tail.into_iter().collect::<Vec<_>>().join(" | ")
+                })
+            });
 
             let item_start = Instant::now();
             let mut cur_speed = String::from("--");
@@ -728,6 +831,9 @@ pub fn run_batch(
             }
 
             let wait_res = child.wait();
+            let stderr_tail = stderr_handle
+                .and_then(|h| h.join().ok())
+                .unwrap_or_default();
             if stop.load(Ordering::Relaxed) {
                 final_status = QueueStatus::Stopped;
                 break;
@@ -748,11 +854,16 @@ pub fn run_batch(
                     break;
                 }
                 Ok(_) => {
+                    let detail = if stderr_tail.is_empty() {
+                        format!("{} failed", pipe_name)
+                    } else {
+                        format!("{} failed: {}", pipe_name, stderr_tail)
+                    };
                     let _ = tx.send(WorkerEvent::Log(format!(
-                        "[{}] Failed, trying next fallback...",
-                        pipe_name
+                        "[{}] {} — trying next fallback...",
+                        pipe_name, detail
                     )));
-                    final_status = QueueStatus::Error(format!("{} failed", pipe_name));
+                    final_status = QueueStatus::Error(detail);
                 }
                 Err(e) => {
                     final_status = QueueStatus::Error(e.to_string());
