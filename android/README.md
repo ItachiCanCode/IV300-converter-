@@ -1,4 +1,4 @@
-# IV300 Converter v2.3.1 (Universal Android Release)
+# IV300 Converter v2.4.0 (Universal Android Release)
 
 Convert HEVC / H.265, 10-bit HDR, and high-resolution MKV/MP4 movies directly on **any Android phone, tablet, foldable, or Chromebook (Android 7.0 through Android 17)** into **8-bit H.264 High@L4.1 / L4.2 (up to 1080p)** MP4 files compatible with **HT-IV300 USB playback**, organized automatically into **structured `IV300 Library/` folders**.
 
@@ -17,7 +17,7 @@ Convert HEVC / H.265, 10-bit HDR, and high-resolution MKV/MP4 movies directly on
 - **SAF USB / SD Destination & Optional Backup:** Save directly to Android `Movies/IV300 Library` (MediaStore on Android 10+, Movies with automatic app-external fallback on Android 7–9) or pick any external USB OTG / SD folder via Storage Access Framework.
 
 ## Build & Distribution (Universal APK + Play Store AAB)
-- Package ID: `com.iv300.converter` (`versionCode = 6`, `versionName = "2.3.1"`, `minSdk = 24`, `targetSdk = 36`).
+- Package ID: `com.iv300.converter` (`versionCode = 7`, `versionName = "2.4.0"`, `minSdk = 24`, `targetSdk = 36`).
 - Copy `keystore.properties.example` to `keystore.properties` (or set `IV300_KEYSTORE_PATH`, `IV300_STORE_PASS`, `IV300_KEY_ALIAS`, `IV300_KEY_PASS`) to sign release builds with your private keystore.
 - Copy `local.properties.example` to `local.properties` and set `IV300_GOOGLE_WEB_CLIENT_ID` (or export it as an env var) to enable optional Credential Manager Google Sign-In in Settings.
 

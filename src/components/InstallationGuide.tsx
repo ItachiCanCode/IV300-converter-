@@ -49,11 +49,11 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Phones, tablets, foldables & Chromebooks',
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
-    badge: 'SOURCE · v2.3.1',
+    badge: 'SOURCE · v2.4.0',
     download: {
       label: 'Download Android Source (537 KB)',
-      href: './downloads/IV300-Android-v2.3.zip',
-      filename: 'IV300-Android-v2.3.zip',
+      href: './downloads/IV300-Android-v2.4.0.zip',
+      filename: 'IV300-Android-v2.4.0.zip',
       secondaryLabel: 'Build APK on GitHub Actions',
       secondaryHref: ACTIONS_URL,
       secondaryFilename: '',
@@ -63,7 +63,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '01',
         title: 'Download clean source or build on Actions',
-        detail: 'Grab the clean v2.3.1 source ZIP (camcorder icon + original chimes) or run the GitHub Actions workflow to build an APK.',
+        detail: 'Grab the clean v2.4.0 source ZIP (camcorder icon + original chimes) or run the GitHub Actions workflow to build an APK.',
       },
       {
         num: '02',
@@ -76,7 +76,6 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Launches straight into the converter. Grant media/notification permissions once and queue any movie.',
       },
     ],
-    note: 'Legacy v2.0–v2.3.0 prebuilt binaries were removed to prevent old icons and audio from being downloaded.',
   },
   {
     id: 'windows',

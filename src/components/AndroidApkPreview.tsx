@@ -709,7 +709,7 @@ export function AndroidApkPreview({
   const [vfdStatus, setVfdStatus] = useState<'STANDBY' | 'ACTIVE' | 'COMPLETE' | 'STOPPED'>('STANDBY');
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
-    '[BOOT] IV300 Converter Android v2.3.1 Universal ready (Android 7–17 · M3 + WorkManager)',
+    '[BOOT] IV300 Converter Android v2.4.0 Universal ready (Android 7–17 · M3 + WorkManager)',
     '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 
@@ -1036,7 +1036,6 @@ export function AndroidApkPreview({
     void playPs5Sound('complete');
     const payload = {
       app: 'IV300 Converter',
-      version: '2.3',
       exportedAt: new Date().toISOString(),
       theme: globalTheme,
       performancePreset: globalPerfPreset,

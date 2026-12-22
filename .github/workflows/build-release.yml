@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK & AAB (v2.3.1)
+    name: Android APK & AAB (v2.4.0)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -69,11 +69,11 @@ jobs:
         run: |
           gradle --no-daemon testReleaseUnitTest assembleRelease bundleRelease
           mkdir -p "$RUNNER_TEMP/android-out"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-playstore.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-playstore.aab"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal.apk"
+            "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal.apk"
           fi
 
       - name: Build & test debug APK + unsigned release artifacts
@@ -82,9 +82,9 @@ jobs:
         run: |
           gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
           mkdir -p "$RUNNER_TEMP/android-out"
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal-debug.apk"
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-universal-unsigned.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.3-playstore-unsigned.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal-debug.apk"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal-unsigned.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-playstore-unsigned.aab"
 
       - name: Generate Android SHA-256 checksums
         run: |
@@ -99,7 +99,7 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iv300-android-v2.3
+          name: iv300-android-v2.4.0
           path: ${{ runner.temp }}/android-out/*
           if-no-files-found: error
 
@@ -262,7 +262,7 @@ jobs:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
-          name: iv300-android-v2.3
+          name: iv300-android-v2.4.0
           path: release-assets
 
       - name: Download Windows artifacts

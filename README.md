@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/desktop-v2.4.0%20Rust-f97316?style=flat-square" alt="Desktop v2.4.0 Rust" />
-  <img src="https://img.shields.io/badge/android-v2.3.1%20Kotlin-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 7-17" />
+  <img src="https://img.shields.io/badge/android-v2.4.0%20Kotlin-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 7-17" />
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" />
 </p>
 
@@ -25,7 +25,7 @@
 | Windows MSI Installer | [`IV300-Converter-v2.4.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0) | Selectable-feature MSI installer |
 | Windows Standalone | [`IV300-Converter-v2.4.0-win-x64-Standalone.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0) | Single-file portable app — no installer or `.bat` script |
 | macOS / Linux (source) | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Native Rust desktop source (Cargo) |
-| Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android Studio Kotlin source (v2.3.1, clean camcorder icon + original chimes) |
+| Android (source) | [`IV300-Android-v2.4.0.zip`](public/downloads/IV300-Android-v2.4.0.zip) | Android Studio Kotlin source (v2.4.0, clean camcorder icon + original chimes) |
 
 > **Building the v2.4.0 release:** Run **Actions → Build IV300 Converter v2.4 Releases** to compile the Windows Setup Wizard `.exe`, `.msi` installer, standalone `.exe`, macOS/Linux binaries, and Android APK/AAB directly in the cloud (no `.bat` builder scripts). Older v2.0–v2.2 binaries were purged for security. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
 
@@ -55,7 +55,7 @@ cargo run --release
 
 ### Android (Native Kotlin)
 - **Quick install:** Download the latest compiled APK from **Actions** / GitHub Releases.
-- **Build yourself:** Open `android/` (or `IV300-Android-v2.3.zip`) in Android Studio with JDK 17.
+- **Build yourself:** Open `android/` (or `IV300-Android-v2.4.0.zip`) in Android Studio with JDK 17.
 - **Launch flow:** Opens straight into the converter (no forced welcome screen), asks for media & notification permissions once on first launch, and keeps Google account sign-in optional inside **Settings**.
 
 ---

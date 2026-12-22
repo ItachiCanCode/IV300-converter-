@@ -1,4 +1,4 @@
-# IV300 Converter v2.4.0 (Native Rust Desktop + Android v2.3.1)
+# IV300 Converter v2.4.0 (Native Rust Desktop + Android v2.4.0)
 
 Converts H.265/HEVC videos to **HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking, zero HTML/WebView on desktop.
 
@@ -23,7 +23,7 @@ cargo run --release
 - **Tests:** `cargo test`
 
 ### Android (Native Kotlin)
-Open `android/` (`IV300-Android-v2.3.zip`) in Android Studio with JDK 17, or install a compiled APK from GitHub Releases. Launches straight into the converter, requests media & notification permissions once on startup, and keeps Google sign-in optional inside **Settings**.
+Open `android/` (`IV300-Android-v2.4.0.zip`) in Android Studio with JDK 17, or install a compiled APK from GitHub Releases. Launches straight into the converter, requests media & notification permissions once on startup, and keeps Google sign-in optional inside **Settings**.
 
 ## Highlights
 

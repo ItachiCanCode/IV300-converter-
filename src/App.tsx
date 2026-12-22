@@ -109,20 +109,20 @@ const RELEASES_V24_URL =
 
 const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Latest Clean Android (v2.3.1)',
+    heading: 'Latest Clean Android (v2.4.0)',
     items: [
       {
-        name: 'IV300-Android-v2.3.zip',
-        label: 'v2.3.1 Source ZIP (Android Studio)',
-        href: './downloads/IV300-Android-v2.3.zip',
+        name: 'IV300-Android-v2.4.0.zip',
+        label: 'v2.4.0 Source ZIP (Android Studio)',
+        href: './downloads/IV300-Android-v2.4.0.zip',
         meta: '537 KB · Camcorder icon · Original chimes · Direct launch',
         badge: 'LATEST',
       },
       {
         name: 'GitHub Actions APK / AAB',
-        label: 'Build v2.3.1 APK & AAB on GitHub Actions',
+        label: 'Build v2.4.0 APK & AAB on GitHub Actions',
         href: ACTIONS_RELEASES_URL,
-        meta: 'Free cloud build · No legacy v2.3.0 binaries',
+        meta: 'Free cloud build · Android v2.4.0 artifacts',
       },
     ],
   },
@@ -1230,13 +1230,13 @@ export default function App() {
                       </a>
                     </span>
                     <a
-                      href="./downloads/IV300-Android-v2.3.zip"
-                      download="IV300-Android-v2.3.zip"
+                      href="./downloads/IV300-Android-v2.4.0.zip"
+                      download="IV300-Android-v2.4.0.zip"
                       onClick={(e) =>
                         handleVerifiedDownload(
                           e,
-                          './downloads/IV300-Android-v2.3.zip',
-                          'IV300-Android-v2.3.zip'
+                          './downloads/IV300-Android-v2.4.0.zip',
+                          'IV300-Android-v2.4.0.zip'
                         )
                       }
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.1em] uppercase whitespace-nowrap"
@@ -1267,7 +1267,6 @@ export default function App() {
                 transition={{ duration: 0.16, ease: AERO_EASE }}
                 className="space-y-4"
               >
-                {/* Redesigned IV300 Studio v2.3 Desktop Shell */}
                 <div
                   className="rounded-xl border theme-border overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-[224px_minmax(0,1fr)]"
                   style={{ backgroundColor: 'var(--app-surface)' }}
@@ -2004,7 +2003,7 @@ export default function App() {
           <div className="border-t border-white/10">
             <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
               <span>HT-IV300 · H.264 High@L4.1 · 1080p</span>
-              <span>v2.4.0 Rust · Android v2.3.1</span>
+              <span>v2.4.0 Rust · Android v2.4.0</span>
             </div>
           </div>
         </footer>
