@@ -1,23 +1,11 @@
 {
   "IV300-Android-v2.3.zip": {
-    "sha256": "cb61a474cc7718cb90a4bfdb5001170de206198e1f3c9d9ddb54a7f24232d550",
-    "bytes": 614828
-  },
-  "IV300-Converter-v2.3-win-arm64.zip": {
-    "sha256": "b83c7b3e3cbf9d3fb8267494fa6f689a685811f81e8ef0567593a381524b3425",
-    "bytes": 199200
-  },
-  "IV300-Converter-v2.3-win-x64.zip": {
-    "sha256": "b83c7b3e3cbf9d3fb8267494fa6f689a685811f81e8ef0567593a381524b3425",
-    "bytes": 199200
-  },
-  "IV300-Converter-v2.3-win-x86.zip": {
-    "sha256": "b83c7b3e3cbf9d3fb8267494fa6f689a685811f81e8ef0567593a381524b3425",
-    "bytes": 199200
+    "sha256": "476fcd64e131ef06e5201fdd9843cb03db3fda833f017b62666a6c6aa193b5dc",
+    "bytes": 614863
   },
   "IV300-Converter.zip": {
-    "sha256": "b83c7b3e3cbf9d3fb8267494fa6f689a685811f81e8ef0567593a381524b3425",
-    "bytes": 199200
+    "sha256": "8a12c39cef11cb1d805b01bf638556d908e1eebfe95eb951eb2bf7ae4eac4040",
+    "bytes": 197625
   },
   "LICENSE": {
     "sha256": "8a5bd953b85c11f9b4b54d4395b5204035be3aa7e57310d63ae88f0a966c5b20",
@@ -28,8 +16,8 @@
     "bytes": 1636
   },
   "README.md": {
-    "sha256": "321cfb28f31584b4f3041937d3d33ae3cb1fee8490855e8874dd1634514eda39",
-    "bytes": 2816
+    "sha256": "aaee410309addd39b63b9de1907c53861f74a13dccdb0a468e48b981e558639f",
+    "bytes": 3042
   },
   "TERMS.md": {
     "sha256": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43",

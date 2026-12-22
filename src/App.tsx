@@ -102,32 +102,27 @@ interface DownloadVersionGroup {
   items: readonly DownloadVersionOption[];
 }
 
-const RELEASE_V23_BASE =
-  'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.3.0';
+const ACTIONS_RELEASES_URL =
+  'https://github.com/ItachiCanCode/IV300-converter-/actions';
+const RELEASES_V24_URL =
+  'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0';
 
 const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Compiled Release (v2.3.0)',
+    heading: 'Latest Clean Android (v2.3.1)',
     items: [
-      {
-        name: 'IV300-Converter-v2.3-universal-debug.apk',
-        label: 'v2.3 Direct APK (Install Now)',
-        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-universal-debug.apk`,
-        meta: '8.1 MB · Android 7.0–17 · GitHub Release',
-        badge: 'LATEST',
-      },
-      {
-        name: 'IV300-Converter-v2.3-playstore-unsigned.aab',
-        label: 'v2.3 Play Store Bundle (.aab)',
-        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-playstore-unsigned.aab`,
-        meta: '3.9 MB · GitHub Release',
-      },
       {
         name: 'IV300-Android-v2.3.zip',
         label: 'v2.3.1 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.3.zip',
-        meta: '600 KB · Latest clean source (camcorder icon + original chimes)',
-        badge: 'SOURCE',
+        meta: '600 KB · Camcorder icon · Original chimes · Direct launch',
+        badge: 'LATEST',
+      },
+      {
+        name: 'GitHub Actions APK / AAB',
+        label: 'Build v2.3.1 APK & AAB on GitHub Actions',
+        href: ACTIONS_RELEASES_URL,
+        meta: 'Free cloud build · No legacy v2.3.0 binaries',
       },
     ],
   },
@@ -135,57 +130,45 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
 
 const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Compiled Windows Binaries (v2.3.0)',
+    heading: 'Windows v2.4.0 (Installer & Standalone)',
     items: [
       {
-        name: 'IV300-Converter-v2.3-win-x64.exe',
-        label: 'Windows x64 Standalone (.exe)',
-        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-win-x64.exe`,
-        meta: '12.0 MB · IV300 Studio UI · No install needed',
-        badge: 'LATEST',
+        name: 'IV300-Converter-v2.4.0-win-x64-Setup.exe',
+        label: 'Setup Wizard Installer (.exe)',
+        href: RELEASES_V24_URL,
+        meta: 'Terms · Folder picker · Optional FFmpeg · Uninstaller',
+        badge: 'INSTALLER',
       },
       {
-        name: 'IV300-Converter-v2.3-win-x64.msi',
-        label: 'Windows x64 Installer (.msi)',
-        href: `${RELEASE_V23_BASE}/IV300-Converter-v2.3-win-x64.msi`,
-        meta: '12.0 MB · IV300 Studio UI · Native WiX installer',
-        badge: 'MSI',
+        name: 'IV300-Converter-v2.4.0-win-x64.msi',
+        label: 'Windows MSI Installer (.msi)',
+        href: RELEASES_V24_URL,
+        meta: 'Selectable-feature MSI · Native Rust egui · x64',
+      },
+      {
+        name: 'IV300-Converter-v2.4.0-win-x64-Standalone.exe',
+        label: 'Standalone App (.exe)',
+        href: RELEASES_V24_URL,
+        meta: 'Single-file portable app · No installer or .bat builder',
+        badge: 'STANDALONE',
       },
     ],
   },
   {
-    heading: 'Desktop Native Rust Source (v2.4.0)',
-    items: [
-      {
-        name: 'IV300-Converter-v2.3-win-x64.zip',
-        label: 'Windows x64 (Rust + MSI Builder)',
-        href: './downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '195 KB · Native Rust egui · Zero HTML · x86-64',
-        badge: 'RUST',
-      },
-      {
-        name: 'IV300-Converter-v2.3-win-arm64.zip',
-        label: 'Windows ARM64 (Rust + MSI Builder)',
-        href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '195 KB · Native Rust egui · Zero HTML · ARM64',
-      },
-      {
-        name: 'IV300-Converter-v2.3-win-x86.zip',
-        label: 'Windows x86 (Rust + MSI Builder)',
-        href: './downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '195 KB · Native Rust egui · Zero HTML · 32-bit',
-      },
-    ],
-  },
-  {
-    heading: 'Universal (Windows / macOS / Linux)',
+    heading: 'Build & Source (macOS / Linux / Cargo)',
     items: [
       {
         name: 'IV300-Converter.zip',
-        label: 'Universal Rust Desktop ZIP',
+        label: 'Cross-Platform Source ZIP (Cargo)',
         href: './downloads/IV300-Converter.zip',
-        meta: '195 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
-        badge: 'ALL OS',
+        meta: '193 KB · Native Rust egui · Zero .bat builders',
+        badge: 'SOURCE',
+      },
+      {
+        name: 'GitHub Actions v2.4.0 Build',
+        label: 'Build fresh v2.4.0 binaries on Actions',
+        href: ACTIONS_RELEASES_URL,
+        meta: 'Compiles Setup.exe, MSI & Standalone.exe in cloud',
       },
     ],
   },
@@ -1236,14 +1219,14 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="sony-btn-primary-wrap">
                       <a
-                        href={`${RELEASE_V23_BASE}/IV300-Converter-v2.3-universal-debug.apk`}
+                        href={RELEASES_V24_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => void playPs5Sound('select')}
                         className="sony-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                        v2.3 APK (8.1 MB)
+                        Windows v2.4.0 (Installer &amp; Standalone)
                       </a>
                     </span>
                     <a

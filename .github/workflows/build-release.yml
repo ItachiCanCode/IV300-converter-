@@ -167,8 +167,8 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP "windows-out"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           Copy-Item "desktop\dist\IV300-Converter-v2.4.0-win-x64-Setup.exe" (Join-Path $out "IV300-Converter-v2.4.0-win-x64-Setup.exe")
-          Copy-Item "desktop\dist\IV300-Converter-v2.4-win-x64.msi" (Join-Path $out "IV300-Converter-v2.4-win-x64.msi")
-          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4-win-x64-portable.exe")
+          Copy-Item "desktop\dist\IV300-Converter-v2.4-win-x64.msi" (Join-Path $out "IV300-Converter-v2.4.0-win-x64.msi")
+          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4.0-win-x64-Standalone.exe")
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -282,13 +282,8 @@ jobs:
           name: iv300-linux-v2.4-x64
           path: release-assets
 
-      - name: Include portable source packages & legal docs
+      - name: Include legal docs
         run: |
-          cp public/downloads/IV300-Converter-v2.3-win-x64.zip release-assets/
-          cp public/downloads/IV300-Converter-v2.3-win-arm64.zip release-assets/
-          cp public/downloads/IV300-Converter-v2.3-win-x86.zip release-assets/
-          cp public/downloads/IV300-Converter.zip release-assets/
-          cp public/downloads/IV300-Android-v2.3.zip release-assets/
           cp LICENSE TERMS.md PRIVACY.md release-assets/
 
       - name: Generate combined SHA-256 checksums

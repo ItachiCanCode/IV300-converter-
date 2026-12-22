@@ -20,7 +20,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Zero-jitter Sony HT-IV300 front-panel VFD display.
+ * Zero-jitter HT-IV300 front-panel VFD display.
  * Fixes conversion flicker/tweaking completely:
  *  - Monotonic continuous phase with strictly integer harmonics (zero wrap-around jumps)
  *  - Exponential low-pass smoothing on both progress % and 28-segment VU level

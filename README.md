@@ -21,20 +21,22 @@
 
 | Platform | File | What you get |
 | --- | --- | --- |
-| Windows x64 | [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | Native Rust desktop source (`desktop/`) + `.msi` builder |
-| Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | Same, for ARM64 laptops |
-| Windows x86 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | Same, for 32-bit Windows |
-| macOS / Linux | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Universal native Rust desktop source |
+| Windows Setup Wizard | [`IV300-Converter-v2.4.0-win-x64-Setup.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0) | Installer with Terms, folder picker, optional FFmpeg & uninstaller |
+| Windows MSI Installer | [`IV300-Converter-v2.4.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0) | Selectable-feature MSI installer |
+| Windows Standalone | [`IV300-Converter-v2.4.0-win-x64-Standalone.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0) | Single-file portable app — no installer or `.bat` script |
+| macOS / Linux (source) | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Native Rust desktop source (Cargo) |
 | Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | Android Studio Kotlin source (v2.3.1, clean camcorder icon + original chimes) |
 
-> **Want prebuilt binaries?** Go to **Actions → Build IV300 Converter v2.4 Releases** for compiled Windows Setup Wizard `.exe`/`.msi`/portable `.exe`, macOS, Linux, and Android artifacts. Older v2.0–v2.2 binaries were purged for security. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
+> **Building the v2.4.0 release:** Run **Actions → Build IV300 Converter v2.4 Releases** to compile the Windows Setup Wizard `.exe`, `.msi` installer, standalone `.exe`, macOS/Linux binaries, and Android APK/AAB directly in the cloud (no `.bat` builder scripts). Older v2.0–v2.2 binaries were purged for security. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
 
 ---
 
 ## Run It
 
-### Desktop (Native Rust · Zero HTML / Zero Python)
-Install [Rust](https://rustup.rs/) and FFmpeg, then run:
+### Desktop (Native Rust · Zero HTML / Zero Python / No `.bat` Builders)
+For Windows, just download the **Setup Wizard `.exe`**, **`.msi` installer**, or **Standalone `.exe`** from GitHub Releases `v2.4.0`.
+
+To build from source instead, install [Rust](https://rustup.rs/) and FFmpeg, then run:
 ```bash
 # Windows
 winget install Gyan.FFmpeg
@@ -49,8 +51,6 @@ cd desktop
 cargo run --release
 ```
 - **Shortcuts:** `1–6` switch tabs (`PC Perf` on `3`), `Ctrl/Cmd+O` adds files, `Esc` closes popups.
-- **Windows Setup Wizard (`.exe`):** Run `desktop\build_setup.bat` (Inno Setup 6) for a full wizard with **Terms acceptance**, **custom install folder**, **optional components** (shortcuts, auto-start, optional FFmpeg via `winget`), and a **built-in uninstaller**.
-- **Windows MSI:** Run `desktop\build_msi.bat` (requires .NET 8 + WiX v4) for a `WixUI_FeatureTree` installer.
 - **Tests:** `cd desktop && cargo test`
 
 ### Android (Native Kotlin)

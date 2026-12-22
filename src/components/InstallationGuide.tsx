@@ -10,7 +10,7 @@ import {
 
 export type GuidePlatformId = 'android' | 'windows' | 'macos' | 'linux';
 
-const RELEASE_BASE = 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.3.0';
+const ACTIONS_URL = 'https://github.com/ItachiCanCode/IV300-converter-/actions';
 
 interface InstallStep {
   num: string;
@@ -49,26 +49,26 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Phones, tablets, foldables & Chromebooks',
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
-    badge: 'APK · v2.3',
+    badge: 'SOURCE · v2.3.1',
     download: {
-      label: 'Download v2.3 APK (8.1 MB)',
-      href: `${RELEASE_BASE}/IV300-Converter-v2.3-universal-debug.apk`,
-      filename: 'IV300-Converter-v2.3-universal-debug.apk',
-      external: true,
-      secondaryLabel: 'Android Source ZIP (600 KB)',
-      secondaryHref: './downloads/IV300-Android-v2.3.zip',
-      secondaryFilename: 'IV300-Android-v2.3.zip',
+      label: 'Download Android Source (600 KB)',
+      href: './downloads/IV300-Android-v2.3.zip',
+      filename: 'IV300-Android-v2.3.zip',
+      secondaryLabel: 'Build APK on GitHub Actions',
+      secondaryHref: ACTIONS_URL,
+      secondaryFilename: '',
+      secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
-        title: 'Download latest version',
-        detail: 'Grab the latest APK from GitHub Releases or build from the clean v2.3.1 source ZIP.',
+        title: 'Download clean source or build on Actions',
+        detail: 'Grab the clean v2.3.1 source ZIP (camcorder icon + original chimes) or run the GitHub Actions workflow to build an APK.',
       },
       {
         num: '02',
         title: 'Allow unknown source',
-        detail: 'Open the APK and enable "Allow from this source" when prompted.',
+        detail: 'Open the built APK and enable "Allow from this source" when prompted.',
       },
       {
         num: '03',
@@ -76,7 +76,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Launches straight into the converter. Grant media/notification permissions once and queue any movie.',
       },
     ],
-    note: 'Legacy v2.0–v2.2 binaries have been removed for security. Only the latest version is distributed.',
+    note: 'Legacy v2.0–v2.3.0 prebuilt binaries were removed to prevent old icons and audio from being downloaded.',
   },
   {
     id: 'windows',
@@ -85,37 +85,36 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Desktops & laptops (x64, ARM64 & 32-bit)',
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
     caption: 'Native Rust egui Studio app (zero HTML/WebView) with NVENC, QSV, AMF & CPU fallback.',
-    badge: 'RUST · EXE/MSI',
+    badge: 'v2.4.0 · WIN',
     download: {
-      label: 'Download v2.3 EXE (12 MB)',
-      href: `${RELEASE_BASE}/IV300-Converter-v2.3-win-x64.exe`,
-      filename: 'IV300-Converter-v2.3-win-x64.exe',
+      label: 'Get v2.4.0 Installer & Standalone',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0',
+      filename: '',
       external: true,
-      secondaryLabel: 'Rust Source ZIP (195 KB)',
-      secondaryHref: './downloads/IV300-Converter-v2.3-win-x64.zip',
-      secondaryFilename: 'IV300-Converter-v2.3-win-x64.zip',
+      secondaryLabel: 'Build v2.4.0 on GitHub Actions',
+      secondaryHref: ACTIONS_URL,
+      secondaryFilename: '',
+      secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg (once)',
-        detail: 'Use winget in PowerShell or Terminal.',
-        command: 'winget install Gyan.FFmpeg',
+        title: 'Choose Installer or Standalone',
+        detail: 'Download Setup.exe (or .msi) for a full wizard with Terms, folder picker & uninstaller, or Standalone.exe to run directly — no .bat builder needed.',
       },
       {
         num: '02',
-        title: 'Build the Setup Wizard EXE',
-        detail: 'Extract the 195 KB ZIP and run the Inno Setup wizard builder (terms, folder picker, optional FFmpeg, uninstaller).',
-        command: 'build_setup.bat',
+        title: 'Install FFmpeg (optional)',
+        detail: 'Setup.exe can install FFmpeg for you, or install it anytime via winget.',
+        command: 'winget install Gyan.FFmpeg',
       },
       {
         num: '03',
-        title: 'Or build a Windows MSI / run directly',
-        detail: 'Use build_msi.bat for a FeatureTree MSI installer, or run cargo run --release for the portable app.',
-        command: 'build_msi.bat',
+        title: 'Launch & convert',
+        detail: 'Open IV300 Converter, drag in any H.265/HEVC video, and press Start.',
       },
     ],
-    note: 'Shortcuts: 1–6 switch tabs (PC Perf on 3), Ctrl+O adds files, and Esc closes dialogs. v2.4.0 builds Setup.exe, MSI, and portable EXE via GitHub Actions.',
+    note: 'Shortcuts: 1–6 switch tabs (PC Perf on 3), Ctrl+O adds files, and Esc closes dialogs. v2.4.0 ships only Installer (Setup.exe / .msi) and Standalone.exe — no .bat builders.',
   },
   {
     id: 'macos',
@@ -126,7 +125,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
     badge: 'RUST · BREW',
     download: {
-      label: 'Download Rust ZIP (195 KB)',
+      label: 'Download Rust ZIP (193 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -160,7 +159,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
     badge: 'RUST · APT',
     download: {
-      label: 'Download Rust ZIP (195 KB)',
+      label: 'Download Rust ZIP (193 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

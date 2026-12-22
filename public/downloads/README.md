@@ -4,19 +4,22 @@ Converts H.265/HEVC videos to **HT-IV300** USB-compatible H.264/MKV. 100% local,
 
 ## Quick Start
 
-### Desktop (Native Rust)
-Install [Rust](https://rustup.rs/) and FFmpeg:
+### Desktop (Native Rust — v2.4.0)
+Ready-to-run Windows builds are published on GitHub Releases (**v2.4.0**):
+- **Setup Wizard Installer:** `IV300-Converter-v2.4.0-win-x64-Setup.exe` (Terms acceptance, install folder picker, optional components including FFmpeg via `winget`, and built-in uninstaller)
+- **MSI Installer:** `IV300-Converter-v2.4.0-win-x64.msi` (selectable-feature MSI installer)
+- **Standalone App:** `IV300-Converter-v2.4.0-win-x64-Standalone.exe` (single-file portable executable — no installer or `.bat` builder needed)
+
+To build from source on Windows, macOS, or Linux, install [Rust](https://rustup.rs/) and FFmpeg:
 - **Windows:** `winget install Gyan.FFmpeg`
 - **macOS:** `brew install ffmpeg`
 - **Linux:** `sudo apt install ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev libayatana-appindicator3-dev pkg-config`
 
-Then build & launch from the extracted folder:
+Then run directly with Cargo:
 ```bash
 cargo run --release
 ```
 - **Shortcuts:** `1–6` switch tabs (`PC Perf` on `3`), `Ctrl/Cmd+O` add files, `Esc` close modals.
-- **Windows Setup Wizard (`.exe`):** Run `build_setup.bat` (Inno Setup 6) for Terms acceptance, install folder picker, optional components (shortcuts, auto-start, optional FFmpeg via `winget`), and a built-in uninstaller.
-- **Windows MSI:** Run `build_msi.bat` (needs .NET 8 + WiX v4) for a selectable-feature MSI installer.
 - **Tests:** `cargo test`
 
 ### Android (Native Kotlin)
