@@ -121,7 +121,7 @@ jobs:
 
       - name: Test native Rust desktop engine
         working-directory: desktop
-        run: cargo test --locked --all-targets || cargo test
+        run: cargo test --locked --all-targets
 
       - name: Build native Rust release EXE
         working-directory: desktop
@@ -191,8 +191,8 @@ jobs:
       - name: Test & build native Rust binary
         working-directory: desktop
         run: |
-          cargo test
-          cargo build --release
+          cargo test --locked --all-targets
+          cargo build --locked --release
           mkdir -p "$RUNNER_TEMP/macos-out"
           cp target/release/iv300-converter "$RUNNER_TEMP/macos-out/iv300-converter-macos"
           tar -czf "$RUNNER_TEMP/macos-out/IV300-Converter-v2.4-macos.tar.gz" -C "$RUNNER_TEMP/macos-out" iv300-converter-macos
@@ -225,6 +225,7 @@ jobs:
             libxcb-shape0-dev \
             libxcb-xfixes0-dev \
             libayatana-appindicator3-dev \
+            libxdo-dev \
             pkg-config
 
       - name: Install Rust stable toolchain
@@ -233,8 +234,8 @@ jobs:
       - name: Test & build native Rust binary
         working-directory: desktop
         run: |
-          cargo test
-          cargo build --release
+          cargo test --locked --all-targets
+          cargo build --locked --release
           mkdir -p "$RUNNER_TEMP/linux-out"
           cp target/release/iv300-converter "$RUNNER_TEMP/linux-out/iv300-converter-linux-x64"
           tar -czf "$RUNNER_TEMP/linux-out/IV300-Converter-v2.4-linux-x64.tar.gz" -C "$RUNNER_TEMP/linux-out" iv300-converter-linux-x64

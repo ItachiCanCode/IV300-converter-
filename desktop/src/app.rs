@@ -222,17 +222,17 @@ impl Iv300App {
         };
         visuals.panel_fill = c.canvas;
         visuals.window_fill = c.surface;
-        visuals.window_stroke = Stroke::new(1.0, c.border_strong);
+        visuals.window_stroke = Stroke::new(1.0_f32, c.border_strong);
         visuals.window_rounding = Rounding::same(18.0);
         visuals.widgets.inactive.rounding = Rounding::same(10.0);
         visuals.widgets.hovered.rounding = Rounding::same(10.0);
         visuals.widgets.active.rounding = Rounding::same(10.0);
         visuals.widgets.inactive.bg_fill = c.raised;
-        visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, c.text_primary);
+        visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, c.text_primary);
         visuals.widgets.hovered.bg_fill = c.accent.linear_multiply(0.18);
-        visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, c.border_strong);
+        visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, c.border_strong);
         visuals.selection.bg_fill = c.accent;
-        visuals.selection.stroke = Stroke::new(1.0, c.accent_fg);
+        visuals.selection.stroke = Stroke::new(1.0_f32, c.accent_fg);
         ctx.set_visuals(visuals);
     }
 
@@ -260,6 +260,7 @@ impl Iv300App {
                     }
                 }
                 WorkerEvent::ItemStarted { index, pipeline } => {
+                    let queue_len = self.queue.len();
                     if let Some(item) = self.queue.get_mut(index) {
                         item.status = QueueStatus::Converting;
                         item.progress_pct = 0.0;
@@ -267,7 +268,7 @@ impl Iv300App {
                         self.status_line = format!(
                             "FILE {} OF {} · {}",
                             index + 1,
-                            self.queue.len(),
+                            queue_len,
                             item.file_name()
                         );
                     }
@@ -591,7 +592,7 @@ impl Iv300App {
                 egui::Frame::none()
                     .fill(c.sidebar)
                     .inner_margin(Margin::symmetric(14.0, 16.0))
-                    .stroke(Stroke::new(1.0, c.border)),
+                    .stroke(Stroke::new(1.0_f32, c.border)),
             )
             .show(ctx, |ui| {
                 // Brand
@@ -607,7 +608,7 @@ impl Iv300App {
                         ui.painter()
                             .rect_filled(rect, Rounding::same(8.0), Color32::from_rgb(18, 72, 142));
                         ui.painter()
-                            .rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0, c.border));
+                            .rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0_f32, c.border));
                     }
                     ui.vertical(|ui| {
                         ui.label(RichText::new(APP_NAME).size(14.0).strong().color(c.text_primary));
@@ -726,7 +727,7 @@ impl Iv300App {
         );
         egui::Frame::none()
             .fill(c.surface)
-            .stroke(Stroke::new(1.0, c.border))
+            .stroke(Stroke::new(1.0_f32, c.border))
             .rounding(Rounding::same(16.0))
             .inner_margin(Margin::symmetric(16.0, 12.0))
             .show(ui, |ui| {
@@ -875,7 +876,7 @@ impl Iv300App {
         let mut remove_idx: Option<usize> = None;
         egui::Frame::none()
             .fill(c.surface)
-            .stroke(Stroke::new(1.0, c.border))
+            .stroke(Stroke::new(1.0_f32, c.border))
             .rounding(Rounding::same(16.0))
             .inner_margin(Margin::same(8.0))
             .show(ui, |ui| {
@@ -1018,7 +1019,7 @@ impl Iv300App {
         ui.add_space(10.0);
         egui::Frame::none()
             .fill(c.surface)
-            .stroke(Stroke::new(1.0, c.border))
+            .stroke(Stroke::new(1.0_f32, c.border))
             .rounding(Rounding::same(12.0))
             .inner_margin(Margin::symmetric(12.0, 9.0))
             .show(ui, |ui| {
@@ -1037,7 +1038,7 @@ impl Iv300App {
             ui.add_space(10.0);
             egui::Frame::none()
                 .fill(Color32::from_rgb(4, 6, 12))
-                .stroke(Stroke::new(1.0, c.border))
+                .stroke(Stroke::new(1.0_f32, c.border))
                 .rounding(Rounding::same(12.0))
                 .inner_margin(Margin::same(10.0))
                 .show(ui, |ui| {
@@ -1212,7 +1213,10 @@ impl Iv300App {
                 ui.add_space(6.0);
                 if ui.button("Hide to System Tray Now").clicked() {
                     self.hidden_to_tray = true;
-                    ctx_hide_request(ui.ctx());
+                    ui.ctx()
+                        .send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                    ui.ctx()
+                        .send_viewport_cmd(egui::ViewportCommand::Visible(false));
                 }
             } else {
                 ui.add_space(4.0);
@@ -1447,7 +1451,7 @@ impl Iv300App {
 fn setting_card(ui: &mut egui::Ui, c: &ThemeColors, add_contents: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::none()
         .fill(c.surface)
-        .stroke(Stroke::new(1.0, c.border))
+        .stroke(Stroke::new(1.0_f32, c.border))
         .rounding(Rounding::same(16.0))
         .inner_margin(Margin::symmetric(16.0, 14.0))
         .show(ui, |ui| {
@@ -1647,7 +1651,7 @@ impl eframe::App for Iv300App {
                     .show(ctx, |ui| {
                         egui::Frame::none()
                             .fill(colors.raised)
-                            .stroke(Stroke::new(1.0, colors.border_strong))
+                            .stroke(Stroke::new(1.0_f32, colors.border_strong))
                             .rounding(Rounding::same(99.0))
                             .inner_margin(Margin::symmetric(16.0, 8.0))
                             .show(ui, |ui| {
