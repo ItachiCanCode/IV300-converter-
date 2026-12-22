@@ -1,32 +1,33 @@
-# IV300 Converter v2.3.1
+# IV300 Converter v2.4.0 (Native Rust Desktop + Android v2.3.1)
 
-Converts H.265/HEVC videos to **Sony HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking.
+Converts H.265/HEVC videos to **Sony HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking, zero HTML/WebView on desktop.
 
 ## Quick Start
 
-- **Windows:** Install Python 3.10+ (with `tcl/tk`), then double-click `run_without_building.bat`. First launch downloads FFmpeg automatically over HTTPS.
-  - Shortcuts: `1–5` switch tabs, `Ctrl+O` add files, `Esc` close modals.
-  - Classic Tkinter fallback: `python IV300Converter.pyw --legacy-tk`.
-  - Build installers: `build_exe.bat` (`.exe`) and `build_msi.bat` (`.msi`, needs .NET 8 + WiX v4).
-- **macOS:** `brew install ffmpeg python-tk && python3 IV300Converter.pyw`
-- **Linux:** `sudo apt install ffmpeg python3-tk && python3 IV300Converter.pyw`
-- **Android:** Open `android/` in Android Studio (JDK 17) or grab the compiled APK from GitHub Releases.
+### Desktop (Native Rust)
+Install [Rust](https://rustup.rs/) and FFmpeg:
+- **Windows:** `winget install Gyan.FFmpeg`
+- **macOS:** `brew install ffmpeg`
+- **Linux:** `sudo apt install ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config`
 
-## What It Does
+Then build & launch from the extracted folder:
+```bash
+cargo run --release
+```
+- **Shortcuts:** `1–5` switch tabs, `Ctrl/Cmd+O` add files, `Esc` close modals.
+- **Windows MSI:** Run `build_msi.bat` (needs .NET 8 + WiX v4).
+- **Tests:** `cargo test`
 
-- **Video:** H.264 High@L4.1 (`yuv420p`) MKV, scaled to 1080p max (no padding), optional HDR → SDR tone-map (`zscale` + `hable`).
+### Android (Native Kotlin)
+Open `android/` (`IV300-Android-v2.3.zip`) in Android Studio with JDK 17, or install a compiled APK from GitHub Releases.
+
+## Highlights
+
+- **Video:** H.264 High@L4.1 (`yuv420p`) MKV, Lanczos 1080p max, optional HDR → SDR tone-map (`zscale` + `hable`).
 - **Hardware:** Auto-detects NVENC, QuickSync, AMF, Windows MF, VideoToolbox, VAAPI — falls back to CPU `libx264`.
-- **Audio:** Keep original, convert, or keep both — AC-3, E-AC-3, or DTS 5.1, DTS core extraction, optional stereo → 5.1 upmix.
-- **Subtitles:** Keeps embedded tracks (`mov_text` → `srt`), auto-adds sidecar `.srt`/`.ass`/`.vtt` files, or burns one in.
-- **Queue Tools:** Live output size estimates, **Retry Failed**, **Clear Done**, and **JSON Export / Import**.
-- **Plex Naming:** `IV300 Library/Title (Year)/` and `Show/Season XX/`.
-- **Safe Writes:** Uses `.mkv.part`, cleans up on cancel/error, keeps Windows awake during batches.
-- **UI:** **Apple Liquid Glass** default (`#2997FF`) with smoother deceleration animations and 4 selectable themes.
+- **Audio:** Keep original, convert, or keep both — AC-3, E-AC-3, or DTS 5.1, optional stereo → 5.1 upmix.
+- **Subtitles:** Soft-mux embedded + sidecar `.srt`/`.ass`/`.vtt` files, or strip tracks.
+- **Queue:** Drag-and-drop, live size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, safe `.mkv.part` atomic writes.
+- **UI:** **Apple Liquid Glass** default (`#2997FF`) + Sony, Dark, and Light themes.
 
-## Troubleshooting
-
-- Nothing opens? Run `run_without_building.bat` from Command Prompt to see errors.
-- Startup logs save to `%LOCALAPPDATA%\IV300 Converter\startup_error.log`.
-- Verify downloads with `SHA256SUMS.txt`.
-
-See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.
+Verify downloads with `SHA256SUMS.txt`. See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.

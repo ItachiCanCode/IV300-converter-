@@ -1,4 +1,4 @@
-name: Build IV300 Converter v2.3 Releases
+name: Build IV300 Converter v2.4 Releases
 
 on:
   workflow_dispatch:
@@ -8,9 +8,9 @@ on:
         type: boolean
         default: true
       release_tag:
-        description: "Release tag name (e.g. v2.3.0)"
+        description: "Release tag name (e.g. v2.4.0)"
         type: string
-        default: "v2.3.0"
+        default: "v2.4.0"
   push:
     branches:
       - main
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK & AAB (v2.3)
+    name: Android APK & AAB (v2.3.1)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -110,60 +110,40 @@ jobs:
           path: ${{ runner.temp }}/android-out/*
           if-no-files-found: error
 
-  windows:
-    name: Windows EXE & MSI (v2.3 x64)
+  rust-windows:
+    name: Windows Rust EXE & MSI (v2.4 x64)
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          architecture: "x64"
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Set up .NET 8 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
 
-      - name: Run Python unit tests
-        timeout-minutes: 3
-        env:
-          PYTHONUNBUFFERED: "1"
-        run: python -u -m unittest discover -s tests -v
+      - name: Test native Rust desktop engine
+        working-directory: desktop
+        run: cargo test --locked --all-targets || cargo test
 
-      - name: Install PyInstaller & build standalone EXE
+      - name: Build native Rust release EXE
         working-directory: desktop
         shell: pwsh
         run: |
-          python -m pip install --upgrade pip pyinstaller
-          python -m py_compile IV300Converter.pyw
-          python -m PyInstaller `
-            --noconfirm --clean --onefile --windowed --noupx `
-            --distpath dist `
-            --workpath "$env:RUNNER_TEMP\pyi_work" `
-            --specpath "$env:RUNNER_TEMP" `
-            --exclude-module matplotlib `
-            --exclude-module numpy `
-            --exclude-module pandas `
-            --exclude-module scipy `
-            --exclude-module PIL `
-            --exclude-module unittest `
-            --exclude-module pydoc `
-            --exclude-module doctest `
-            --name "IV300 Converter" `
-            IV300Converter.pyw
-          if (-not (Test-Path "dist\IV300 Converter.exe")) {
-            throw "Expected dist\IV300 Converter.exe was not created."
+          cargo build --release
+          if (-not (Test-Path "target\release\iv300-converter.exe")) {
+            throw "Expected target\release\iv300-converter.exe was not created."
           }
 
       - name: Install WiX v4 & build MSI installer
         working-directory: desktop
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
           dotnet tool install --global wix --version 4.0.6
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           wix extension add -g WixToolset.UI.wixext/4.0.6
@@ -172,37 +152,101 @@ jobs:
             wix build IV300Converter.wxs `
               -ext WixToolset.UI.wixext `
               -arch x64 `
-              -o "dist\IV300-Converter-v2.3-win-x64.msi"
+              -o "dist\IV300-Converter-v2.4-win-x64.msi"
           } finally {
             Remove-Item LICENSE, TERMS.md, PRIVACY.md, README.md -ErrorAction SilentlyContinue
           }
-          if (-not (Test-Path "dist\IV300-Converter-v2.3-win-x64.msi")) {
-            throw "Expected dist\IV300-Converter-v2.3-win-x64.msi was not created."
+          if (-not (Test-Path "dist\IV300-Converter-v2.4-win-x64.msi")) {
+            throw "Expected dist\IV300-Converter-v2.4-win-x64.msi was not created."
           }
 
-      - name: Collect Windows artifacts & SHA-256 checksums
+      - name: Collect Windows artifacts
         shell: pwsh
         run: |
           $out = Join-Path $env:RUNNER_TEMP "windows-out"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          Copy-Item "desktop\dist\IV300 Converter.exe" (Join-Path $out "IV300-Converter-v2.3-win-x64.exe")
-          Copy-Item "desktop\dist\IV300-Converter-v2.3-win-x64.msi" (Join-Path $out "IV300-Converter-v2.3-win-x64.msi")
-          Get-ChildItem $out -File | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
-          } | Set-Content (Join-Path $out "SHA256SUMS-windows.txt") -Encoding ascii
-          Get-Content (Join-Path $out "SHA256SUMS-windows.txt")
+          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4-win-x64.exe")
+          Copy-Item "desktop\dist\IV300-Converter-v2.4-win-x64.msi" (Join-Path $out "IV300-Converter-v2.4-win-x64.msi")
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iv300-windows-v2.3-x64
+          name: iv300-windows-v2.4-x64
           path: ${{ runner.temp }}/windows-out/*
+          if-no-files-found: error
+
+  rust-macos:
+    name: macOS Rust Binary (v2.4)
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test & build native Rust binary
+        working-directory: desktop
+        run: |
+          cargo test
+          cargo build --release
+          mkdir -p "$RUNNER_TEMP/macos-out"
+          cp target/release/iv300-converter "$RUNNER_TEMP/macos-out/iv300-converter-macos"
+          tar -czf "$RUNNER_TEMP/macos-out/IV300-Converter-v2.4-macos.tar.gz" -C "$RUNNER_TEMP/macos-out" iv300-converter-macos
+          rm -f "$RUNNER_TEMP/macos-out/iv300-converter-macos"
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: iv300-macos-v2.4
+          path: ${{ runner.temp }}/macos-out/*
+          if-no-files-found: error
+
+  rust-linux:
+    name: Linux Rust Binary (v2.4 x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GTK & display build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libgl1-mesa-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            pkg-config
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test & build native Rust binary
+        working-directory: desktop
+        run: |
+          cargo test
+          cargo build --release
+          mkdir -p "$RUNNER_TEMP/linux-out"
+          cp target/release/iv300-converter "$RUNNER_TEMP/linux-out/iv300-converter-linux-x64"
+          tar -czf "$RUNNER_TEMP/linux-out/IV300-Converter-v2.4-linux-x64.tar.gz" -C "$RUNNER_TEMP/linux-out" iv300-converter-linux-x64
+          rm -f "$RUNNER_TEMP/linux-out/iv300-converter-linux-x64"
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: iv300-linux-v2.4-x64
+          path: ${{ runner.temp }}/linux-out/*
           if-no-files-found: error
 
   release:
     name: Publish GitHub Release
-    needs: [android, windows]
+    needs: [android, rust-windows, rust-macos, rust-linux]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
     runs-on: ubuntu-latest
     permissions:
@@ -220,10 +264,22 @@ jobs:
       - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
-          name: iv300-windows-v2.3-x64
+          name: iv300-windows-v2.4-x64
           path: release-assets
 
-      - name: Include portable v2.3 packages & legal docs
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: iv300-macos-v2.4
+          path: release-assets
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: iv300-linux-v2.4-x64
+          path: release-assets
+
+      - name: Include portable source packages & legal docs
         run: |
           cp public/downloads/IV300-Converter-v2.3-win-x64.zip release-assets/
           cp public/downloads/IV300-Converter-v2.3-win-arm64.zip release-assets/
@@ -235,7 +291,7 @@ jobs:
       - name: Generate combined SHA-256 checksums
         working-directory: release-assets
         run: |
-          rm -f SHA256SUMS-android.txt SHA256SUMS-windows.txt SHA256SUMS.txt
+          rm -f SHA256SUMS-android.txt SHA256SUMS.txt
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 

@@ -1,0 +1,511 @@
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+pub const APP_NAME: &str = "IV300 Studio";
+pub const APP_VERSION: &str = "2.4.0";
+
+pub const VIDEO_EXTENSIONS: &[&str] = &[
+    "mkv", "mp4", "avi", "mov", "m2ts", "ts", "webm", "wmv", "flv", "m4v",
+];
+
+pub const SUBTITLE_EXTENSIONS: &[&str] = &["srt", "ass", "ssa", "vtt"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum AppTheme {
+    #[default]
+    Apple,
+    Sony,
+    Dark,
+    Light,
+}
+
+impl AppTheme {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Apple => "Apple Liquid Glass",
+            Self::Sony => "Sony Cinema Slate",
+            Self::Dark => "Pure OLED Dark",
+            Self::Light => "Daylight",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StudioTab {
+    #[default]
+    Queue,
+    Video,
+    Audio,
+    Subtitles,
+    Output,
+}
+
+impl StudioTab {
+    pub const ALL: [StudioTab; 5] = [
+        StudioTab::Queue,
+        StudioTab::Video,
+        StudioTab::Audio,
+        StudioTab::Subtitles,
+        StudioTab::Output,
+    ];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Queue => "Queue",
+            Self::Video => "Video",
+            Self::Audio => "Audio",
+            Self::Subtitles => "Subtitles",
+            Self::Output => "Output",
+        }
+    }
+
+    pub fn page_title(self) -> &'static str {
+        match self {
+            Self::Queue => "Conversion Queue",
+            Self::Video => "Video Encoding",
+            Self::Audio => "Audio & Surround",
+            Self::Subtitles => "Subtitles",
+            Self::Output => "Output & Library",
+        }
+    }
+
+    pub fn subtitle(self) -> &'static str {
+        match self {
+            Self::Queue => "Add movies or folders to convert for Sony HT-IV300 USB playback.",
+            Self::Video => "H.264 High@L4.1 encoding tuned for smooth hardware playback.",
+            Self::Audio => "Dolby Digital, DD+, and DTS 5.1 output with stereo upmix.",
+            Self::Subtitles => "Soft-mux embedded and sidecar subtitles or burn in a track.",
+            Self::Output => "Choose destination folders and Plex library naming.",
+        }
+    }
+
+    pub fn key_hint(self) -> &'static str {
+        match self {
+            Self::Queue => "1",
+            Self::Video => "2",
+            Self::Audio => "3",
+            Self::Subtitles => "4",
+            Self::Output => "5",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum EncoderMode {
+    #[default]
+    HardwareAuto,
+    CpuX264,
+}
+
+impl EncoderMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::HardwareAuto => "Hardware Auto",
+            Self::CpuX264 => "CPU x264",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SpeedPreset {
+    Fast,
+    #[default]
+    Balanced,
+    Best,
+}
+
+impl SpeedPreset {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Fast => "Fast",
+            Self::Balanced => "Balanced",
+            Self::Best => "Best",
+        }
+    }
+
+    pub fn x264_name(self) -> &'static str {
+        match self {
+            Self::Fast => "veryfast",
+            Self::Balanced => "medium",
+            Self::Best => "slow",
+        }
+    }
+
+    pub fn nvenc_name(self) -> &'static str {
+        match self {
+            Self::Fast => "p2",
+            Self::Balanced => "p4",
+            Self::Best => "p6",
+        }
+    }
+
+    pub fn factor(self) -> f64 {
+        match self {
+            Self::Fast => 1.15,
+            Self::Balanced => 1.0,
+            Self::Best => 0.94,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum ScaleMode {
+    #[default]
+    Max1080p,
+    Always1080p,
+}
+
+impl ScaleMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Max1080p => "Max 1080p",
+            Self::Always1080p => "Always 1080p",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum AudioMode {
+    KeepOriginal,
+    #[default]
+    Convert,
+    ConvertAndKeep,
+}
+
+impl AudioMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::KeepOriginal => "Keep Original",
+            Self::Convert => "Convert",
+            Self::ConvertAndKeep => "Keep Both",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum AudioFormat {
+    #[default]
+    DolbyDigital,
+    DolbyDigitalPlus,
+    Dts,
+}
+
+impl AudioFormat {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::DolbyDigital => "Dolby Digital",
+            Self::DolbyDigitalPlus => "DD+ (EAC3)",
+            Self::Dts => "DTS 5.1",
+        }
+    }
+
+    pub fn ffmpeg_codec(self) -> &'static str {
+        match self {
+            Self::DolbyDigital => "ac3",
+            Self::DolbyDigitalPlus => "eac3",
+            Self::Dts => "dca",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum AudioBitrate {
+    #[default]
+    Standard,
+    Maximum,
+}
+
+impl AudioBitrate {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Standard => "Standard",
+            Self::Maximum => "Maximum",
+        }
+    }
+
+    pub fn bps(self, format: AudioFormat) -> f64 {
+        match (format, self) {
+            (AudioFormat::Dts, Self::Maximum) => 1_509_000.0,
+            (AudioFormat::Dts, Self::Standard) => 768_000.0,
+            (AudioFormat::DolbyDigitalPlus, Self::Maximum) => 640_000.0,
+            (AudioFormat::DolbyDigitalPlus, Self::Standard) => 384_000.0,
+            (AudioFormat::DolbyDigital, Self::Maximum) => 640_000.0,
+            (AudioFormat::DolbyDigital, Self::Standard) => 448_000.0,
+        }
+    }
+
+    pub fn kbps_str(self, format: AudioFormat) -> &'static str {
+        match (format, self) {
+            (AudioFormat::Dts, Self::Maximum) => "1509k",
+            (AudioFormat::Dts, Self::Standard) => "768k",
+            (AudioFormat::DolbyDigitalPlus, Self::Maximum) => "640k",
+            (AudioFormat::DolbyDigitalPlus, Self::Standard) => "384k",
+            (AudioFormat::DolbyDigital, Self::Maximum) => "640k",
+            (AudioFormat::DolbyDigital, Self::Standard) => "448k",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SubtitleMode {
+    #[default]
+    KeepExternal,
+    BurnIn,
+}
+
+impl SubtitleMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::KeepExternal => "Keep + External",
+            Self::BurnIn => "Burn In",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ConversionSettings {
+    pub encoder: EncoderMode,
+    pub preset: SpeedPreset,
+    pub quality: i32,
+    pub scale_mode: ScaleMode,
+    pub tonemap_hdr: bool,
+
+    pub audio_mode: AudioMode,
+    pub audio_format: AudioFormat,
+    pub audio_bitrate: AudioBitrate,
+    pub upmix_stereo: bool,
+    pub track_mode_overrides: BTreeMap<usize, AudioMode>,
+
+    pub subtitle_mode: SubtitleMode,
+    pub burn_source: String,
+
+    pub save_to_dir: String,
+    pub plex_layout: bool,
+
+    pub theme: AppTheme,
+    pub glass_opacity: f32,
+    pub specular_intensity: f32,
+}
+
+impl Default for ConversionSettings {
+    fn default() -> Self {
+        Self {
+            encoder: EncoderMode::HardwareAuto,
+            preset: SpeedPreset::Balanced,
+            quality: 20,
+            scale_mode: ScaleMode::Max1080p,
+            tonemap_hdr: true,
+            audio_mode: AudioMode::Convert,
+            audio_format: AudioFormat::DolbyDigital,
+            audio_bitrate: AudioBitrate::Standard,
+            upmix_stereo: false,
+            track_mode_overrides: BTreeMap::new(),
+            subtitle_mode: SubtitleMode::KeepExternal,
+            burn_source: "auto".to_string(),
+            save_to_dir: String::new(),
+            plex_layout: true,
+            theme: AppTheme::Apple,
+            glass_opacity: 0.42,
+            specular_intensity: 0.82,
+        }
+    }
+}
+
+impl ConversionSettings {
+    pub fn quality_label(q: i32) -> &'static str {
+        if q <= 16 {
+            "Near-Lossless"
+        } else if q <= 20 {
+            "Transparent"
+        } else if q <= 24 {
+            "Balanced"
+        } else {
+            "Compact"
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct AudioStreamInfo {
+    pub audio_index: usize,
+    pub codec_name: String,
+    pub channels: u32,
+    pub language: String,
+    pub title: String,
+}
+
+impl AudioStreamInfo {
+    pub fn display_label(&self) -> String {
+        let mut parts = vec![format!("#{} {}", self.audio_index + 1, self.codec_name.to_uppercase())];
+        if self.channels > 0 {
+            parts.push(format!("{}ch", self.channels));
+        }
+        if !self.language.is_empty() {
+            parts.push(self.language.to_uppercase());
+        }
+        if !self.title.is_empty() {
+            parts.push(self.title.clone());
+        }
+        parts.join(" · ")
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct SubtitleStreamInfo {
+    pub sub_index: usize,
+    pub codec_name: String,
+    pub language: String,
+    pub title: String,
+    pub is_image_based: bool,
+}
+
+impl SubtitleStreamInfo {
+    pub fn display_label(&self) -> String {
+        let mut parts = vec![format!("#{} {}", self.sub_index + 1, self.codec_name.to_uppercase())];
+        if !self.language.is_empty() {
+            parts.push(self.language.to_uppercase());
+        }
+        if !self.title.is_empty() {
+            parts.push(self.title.clone());
+        }
+        if self.is_image_based {
+            parts.push("IMAGE".to_string());
+        }
+        parts.join(" · ")
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ExternalSubtitleInfo {
+    pub path: PathBuf,
+    pub language: String,
+}
+
+impl ExternalSubtitleInfo {
+    pub fn display_label(&self) -> String {
+        let name = self
+            .path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("subtitle");
+        if self.language.is_empty() {
+            name.to_string()
+        } else {
+            format!("{} ({})", name, self.language.to_uppercase())
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct MediaInfo {
+    pub duration_secs: f64,
+    pub video_codec: String,
+    pub width: u32,
+    pub height: u32,
+    pub fps: f64,
+    pub is_hdr: bool,
+    pub audio_streams: Vec<AudioStreamInfo>,
+    pub subtitle_streams: Vec<SubtitleStreamInfo>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum QueueStatus {
+    Queued,
+    Converting,
+    Done,
+    Skipped,
+    Stopped,
+    Error(String),
+}
+
+impl QueueStatus {
+    pub fn label(&self, progress_pct: f32) -> String {
+        match self {
+            Self::Queued => "Queued".to_string(),
+            Self::Converting => format!("{:.1}%", progress_pct),
+            Self::Done => "Done".to_string(),
+            Self::Skipped => "Skipped".to_string(),
+            Self::Stopped => "Stopped".to_string(),
+            Self::Error(_) => "Error".to_string(),
+        }
+    }
+
+    pub fn is_failed_or_stopped(&self) -> bool {
+        matches!(self, Self::Error(_) | Self::Stopped)
+    }
+
+    pub fn is_completed(&self) -> bool {
+        matches!(self, Self::Done | Self::Skipped)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct QueueItem {
+    pub path: PathBuf,
+    pub status: QueueStatus,
+    pub progress_pct: f32,
+    pub speed: String,
+    pub pipeline: String,
+    pub output_path: Option<PathBuf>,
+    pub info: Option<MediaInfo>,
+    pub external_subs: Vec<ExternalSubtitleInfo>,
+}
+
+impl QueueItem {
+    pub fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            status: QueueStatus::Queued,
+            progress_pct: 0.0,
+            speed: String::new(),
+            pipeline: String::new(),
+            output_path: None,
+            info: None,
+            external_subs: Vec::new(),
+        }
+    }
+
+    pub fn file_name(&self) -> String {
+        self.path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("video")
+            .to_string()
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QueueExportPayload {
+    #[serde(rename = "schemaVersion")]
+    pub schema_version: u32,
+    #[serde(rename = "appVersion")]
+    pub app_version: String,
+    pub settings: ConversionSettings,
+    pub items: Vec<String>,
+}
+
+pub fn load_prefs() -> ConversionSettings {
+    if let Some(dirs) = directories::ProjectDirs::from("com", "iv300", "IV300 Converter") {
+        let p = dirs.config_dir().join("settings.json");
+        if let Ok(raw) = std::fs::read_to_string(p) {
+            if let Ok(cfg) = serde_json::from_str::<ConversionSettings>(&raw) {
+                return cfg;
+            }
+        }
+    }
+    ConversionSettings::default()
+}
+
+pub fn save_prefs(settings: &ConversionSettings) {
+    if let Some(dirs) = directories::ProjectDirs::from("com", "iv300", "IV300 Converter") {
+        let dir = dirs.config_dir();
+        let _ = std::fs::create_dir_all(dir);
+        let p = dir.join("settings.json");
+        if let Ok(raw) = serde_json::to_string_pretty(settings) {
+            let _ = std::fs::write(p, raw);
+        }
+    }
+}

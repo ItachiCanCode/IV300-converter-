@@ -178,25 +178,26 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
     ],
   },
   {
-    heading: 'Windows Portable ZIPs (v2.3.1)',
+    heading: 'Desktop Native Rust Source (v2.4.0)',
     items: [
       {
         name: 'IV300-Converter-v2.3-win-x64.zip',
-        label: 'Windows x64 (64-bit)',
+        label: 'Windows x64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '294 KB · Liquid Glass Studio UI · Intel / AMD',
+        meta: '38 KB · Native Rust egui · Zero HTML · Intel / AMD',
+        badge: 'RUST',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
-        label: 'Windows ARM64',
+        label: 'Windows ARM64 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '294 KB · Liquid Glass Studio UI · Snapdragon X',
+        meta: '38 KB · Native Rust egui · Zero HTML · Snapdragon X',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
-        label: 'Windows x86 (32-bit)',
+        label: 'Windows x86 (Rust + MSI Builder)',
         href: './downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '294 KB · Liquid Glass Studio UI · 32-bit',
+        meta: '38 KB · Native Rust egui · Zero HTML · 32-bit',
       },
     ],
   },
@@ -205,9 +206,9 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
     items: [
       {
         name: 'IV300-Converter.zip',
-        label: 'Universal Portable ZIP',
+        label: 'Universal Rust Desktop ZIP',
         href: './downloads/IV300-Converter.zip',
-        meta: '294 KB · Auto-detects CPU · VideoToolbox / NVENC / VAAPI',
+        meta: '38 KB · Native Rust egui · VideoToolbox / NVENC / VAAPI',
         badge: 'ALL OS',
       },
     ],
@@ -960,7 +961,7 @@ export default function App() {
               <div className="flex flex-col items-center gap-6">
                 <KineticLineReveal delay={0.04}>
                   <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF]">
-                    IV300 Converter · v2.3.1
+                    IV300 Converter · v2.4 Rust + Android
                   </div>
                 </KineticLineReveal>
 
@@ -1048,7 +1049,7 @@ export default function App() {
             <SectionHeaderEditorial
               eyebrow="Interactive Preview"
               title="See it before you install."
-              subtitle="Open the Android or Windows Studio preview anytime in its own view so page scrolling stays effortless."
+              subtitle="Open the Android or Rust Desktop Studio preview anytime in its own view so page scrolling stays effortless."
             />
 
             <div className="apple-glass-card p-7 sm:p-10 flex flex-col items-center text-center gap-7">
@@ -1088,7 +1089,7 @@ export default function App() {
                     className="sony-btn-secondary inline-flex items-center gap-2 px-6 py-3 text-[14px] whitespace-nowrap cursor-pointer"
                   >
                     <Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.75} aria-hidden="true" />
-                    Open Windows Studio
+                    Open Rust Studio
                   </button>
                 </MagneticWrap>
               </div>
@@ -1127,7 +1128,7 @@ export default function App() {
                       {(
                         [
                           { id: 'android', label: 'Android APK' },
-                          { id: 'desktop', label: 'Windows Studio' },
+                          { id: 'desktop', label: 'Rust Studio' },
                         ] as const
                       ).map((mode) => {
                         const active = previewMode === mode.id;
@@ -1213,7 +1214,7 @@ export default function App() {
                       { big: 'Glass', label: 'Liquid Finish', sub: 'Frosted sapphire translucency' },
                       { big: '0%', label: 'VFD Flicker', sub: 'Damped monotonic progress' },
                       { big: '7–17', label: 'Android OS', sub: 'ARM64 · ARMv7 · x86' },
-                      { big: 'v2.3.1', label: 'Latest Build', sub: 'Liquid Glass + size estimates' },
+                      { big: 'v2.4.0', label: 'Native Rust', sub: 'Win · macOS · Linux · zero HTML' },
                     ].map((stat, idx) => (
                       <div
                         key={stat.label}
@@ -1311,7 +1312,7 @@ export default function App() {
                           IV300 Studio
                         </div>
                         <div className="font-mono text-[10px] theme-text-muted leading-tight mt-0.5">
-                          HT-IV300 · v2.3.1
+                          HT-IV300 · v2.4.0 Rust
                         </div>
                       </div>
                     </div>
@@ -1320,7 +1321,7 @@ export default function App() {
                       Workspace
                     </div>
 
-                    <nav role="tablist" aria-label="Windows Studio sections" className="flex flex-row lg:flex-col gap-1 shrink-0">
+                    <nav role="tablist" aria-label="Rust Studio sections" className="flex flex-row lg:flex-col gap-1 shrink-0">
                       {XMB_CATEGORIES.map(({ id, label, keyHint, Icon }) => {
                         const active = activeTab === id;
                         return (
@@ -1998,7 +1999,7 @@ export default function App() {
           <div className="border-t border-white/10">
             <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
               <span>Sony HT-IV300 · H.264 High@L4.1 · 1080p</span>
-              <span>v2.3.1 Universal</span>
+              <span>v2.4.0 Rust · Android v2.3.1</span>
             </div>
           </div>
         </footer>

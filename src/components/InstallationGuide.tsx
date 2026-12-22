@@ -84,37 +84,38 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Windows',
     subtitle: 'Desktops & laptops (Intel, AMD & Snapdragon X)',
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
-    caption: 'Redesigned IV300 Studio sidebar UI with NVENC, QSV, AMF & CPU fallback.',
-    badge: 'EXE / MSI',
+    caption: 'Native Rust egui Studio app (zero HTML/WebView) with NVENC, QSV, AMF & CPU fallback.',
+    badge: 'RUST · EXE/MSI',
     download: {
       label: 'Download v2.3 EXE (12 MB)',
       href: `${RELEASE_BASE}/IV300-Converter-v2.3-win-x64.exe`,
       filename: 'IV300-Converter-v2.3-win-x64.exe',
       external: true,
-      secondaryLabel: 'v2.3 MSI Installer (12 MB)',
-      secondaryHref: `${RELEASE_BASE}/IV300-Converter-v2.3-win-x64.msi`,
-      secondaryFilename: 'IV300-Converter-v2.3-win-x64.msi',
-      secondaryExternal: true,
+      secondaryLabel: 'Rust Source ZIP (38 KB)',
+      secondaryHref: './downloads/IV300-Converter-v2.3-win-x64.zip',
+      secondaryFilename: 'IV300-Converter-v2.3-win-x64.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Download EXE or MSI',
-        detail: 'Run the standalone .exe directly or install cleanly with the .msi package.',
+        title: 'Install FFmpeg (once)',
+        detail: 'Use winget in PowerShell or Terminal.',
+        command: 'winget install Gyan.FFmpeg',
       },
       {
         num: '02',
-        title: 'Or run portable ZIP',
-        detail: 'With Python 3.10+, extract the 292 KB ZIP and launch run_without_building.bat.',
-        command: 'run_without_building.bat',
+        title: 'Build & launch native Rust app',
+        detail: 'With Rust installed, extract the 38 KB ZIP and run the release build.',
+        command: 'cargo run --release',
       },
       {
         num: '03',
-        title: 'Keyboard shortcuts',
-        detail: 'Press 1–5 to jump tabs, Ctrl+O to add files, and Esc to close dialogs.',
+        title: 'Or build a Windows MSI',
+        detail: 'Use the bundled WiX v4 script for a per-user Start Menu installer.',
+        command: 'build_msi.bat',
       },
     ],
-    note: 'First run downloads FFmpeg automatically over HTTPS. Pass --legacy-tk for the classic UI.',
+    note: 'Shortcuts: 1–5 switch tabs, Ctrl+O adds files, and Esc closes dialogs. Prebuilt v2.3.0 EXE remains linked above until v2.4.0 is tagged.',
   },
   {
     id: 'macos',
@@ -122,19 +123,19 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'macOS',
     subtitle: 'MacBook Air, MacBook Pro & Mac desktop',
     compatibility: 'macOS 12+ · Apple Silicon (M1–M4) & Intel',
-    caption: 'Retina-ready UI with Apple VideoToolbox hardware acceleration.',
-    badge: 'Brew',
+    caption: 'Native Rust app (zero HTML) with Apple VideoToolbox hardware acceleration.',
+    badge: 'RUST · BREW',
     download: {
-      label: 'Download Universal ZIP (292 KB)',
+      label: 'Download Rust ZIP (38 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & Tk',
+        title: 'Install FFmpeg',
         detail: 'One Homebrew command in Terminal.',
-        command: 'brew install ffmpeg python-tk',
+        command: 'brew install ffmpeg',
       },
       {
         num: '02',
@@ -143,9 +144,9 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       },
       {
         num: '03',
-        title: 'Launch the app',
-        detail: 'Uses Apple Silicon or Intel VideoToolbox automatically.',
-        command: 'python3 IV300Converter.pyw',
+        title: 'Build & launch native app',
+        detail: 'With Rust installed, compiles natively with Apple VideoToolbox support.',
+        command: 'cargo run --release',
       },
     ],
     note: 'Keep Plex mode on for clean USB folders on Sony HT-IV300.',
@@ -156,19 +157,19 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Linux',
     subtitle: 'Ubuntu, Debian, Fedora, Arch & Steam Deck',
     compatibility: '64-bit Linux · NVENC · QSV · AMF · VAAPI · CPU',
-    caption: 'Auto GPU probing with reliable libx264 CPU fallback.',
-    badge: 'APT / DNF',
+    caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
+    badge: 'RUST · APT',
     download: {
-      label: 'Download Universal ZIP (292 KB)',
+      label: 'Download Rust ZIP (38 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & Tk',
+        title: 'Install FFmpeg & GTK build deps',
         detail: 'Ubuntu/Debian shown (or dnf / pacman equivalent).',
-        command: 'sudo apt update && sudo apt install -y ffmpeg python3-tk',
+        command: 'sudo apt update && sudo apt install -y ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config',
       },
       {
         num: '02',
@@ -178,12 +179,12 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       },
       {
         num: '03',
-        title: 'Run the app',
-        detail: 'Auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
-        command: 'cd ~/Apps/IV300-Converter && python3 IV300Converter.pyw',
+        title: 'Build & run natively',
+        detail: 'With Rust installed, auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
+        command: 'cd ~/Apps/IV300-Converter && cargo run --release',
       },
     ],
-    note: 'Supports Wayland and X11 with safe minimum window sizing.',
+    note: 'Supports Wayland and X11 with native drag-and-drop and zero WebView overhead.',
   },
 ];
 
@@ -595,7 +596,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Select your platform for interactive previews, setup steps, and v2.3 downloads."
+        subtitle="Select your platform for native Rust desktop v2.4 source, Android downloads, and setup steps."
         right={
           githubUrl ? (
             <a

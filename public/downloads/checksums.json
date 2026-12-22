@@ -1,54 +1,15 @@
 {
-  "IV300-Android-v2.3.zip": {
-    "sha256": "be95682f2d46710d099b48daeb8d06ff9fd161d25dcdb33251b8ef2881a724d0",
-    "size": 337883
-  },
-  "IV300-Converter-v2.0.apk": {
-    "sha256": "fedcdda90d94b0bbf6694ac985480de361f2b34ef0ea01d1a1b17bcf83bc0787",
-    "size": 6926805
-  },
-  "IV300-Converter-v2.1.apk": {
-    "sha256": "3b1d576ab040e5e12e9875c37735c7984da10689a6276e3a722b2782b62dd659",
-    "size": 6865932
-  },
-  "IV300-Converter-v2.2-playstore.aab": {
-    "sha256": "5051e354169288232f2d7a6d39b56184d078bc6f4a0a16eb2a0ebb184706f40a",
-    "size": 4108665
-  },
-  "IV300-Converter-v2.2-universal.apk": {
-    "sha256": "45aebe25e35f08b07e939e4cf46775619f2fe7740d7acbfea362e47b6df3e216",
-    "size": 2900235
-  },
-  "IV300-Converter-v2.3-win-arm64.zip": {
-    "sha256": "c31ed95a4371c1f3c060e67b00fb30a156a3ddbf9744bb7a23cdefb155d61301",
-    "size": 301130
-  },
-  "IV300-Converter-v2.3-win-x64.zip": {
-    "sha256": "9a9e88887a62cf9bbb368aa7043d772e70c05231b53829687f022b355c4ff579",
-    "size": 301156
-  },
-  "IV300-Converter-v2.3-win-x86.zip": {
-    "sha256": "ef385b0a09e74cad5473f5a14e167bde8a1b84dadabe03b78b4a6f40ee191a13",
-    "size": 301132
-  },
-  "IV300-Converter.zip": {
-    "sha256": "77180a057ea8c0d070305f9cdd79fc329a5206f3b29543d14b55c82269d0db57",
-    "size": 300752
-  },
-  "LICENSE": {
-    "sha256": "8a5bd953b85c11f9b4b54d4395b5204035be3aa7e57310d63ae88f0a966c5b20",
-    "size": 1428
-  },
-  "PRIVACY.md": {
-    "sha256": "c967d6b297d6dffde5631e80f366bd8b19c458158ff2ba551433666781ce58dc",
-    "size": 1636
-  },
-  "README.md": {
-    "sha256": "282601877fdc8198f26c1417314aff0d74cebac7eff24093ffd3f5ec52bd8063",
-    "size": 2012
-  },
-  "TERMS.md": {
-    "sha256": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43",
-    "size": 1259
-  }
+  "IV300-Android-v2.3.zip": "be95682f2d46710d099b48daeb8d06ff9fd161d25dcdb33251b8ef2881a724d0",
+  "IV300-Converter-v2.0.apk": "fedcdda90d94b0bbf6694ac985480de361f2b34ef0ea01d1a1b17bcf83bc0787",
+  "IV300-Converter-v2.1.apk": "3b1d576ab040e5e12e9875c37735c7984da10689a6276e3a722b2782b62dd659",
+  "IV300-Converter-v2.2-playstore.aab": "5051e354169288232f2d7a6d39b56184d078bc6f4a0a16eb2a0ebb184706f40a",
+  "IV300-Converter-v2.2-universal.apk": "45aebe25e35f08b07e939e4cf46775619f2fe7740d7acbfea362e47b6df3e216",
+  "IV300-Converter-v2.3-win-arm64.zip": "169bb2312d14f3bdde3152a92c924b4e420b159c7642684bc76e1fa6f616bfcf",
+  "IV300-Converter-v2.3-win-x64.zip": "169bb2312d14f3bdde3152a92c924b4e420b159c7642684bc76e1fa6f616bfcf",
+  "IV300-Converter-v2.3-win-x86.zip": "169bb2312d14f3bdde3152a92c924b4e420b159c7642684bc76e1fa6f616bfcf",
+  "IV300-Converter.zip": "169bb2312d14f3bdde3152a92c924b4e420b159c7642684bc76e1fa6f616bfcf",
+  "LICENSE": "8a5bd953b85c11f9b4b54d4395b5204035be3aa7e57310d63ae88f0a966c5b20",
+  "PRIVACY.md": "c967d6b297d6dffde5631e80f366bd8b19c458158ff2ba551433666781ce58dc",
+  "README.md": "629ede0f37c82854b152d44bc523f3eb2f893270c1ed4f9954ca1a95a43a10a3",
+  "TERMS.md": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43"
 }
