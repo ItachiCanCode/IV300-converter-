@@ -177,34 +177,6 @@ jobs:
           path: ${{ runner.temp }}/windows-out/*
           if-no-files-found: error
 
-  rust-macos:
-    name: macOS Rust Binary (v2.4)
-    runs-on: macos-latest
-    timeout-minutes: 25
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install Rust stable toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Test & build native Rust binary
-        working-directory: desktop
-        run: |
-          cargo test --locked --all-targets
-          cargo build --locked --release
-          mkdir -p "$RUNNER_TEMP/macos-out"
-          cp target/release/iv300-converter "$RUNNER_TEMP/macos-out/iv300-converter-macos"
-          tar -czf "$RUNNER_TEMP/macos-out/IV300-Converter-v2.4-macos.tar.gz" -C "$RUNNER_TEMP/macos-out" iv300-converter-macos
-          rm -f "$RUNNER_TEMP/macos-out/iv300-converter-macos"
-
-      - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: iv300-macos-v2.4
-          path: ${{ runner.temp }}/macos-out/*
-          if-no-files-found: error
-
   rust-linux:
     name: Linux Rust Binary (v2.4 x64)
     runs-on: ubuntu-latest
@@ -250,7 +222,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [android, rust-windows, rust-macos, rust-linux]
+    needs: [android, rust-windows, rust-linux]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
     runs-on: ubuntu-latest
     permissions:
@@ -269,12 +241,6 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: iv300-windows-v2.4-x64
-          path: release-assets
-
-      - name: Download macOS artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: iv300-macos-v2.4
           path: release-assets
 
       - name: Download Linux artifacts
