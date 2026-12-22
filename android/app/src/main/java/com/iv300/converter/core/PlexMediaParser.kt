@@ -5,6 +5,7 @@ import com.iv300.converter.model.ScaleMode
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 data class ParsedMediaName(
     val kind: String, // "movie" or "tv"
@@ -232,5 +233,33 @@ object PlexMediaParser {
         }
         val rawBps = 8_000_000.0 * pixelRatio * fpsFactor * presetFactor * Math.pow(2.0, cqDelta * 0.55)
         return rawBps.roundToInt().coerceIn(1_500_000, 32_000_000)
+    }
+
+    fun formatByteSize(bytes: Long): String {
+        val b = max(0L, bytes).toDouble()
+        return when {
+            b >= 1024.0 * 1024.0 * 1024.0 -> String.format(java.util.Locale.US, "%.2f GB", b / (1024.0 * 1024.0 * 1024.0))
+            b >= 1024.0 * 1024.0 -> String.format(java.util.Locale.US, "%.1f MB", b / (1024.0 * 1024.0))
+            b >= 1024.0 -> "${(b / 1024.0).roundToInt()} KB"
+            else -> "${bytes.coerceAtLeast(0L)} B"
+        }
+    }
+
+    fun estimateOutputSizeBytes(
+        width: Int,
+        height: Int,
+        fps: Float,
+        durationMs: Long,
+        cq: Int,
+        preset: QualityPreset,
+        scaleMode: ScaleMode = ScaleMode.MAX_1080P,
+        audioBitrateBps: Int = 384_000
+    ): Long {
+        if (durationMs <= 0L) return 0L
+        val dims = computeTargetDimensions(width, height, scaleMode)
+        val videoBps = computeTargetVideoBitrateBps(dims.width, dims.height, fps, cq, preset).toDouble()
+        val durationSec = durationMs / 1000.0
+        val totalBytes = ((videoBps + max(0, audioBitrateBps).toDouble()) / 8.0) * durationSec * 1.03
+        return totalBytes.roundToLong().coerceAtLeast(0L)
     }
 }

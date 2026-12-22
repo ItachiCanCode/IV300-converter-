@@ -63,8 +63,8 @@ export const DEFAULT_THEME_CONFIGS: AllThemeConfigs = {
     cardElevation: 'elevated',
   },
   apple: {
-    glassOpacity: 45,
-    specularIntensity: 75,
+    glassOpacity: 42,
+    specularIntensity: 82,
     tintMode: 'clear',
   },
   dark: {
@@ -123,10 +123,10 @@ function loadPersisted(): PersistedPayload {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { theme: 'sony', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
+      return { theme: 'apple', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
     }
     const parsed = JSON.parse(raw) as Partial<PersistedPayload>;
-    const theme: AppThemeId = pickValid(parsed?.theme, ['sony', 'apple', 'dark', 'light'] as const, 'sony');
+    const theme: AppThemeId = 'apple';
     const rawSony = parsed?.configs?.sony;
     const rawApple = parsed?.configs?.apple;
     const rawDark = parsed?.configs?.dark;
@@ -185,7 +185,7 @@ function loadPersisted(): PersistedPayload {
         : null;
     return { theme, configs, manualPreset };
   } catch {
-    return { theme: 'sony', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
+    return { theme: 'apple', configs: DEFAULT_THEME_CONFIGS, manualPreset: null };
   }
 }
 
@@ -194,17 +194,18 @@ function loadPersisted(): PersistedPayload {
  * so dragging sliders updates the UI at 60–120fps without waiting on React reconciliation.
  */
 export function applyThemeVarsToRoot(
-  theme: AppThemeId,
+  _theme: AppThemeId,
   configs: AllThemeConfigs,
   preset: PerformancePreset
 ) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const spec = PERF_PRESET_SPECS[preset];
+  const theme: AppThemeId = 'apple';
 
   root.setAttribute('data-theme', theme);
   root.setAttribute('data-perf', preset);
-  root.classList.toggle('dark', theme !== 'light');
+  root.classList.add('dark');
 
   // Sony custom properties
   const sonyAccent = SONY_ACCENT_MAP[configs.sony.accentGlow] ?? SONY_ACCENT_MAP['sony-blue'];
@@ -268,15 +269,8 @@ export function applyThemeVarsToRoot(
   );
   root.style.setProperty('--daylight-warmth', warmth.toFixed(2));
 
-  // Active semantic theme accent
-  const activeAccent =
-    theme === 'sony'
-      ? sonyAccent
-      : theme === 'apple'
-      ? { color: '#60A5FA', rgb: '96, 165, 250' }
-      : theme === 'dark'
-      ? darkAccent
-      : lightAccent;
+  // Active semantic theme accent (permanently Apple Liquid Glass)
+  const activeAccent = { color: '#2997FF', rgb: '41, 151, 255' };
 
   root.style.setProperty('--accent-color', activeAccent.color);
   root.style.setProperty('--accent-rgb', activeAccent.rgb);
@@ -310,7 +304,7 @@ const ThemePerfContext = createContext<ThemePerfContextValue | null>(null);
 
 export function ThemePerfProvider({ children }: { children: ReactNode }) {
   const initial = useMemo(() => loadPersisted(), []);
-  const [theme, setThemeState] = useState<AppThemeId>(initial.theme);
+  const theme: AppThemeId = 'apple';
   const [configs, setConfigs] = useState<AllThemeConfigs>(initial.configs);
   const [recommendedPreset, setRecommendedPreset] = useState<PerformancePreset>('medium');
   const [preset, setPresetState] = useState<PerformancePreset>(initial.manualPreset ?? 'medium');
@@ -437,11 +431,10 @@ export function ThemePerfProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTheme = useCallback(
-    (next: AppThemeId) => {
-      themeRef.current = next;
-      setThemeState(next);
-      applyThemeVarsToRoot(next, configsRef.current, presetRef.current);
-      schedulePersist(next, configsRef.current, manualOverrideRef.current);
+    (_next: AppThemeId) => {
+      themeRef.current = 'apple';
+      applyThemeVarsToRoot('apple', configsRef.current, presetRef.current);
+      schedulePersist('apple', configsRef.current, manualOverrideRef.current);
     },
     [schedulePersist]
   );

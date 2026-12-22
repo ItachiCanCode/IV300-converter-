@@ -94,7 +94,7 @@ class CrystalBackdropView @JvmOverloads constructor(
     private var isChoreographerActive = false
 
     // Theme & performance state
-    private var themeMode: AppThemeMode = AppThemeMode.SONY
+    private var themeMode: AppThemeMode = AppThemeMode.APPLE
     private var performancePreset: PerformancePreset = PerformancePreset.HIGH
     private var animTier: UiAnimationTier = UiAnimationTier.FULL_120HZ
     private var sonyWaveIntensity: Int = 68

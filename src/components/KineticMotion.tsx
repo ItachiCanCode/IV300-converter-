@@ -1,18 +1,20 @@
-import { type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll } from 'motion/react';
+import { type ReactNode, useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useThemePerf } from '../context/ThemePerfContext';
 
-/** Calm, gentle easing curve for comfortable, non-distracting fades. */
-export const AERO_EASE = [0.25, 0.1, 0.25, 1] as const;
+/** Signature Apple deceleration curve: swift start, ultra-smooth glass settle. */
+export const AERO_EASE = [0.22, 1, 0.36, 1] as const;
 
+/** Signature Apple spring physics for segmented tabs, modals, and interactive reveals. */
 export const AERO_SPRING = {
-  type: 'tween' as const,
-  duration: 0.2,
-  ease: AERO_EASE,
+  type: 'spring' as const,
+  stiffness: 360,
+  damping: 32,
+  mass: 0.9,
 };
 
 /**
- * Only allow subtle fades when the user has not requested reduced motion
+ * Enable smooth Apple motion whenever the user has not requested OS reduced motion
  * and has not manually picked the "Low" preset.
  */
 export function useCanAnimateRich(): boolean {
@@ -22,8 +24,7 @@ export function useCanAnimateRich(): boolean {
 }
 
 /**
- * Quiet, steady 2px reading-progress hairline along the header bottom edge.
- * No glow shadow or spring bounce.
+ * Subtle hairline reading-progress bar along the frosted navigation bar edge.
  */
 export function ScrollTelemetryRail() {
   const canAnimate = useCanAnimateRich();
@@ -34,15 +35,14 @@ export function ScrollTelemetryRail() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
-      style={{ backgroundColor: 'rgba(var(--accent-rgb), 0.10)' }}
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
     >
       <motion.div
         className="h-full origin-left"
         style={{
           scaleX: scrollYProgress,
-          backgroundColor: 'var(--accent-color)',
-          opacity: 0.75,
+          background:
+            'linear-gradient(90deg, rgba(41,151,255,0.2) 0%, rgba(154,208,255,0.85) 100%)',
         }}
       />
     </div>
@@ -50,21 +50,18 @@ export function ScrollTelemetryRail() {
 }
 
 /**
- * Disabled launch curtain — site opens immediately without flashing shutters.
+ * Immediate arrival — no blocking shutters or flashes.
  */
 export function LaunchCurtain() {
   return null;
 }
 
-/**
- * Disabled animated contour strokes behind the hero to keep photography crisp and calm.
- */
 export function HeroContourLines() {
   return null;
 }
 
 /**
- * Gentle, calm opacity reveal without vertical jumping or skewing.
+ * Apple keynote staggered rise reveal for hero copy and CTAs.
  */
 export function KineticLineReveal({
   children,
@@ -82,9 +79,9 @@ export function KineticLineReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.28, delay: Math.min(delay, 0.2), ease: AERO_EASE }}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, delay: Math.min(delay, 0.35), ease: AERO_EASE }}
       className={className}
     >
       {children}
@@ -93,65 +90,78 @@ export function KineticLineReveal({
 }
 
 /**
- * Rock-steady monumental hero title — zero scroll drift or opposing motion.
+ * Centered Apple product-launch hero headline with SF Pro typography and gradient ink.
  */
 export function KineticHeroTitle() {
-  return (
-    <h1 className="font-display font-extrabold tracking-[-0.045em] leading-[0.9] uppercase select-none">
-      <span className="block text-[clamp(3.1rem,9.2vw,7.4rem)] text-white">
-        IV300
+  const canAnimate = useCanAnimateRich();
+  const content = (
+    <h1
+      className="font-display font-semibold tracking-[-0.038em] leading-[1.03] text-center select-none"
+      style={{ textWrap: 'balance' }}
+    >
+      <span className="block text-[clamp(2.75rem,7vw,5.6rem)] apple-headline-ink">
+        Every movie,
       </span>
-      <span className="block text-[clamp(2.6rem,7.8vw,6.2rem)] hero-stroke-text">
-        Cinema
-      </span>
-      <span className="block text-[clamp(2.6rem,7.8vw,6.2rem)] text-white">
-        Engine<span className="theme-accent-text">.</span>
+      <span className="block text-[clamp(2.75rem,7vw,5.6rem)] hero-stroke-text">
+        theater ready.
       </span>
     </h1>
+  );
+
+  if (!canAnimate) return content;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 22, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.72, delay: 0.08, ease: AERO_EASE }}
+    >
+      {content}
+    </motion.div>
   );
 }
 
 /**
- * Editorial open-canvas section masthead with oversized index numeral and hairline rule.
+ * Centered Apple.com section header: quiet eyebrow, tight-tracked display title, concise subhead.
  */
 export function SectionHeaderEditorial({
-  num,
+  num: _num,
+  eyebrow,
   title,
   subtitle,
   right,
 }: {
-  num: string;
+  num?: string;
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   right?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b theme-border">
-      <div className="flex items-end gap-4 sm:gap-6 min-w-0">
-        <span
-          aria-hidden="true"
-          className="font-display text-4xl sm:text-6xl font-extrabold leading-none tracking-[-0.05em] hero-stroke-text tabular-nums select-none shrink-0"
-        >
-          {num}
+    <div className="flex flex-col items-center text-center gap-4 pb-2">
+      {eyebrow && (
+        <span className="text-[13px] font-semibold tracking-[-0.01em] theme-accent-text">
+          {eyebrow}
         </span>
-        <div className="min-w-0 space-y-1">
-          <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-none theme-text-primary">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="text-xs sm:text-sm theme-text-secondary">
-              {subtitle}
-            </p>
-          )}
-        </div>
-      </div>
-      {right && <div className="shrink-0">{right}</div>}
+      )}
+      <h2
+        className="font-display text-[clamp(2rem,4.6vw,3.35rem)] font-semibold tracking-[-0.032em] leading-[1.07] theme-text-primary max-w-3xl"
+        style={{ textWrap: 'balance' }}
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.01em] theme-text-secondary max-w-2xl">
+          {subtitle}
+        </p>
+      )}
+      {right && <div className="pt-2">{right}</div>}
     </div>
   );
 }
 
 /**
- * Calm fade-only section entrance — zero vertical slide, zero zoom, zero clip jump.
+ * Apple scroll-triggered reveal: gentle float up + micro-scale settle (compositor-only).
  */
 export function AeroClipReveal({
   children,
@@ -169,10 +179,10 @@ export function AeroClipReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.3, delay: Math.min(delay, 0.12), ease: AERO_EASE }}
+      initial={{ opacity: 0, y: 24, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.72, delay: Math.min(delay, 0.2), ease: AERO_EASE }}
       className={className}
     >
       {children}
@@ -181,68 +191,119 @@ export function AeroClipReveal({
 }
 
 /**
- * Clean static hairline section divider.
+ * Signature Apple scroll-linked parallax + gentle zoom frame for full-bleed product photography.
+ */
+export function AppleParallaxFrame({
+  src,
+  alt,
+  children,
+}: {
+  src: string;
+  alt: string;
+  children: ReactNode;
+}) {
+  const canAnimate = useCanAnimateRich();
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1.02, 1.06]);
+  const y = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
+
+  return (
+    <section
+      ref={ref}
+      className="hero-on-dark relative w-full h-[46svh] sm:h-[58svh] min-h-[340px] max-h-[620px] overflow-hidden bg-[#050814]"
+    >
+      <motion.img
+        src={src}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        loading="lazy"
+        style={canAnimate ? { scale, y } : undefined}
+        className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/35 to-[#050814]/55"
+      />
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Soft translucent hairline divider between Apple feature bands.
  */
 export function ContourTrackDivider({ variant: _variant = 'a' }: { variant?: 'a' | 'b' | 'c' }) {
   return (
     <div
       aria-hidden="true"
-      className="h-px w-full"
-      style={{ backgroundColor: 'var(--app-border)' }}
+      className="h-px w-full max-w-5xl mx-auto"
+      style={{
+        background:
+          'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.16) 20%, rgba(255,255,255,0.16) 80%, transparent 100%)',
+      }}
     />
   );
 }
 
 /**
- * Static subtle hairline statement band (replaces the dizzying scroll-scrubbed marquee).
+ * Quiet Apple spec strip.
  */
 export function ScrollScrubBand({
-  text = 'H.264 High@L4.1 · 1080p Lanczos · HDR10 → SDR · Dolby & DTS · Plex Naming',
+  text = 'H.264 High@L4.1 · 1080p Lanczos · HDR10 to SDR · Dolby & DTS 5.1 · Automatic Library Folders',
 }: {
   text?: string;
 }) {
   return (
     <div
-      className="w-full border-y theme-border py-3.5"
-      style={{ backgroundColor: 'rgba(var(--accent-rgb), 0.03)' }}
+      className="w-full border-y border-white/10 py-4"
+      style={{ backgroundColor: 'rgba(255, 255, 255, 0.025)' }}
     >
-      <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] theme-text-secondary text-center">
+      <div className="max-w-5xl mx-auto safe-x text-[12px] sm:text-[13px] tracking-[-0.01em] theme-text-secondary text-center">
         {text}
       </div>
     </div>
   );
 }
 
-const TICKER_ITEMS = [
-  'H.264 High@L4.1',
-  '1080p Lanczos',
-  'HDR10 → SDR',
-  'Dolby & DTS',
-  'Plex Naming',
-  'GPU Auto-Detect',
-  'Android 7.0–17',
-  'SHA-256 Verified',
+const HIGHLIGHT_ITEMS = [
+  { label: 'H.264 High@L4.1', sub: 'Native HT-IV300 USB' },
+  { label: 'Dolby & DTS 5.1', sub: 'Lossless passthrough' },
+  { label: 'HDR10 → SDR', sub: 'Natural tone mapping' },
+  { label: 'SHA-256 Verified', sub: 'Local & open source' },
 ];
 
 /**
- * Calm, completely static spec strip (replaces the moving/skewing velocity marquee).
+ * Refined Apple 4-column feature highlight bar (replaces uppercase ticker).
  */
 export function VelocityTicker() {
+  const canAnimate = useCanAnimateRich();
   return (
-    <div
-      className="w-full border-y theme-border py-3.5"
-      style={{ backgroundColor: 'rgba(var(--accent-rgb), 0.035)' }}
-    >
-      <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[10px] sm:text-[11px] font-mono tracking-[0.1em] uppercase theme-text-secondary">
-        {TICKER_ITEMS.map((item, idx) => (
-          <span key={item} className="inline-flex items-center gap-6 whitespace-nowrap">
-            <span>{item}</span>
-            {idx < TICKER_ITEMS.length - 1 && (
-              <span aria-hidden="true" className="hidden sm:inline theme-accent-text opacity-60">
-                ·
-              </span>
-            )}
-          </span>
+    <div className="w-full border-y border-white/10 bg-white/[0.02]">
+      <div className="max-w-5xl mx-auto safe-x py-7 sm:py-9 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+        {HIGHLIGHT_ITEMS.map((item, idx) => (
+          <motion.div
+            key={item.label}
+            initial={canAnimate ? { opacity: 0, y: 14 } : false}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{
+              duration: 0.55,
+              delay: canAnimate ? idx * 0.06 : 0,
+              ease: AERO_EASE,
+            }}
+            className="text-center space-y-1"
+          >
+            <div className="font-display text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] theme-text-primary tabular-nums">
+              {item.label}
+            </div>
+            <div className="text-[12px] sm:text-[13px] theme-text-muted">
+              {item.sub}
+            </div>
+          </motion.div>
         ))}
       </div>
     </div>
@@ -250,7 +311,7 @@ export function VelocityTicker() {
 }
 
 /**
- * Calm static wrapper (replaces 3D tilt and moving glare so previews stay steady).
+ * Subtle Apple hover tilt wrapper (calm 2D hover settle, no dizzy 3D spin).
  */
 export function TelemetryStage3D({
   children,
@@ -264,7 +325,7 @@ export function TelemetryStage3D({
 }
 
 /**
- * Calm static wrapper (replaces pointer-pulling magnetic buttons).
+ * Subtle tactile Apple spring wrapper for primary buttons.
  */
 export function MagneticWrap({
   children,
@@ -274,5 +335,16 @@ export function MagneticWrap({
   strength?: number;
   className?: string;
 }) {
-  return <div className={`inline-flex ${className}`}>{children}</div>;
+  const canAnimate = useCanAnimateRich();
+  if (!canAnimate) return <div className={`inline-flex ${className}`}>{children}</div>;
+  return (
+    <motion.div
+      whileHover={{ y: -1 }}
+      whileTap={{ scale: 0.97 }}
+      transition={AERO_SPRING}
+      className={`inline-flex ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
 }

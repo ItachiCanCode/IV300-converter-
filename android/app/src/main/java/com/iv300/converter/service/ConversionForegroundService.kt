@@ -43,7 +43,7 @@ object ConversionSessionStore {
     private val _vfd = MutableStateFlow(VfdUiState())
     val vfd: StateFlow<VfdUiState> = _vfd.asStateFlow()
 
-    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.3 Universal ready"))
+    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.3.1 Universal ready"))
     val logs: StateFlow<List<String>> = _logs.asStateFlow()
 
     private val _lastEvent = MutableStateFlow<Ps5SfxEvent?>(null)
@@ -77,6 +77,44 @@ object ConversionSessionStore {
         if (_vfd.value.isRunning) return
         _queue.value = emptyList()
         refreshIdleVfd()
+    }
+
+    fun retryFailed(): Int {
+        if (_vfd.value.isRunning) return 0
+        var count = 0
+        _queue.update { current ->
+            current.map { item ->
+                if (item.status == QueueItemStatus.ERROR || item.status == QueueItemStatus.STOPPED) {
+                    count++
+                    item.copy(status = QueueItemStatus.PENDING, progressPct = 0f, speedText = "--", errorMessage = null)
+                } else {
+                    item
+                }
+            }
+        }
+        if (count > 0) {
+            appendLog("[QUEUE] Re-queued $count failed/stopped item(s) for retry")
+            refreshIdleVfd()
+        }
+        return count
+    }
+
+    fun clearCompleted(): Int {
+        if (_vfd.value.isRunning) return 0
+        var removed = 0
+        _queue.update { current ->
+            val kept = current.filter { item ->
+                val done = item.status == QueueItemStatus.DONE
+                if (done) removed++
+                !done
+            }
+            kept
+        }
+        if (removed > 0) {
+            appendLog("[QUEUE] Cleared $removed completed item(s)")
+            refreshIdleVfd()
+        }
+        return removed
     }
 
     fun updateQueueItem(id: String, transform: (QueueItem) -> QueueItem) {

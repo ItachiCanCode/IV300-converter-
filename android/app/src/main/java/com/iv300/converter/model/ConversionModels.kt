@@ -86,15 +86,15 @@ data class ConversionConfig(
     val uiAnimationTier: UiAnimationTier = UiAnimationTier.FULL_120HZ,
     val hardwareOptimized: Boolean = false,
     val lastOptimizedSummary: String = "",
-    // Theme & per-theme customization (Sony default, exclusive Liquid Glass on Apple)
-    val themeMode: AppThemeMode = AppThemeMode.SONY,
+    // Theme & per-theme customization (Apple Liquid Glass default across all platforms)
+    val themeMode: AppThemeMode = AppThemeMode.APPLE,
     val performancePreset: PerformancePreset = PerformancePreset.HIGH,
     val performancePresetManual: Boolean = false,
     val sonyWaveIntensity: Int = 68,
     val sonyAccentIndex: Int = 0, // 0=Sony Blue, 1=PS Pulse, 2=Walkman Amber
     val sonyElevated: Boolean = true,
-    val appleGlassOpacity: Int = 45, // 10..95
-    val appleSpecularIntensity: Int = 75, // 0..100
+    val appleGlassOpacity: Int = 42, // 10..95
+    val appleSpecularIntensity: Int = 82, // 0..100
     val appleFrostedTint: Boolean = false,
     val darkOledBlack: Boolean = false,
     val darkSurfaceContrast: Int = 55, // 0..100

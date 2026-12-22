@@ -490,6 +490,17 @@ class MainActivity : AppCompatActivity() {
                 ConversionSessionStore.clearQueue()
             }
         }
+        btnQueueClear.setOnLongClickListener {
+            if (!ConversionSessionStore.vfd.value.isRunning) {
+                val removed = ConversionSessionStore.clearCompleted()
+                sfx.play(Ps5SfxEvent.BACK)
+                val msg = if (removed > 0) "Cleared $removed completed item(s)" else "No completed items to clear"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                true
+            } else {
+                false
+            }
+        }
 
         // Bottom hardware transport rail
         val btnViewLog = findViewById<MaterialButton>(R.id.btnViewLog)
@@ -511,6 +522,10 @@ class MainActivity : AppCompatActivity() {
                     sfx.play(Ps5SfxEvent.ERROR)
                     Toast.makeText(this, "Tap UPLOAD VIDEOS first to select files", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
+                }
+                val retried = ConversionSessionStore.retryFailed()
+                if (retried > 0) {
+                    Toast.makeText(this, "Retrying $retried failed/stopped item(s)", Toast.LENGTH_SHORT).show()
                 }
                 sfx.play(Ps5SfxEvent.START)
                 requestNotifAndStart()

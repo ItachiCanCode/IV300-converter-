@@ -1,60 +1,17 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import {
-  ChevronDown,
-  ChevronUp,
   Cpu,
   Gauge,
-  Moon,
-  Palette,
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  Sun,
 } from 'lucide-react';
-import {
-  type AppThemeId,
-  type DarkAccentHighlight,
-  type LightAccentColor,
-  type SonyAccentGlow,
-  useThemePerf,
-} from '../context/ThemePerfContext';
+import { useThemePerf } from '../context/ThemePerfContext';
 import {
   PERF_PRESET_SPECS,
   type PerformancePreset,
 } from '../utils/hardwarePerf';
 import { playPs5Sound } from '../utils/ps5Audio';
-
-const THEME_ITEMS: readonly {
-  id: AppThemeId;
-  name: string;
-  tag: string;
-  summary: string;
-}[] = [
-  {
-    id: 'sony',
-    name: 'Sony',
-    tag: 'Default',
-    summary: 'Solid signature surfaces + XMB wave',
-  },
-  {
-    id: 'apple',
-    name: 'Apple',
-    tag: 'Liquid Glass',
-    summary: 'Translucent blur, specular rim + Aurora',
-  },
-  {
-    id: 'dark',
-    name: 'Dark',
-    tag: 'Solid / OLED',
-    summary: 'Low-glare charcoal or pure #000000',
-  },
-  {
-    id: 'light',
-    name: 'Light',
-    tag: 'Daylight',
-    summary: 'Crisp sunlit paper + high legibility',
-  },
-];
 
 const PRESET_ORDER: readonly PerformancePreset[] = ['low', 'medium', 'high', 'extreme'];
 
@@ -173,456 +130,113 @@ export const ThemePerformanceSettings = memo(function ThemePerformanceSettings({
   compact?: boolean;
 }) {
   const {
-    theme,
     configs,
     preset,
     presetSpec,
     recommendedPreset,
     hardwareProfile,
-    setTheme,
-    updateSonyConfig,
     updateAppleConfig,
-    updateDarkConfig,
-    updateLightConfig,
     resetThemeDefaults,
     setPreset,
     previewSliderLive,
   } = useThemePerf();
 
-  const [customizeExpanded, setCustomizeExpanded] = useState(true);
   const idPrefix = compact ? 'apk' : 'web';
-
-  const activeThemeMeta = THEME_ITEMS.find((t) => t.id === theme) ?? THEME_ITEMS[0];
 
   return (
     <div className={compact ? 'space-y-3' : 'space-y-5'}>
       {/* ================================================================
-          SECTION A: THEME SELECTOR + EXPANDABLE PER-THEME CUSTOMIZATION
+          SECTION A: PERMANENT APPLE LIQUID GLASS TUNING
           ================================================================ */}
       <div
-        className={`rounded-[10px] border theme-border p-3 ${compact ? 'space-y-2.5' : 'space-y-3.5'}`}
-        style={{ backgroundColor: 'var(--app-surface)' }}
+        className={`apple-glass-subtle rounded-[12px] p-3.5 ${compact ? 'space-y-2.5' : 'space-y-3.5'}`}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.11em] uppercase theme-text-primary">
-            <Palette className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" />
-            <span>Themes</span>
+            <Sparkles className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" />
+            <span>Apple Liquid Glass</span>
           </div>
           <span className="font-mono text-[9.5px] uppercase theme-text-muted">
-            {activeThemeMeta.name} Active
+            Always Active
           </span>
         </div>
 
-        {/* 4 Theme Cards */}
-        <div
-          role="radiogroup"
-          aria-label="Application Theme"
-          className="grid grid-cols-2 gap-2"
-        >
-          {THEME_ITEMS.map((item) => {
-            const active = theme === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                data-testid={`${idPrefix}-theme-${item.id}`}
-                onClick={() => {
-                  void playPs5Sound('select');
-                  setTheme(item.id);
-                  setCustomizeExpanded(true);
-                }}
-                className="text-left rounded-[8px] border px-2.5 py-2 transition-colors duration-150 cursor-pointer focus-visible:outline focus-visible:outline-2"
-                style={{
-                  borderColor: active ? 'var(--accent-color)' : 'var(--app-border)',
-                  backgroundColor: active ? 'rgba(var(--accent-rgb), 0.14)' : 'var(--app-surface-raised)',
-                }}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11.5px] font-semibold theme-text-primary flex items-center gap-1.5">
-                    {item.id === 'apple' && <Sparkles className="w-3 h-3 theme-accent-text" aria-hidden="true" />}
-                    {item.id === 'dark' && <Moon className="w-3 h-3 theme-accent-text" aria-hidden="true" />}
-                    {item.id === 'light' && <Sun className="w-3 h-3 theme-accent-text" aria-hidden="true" />}
-                    {item.name}
-                  </span>
-                  <span
-                    className="font-mono text-[8.5px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[4px]"
-                    style={{
-                      backgroundColor: active ? 'var(--accent-color)' : 'var(--app-surface)',
-                      color: active ? (theme === 'light' || item.id === 'light' ? '#FFFFFF' : '#05070B') : 'var(--app-text-secondary)',
-                    }}
-                  >
-                    {item.tag}
-                  </span>
-                </div>
-                <div className="text-[9.5px] theme-text-secondary mt-1 leading-snug">
-                  {item.summary}
-                </div>
-              </button>
-            );
-          })}
+        <LiveRangeSlider
+          id={`${idPrefix}-apple-opacity`}
+          label="Glass Opacity"
+          min={10}
+          max={95}
+          value={configs.apple.glassOpacity}
+          minLabel="10% Ultra-Clear"
+          maxLabel="95% Frosted Solid"
+          onLivePreview={(glassOpacity) => previewSliderLive('apple', { glassOpacity })}
+          onCommit={(glassOpacity) => updateAppleConfig({ glassOpacity })}
+        />
+
+        <LiveRangeSlider
+          id={`${idPrefix}-apple-specular`}
+          label="Specular Edge & Refraction Intensity"
+          min={0}
+          max={100}
+          value={configs.apple.specularIntensity}
+          minLabel="Soft Rim"
+          maxLabel="Crisp Specular"
+          onLivePreview={(specularIntensity) =>
+            previewSliderLive('apple', { specularIntensity })
+          }
+          onCommit={(specularIntensity) => updateAppleConfig({ specularIntensity })}
+        />
+
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] theme-text-secondary font-medium">Tint Mode</span>
+          <div className="inline-grid grid-cols-2 rounded-[8px] border theme-border overflow-hidden">
+            {(
+              [
+                { id: 'clear', label: 'Adaptive Clear' },
+                { id: 'frosted', label: 'Frosted Frost' },
+              ] as const
+            ).map((opt) => {
+              const active = configs.apple.tintMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    void playPs5Sound('select');
+                    updateAppleConfig({ tintMode: opt.id });
+                  }}
+                  className="px-2.5 py-1 text-[10px] font-medium cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'var(--accent-color)' : 'transparent',
+                    color: active ? '#05070B' : 'var(--app-text-secondary)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Expandable "Customize [Theme Name]" Card */}
-        <div
-          className="rounded-[8px] border theme-border overflow-hidden"
-          style={{ backgroundColor: 'var(--app-surface-raised)' }}
-        >
+        {preset === 'low' && (
+          <div className="text-[10px] font-mono theme-text-muted leading-snug pt-0.5">
+            Low preset active: frosted backdrop blur disabled for maximum battery/FPS; Glass Opacity tint remains active.
+          </div>
+        )}
+
+        <div className="pt-2 border-t theme-border flex justify-end">
           <button
             type="button"
-            aria-expanded={customizeExpanded}
+            data-testid={`${idPrefix}-reset-theme`}
             onClick={() => {
-              void playPs5Sound('nav');
-              setCustomizeExpanded((prev) => !prev);
+              void playPs5Sound('back');
+              resetThemeDefaults('apple');
             }}
-            className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border theme-border text-[10px] font-mono uppercase theme-text-secondary hover:theme-text-primary cursor-pointer"
           >
-            <span className="text-[11px] font-semibold tracking-[0.04em] theme-text-primary">
-              Customize {activeThemeMeta.name}
-            </span>
-            {customizeExpanded ? (
-              <ChevronUp className="w-4 h-4 theme-text-secondary" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="w-4 h-4 theme-text-secondary" aria-hidden="true" />
-            )}
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+            Reset Glass Defaults
           </button>
-
-          {customizeExpanded && (
-            <div className="px-3 pb-3 pt-1 border-t theme-border space-y-3">
-              {/* 1. SONY CUSTOMIZATION */}
-              {theme === 'sony' && (
-                <>
-                  <LiveRangeSlider
-                    id={`${idPrefix}-sony-wave`}
-                    label="XMB Ambient Wave Intensity"
-                    min={10}
-                    max={100}
-                    value={configs.sony.waveIntensity}
-                    minLabel="Subtle"
-                    maxLabel="Vivid Ribbon"
-                    onLivePreview={(waveIntensity) => previewSliderLive('sony', { waveIntensity })}
-                    onCommit={(waveIntensity) => updateSonyConfig({ waveIntensity })}
-                  />
-
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] theme-text-secondary font-medium">Accent Glow</div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {(
-                        [
-                          { id: 'sony-blue', label: 'Classic Sony Blue', swatch: '#60A5FA' },
-                          { id: 'ps-pulse', label: 'PlayStation Pulse', swatch: '#818CF8' },
-                          { id: 'walkman-amber', label: 'Walkman Amber', swatch: '#F59E0B' },
-                        ] as const
-                      ).map((opt) => {
-                        const selected = configs.sony.accentGlow === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            title={opt.label}
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateSonyConfig({ accentGlow: opt.id as SonyAccentGlow });
-                            }}
-                            className="px-2 py-1.5 rounded-[6px] border text-[9.5px] font-medium flex items-center gap-1.5 cursor-pointer"
-                            style={{
-                              borderColor: selected ? opt.swatch : 'var(--app-border)',
-                              backgroundColor: selected ? 'rgba(var(--accent-rgb), 0.14)' : 'var(--app-surface)',
-                              color: 'var(--app-text-primary)',
-                            }}
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: opt.swatch }}
-                            />
-                            <span className="truncate">{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] theme-text-secondary font-medium">
-                      Card Elevation &amp; Shadow Depth
-                    </span>
-                    <div className="inline-grid grid-cols-2 rounded-[6px] border theme-border overflow-hidden">
-                      {(['flat', 'elevated'] as const).map((mode) => {
-                        const active = configs.sony.cardElevation === mode;
-                        return (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateSonyConfig({ cardElevation: mode });
-                            }}
-                            className="px-2.5 py-1 text-[10px] uppercase font-mono cursor-pointer"
-                            style={{
-                              backgroundColor: active ? 'var(--accent-color)' : 'transparent',
-                              color: active ? '#05070B' : 'var(--app-text-secondary)',
-                            }}
-                          >
-                            {mode === 'flat' ? 'Flat' : 'Elevated'}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* 2. APPLE EXCLUSIVE LIQUID GLASS CUSTOMIZATION */}
-              {theme === 'apple' && (
-                <>
-                  <LiveRangeSlider
-                    id={`${idPrefix}-apple-opacity`}
-                    label="Glass Opacity"
-                    min={10}
-                    max={95}
-                    value={configs.apple.glassOpacity}
-                    minLabel="10% Ultra-Clear"
-                    maxLabel="95% Frosted Solid"
-                    onLivePreview={(glassOpacity) => previewSliderLive('apple', { glassOpacity })}
-                    onCommit={(glassOpacity) => updateAppleConfig({ glassOpacity })}
-                  />
-
-                  <LiveRangeSlider
-                    id={`${idPrefix}-apple-specular`}
-                    label="Specular Edge & Refraction Intensity"
-                    min={0}
-                    max={100}
-                    value={configs.apple.specularIntensity}
-                    minLabel="Soft Rim"
-                    maxLabel="Crisp Specular"
-                    onLivePreview={(specularIntensity) =>
-                      previewSliderLive('apple', { specularIntensity })
-                    }
-                    onCommit={(specularIntensity) => updateAppleConfig({ specularIntensity })}
-                  />
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] theme-text-secondary font-medium">Tint Mode</span>
-                    <div className="inline-grid grid-cols-2 rounded-[6px] border theme-border overflow-hidden">
-                      {(
-                        [
-                          { id: 'clear', label: 'Adaptive Clear' },
-                          { id: 'frosted', label: 'Frosted Frost' },
-                        ] as const
-                      ).map((opt) => {
-                        const active = configs.apple.tintMode === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateAppleConfig({ tintMode: opt.id });
-                            }}
-                            className="px-2 py-1 text-[10px] font-medium cursor-pointer"
-                            style={{
-                              backgroundColor: active ? 'var(--accent-color)' : 'transparent',
-                              color: active ? '#05070B' : 'var(--app-text-secondary)',
-                            }}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {preset === 'low' && (
-                    <div className="text-[10px] font-mono theme-text-muted leading-snug pt-0.5">
-                      Low preset active: frosted backdrop blur disabled for maximum battery/FPS; Glass Opacity tint remains active.
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* 3. DARK THEME CUSTOMIZATION */}
-              {theme === 'dark' && (
-                <>
-                  <label className="flex items-center justify-between gap-2 text-[11px] theme-text-primary cursor-pointer">
-                    <span>Pure OLED Black Mode (#000000)</span>
-                    <input
-                      type="checkbox"
-                      data-testid={`${idPrefix}-dark-oled`}
-                      checked={configs.dark.oledPureBlack}
-                      onChange={(e) => {
-                        void playPs5Sound('select');
-                        updateDarkConfig({ oledPureBlack: e.target.checked });
-                      }}
-                      className="w-4 h-4 accent-[var(--accent-color)] cursor-pointer"
-                    />
-                  </label>
-
-                  <LiveRangeSlider
-                    id={`${idPrefix}-dark-contrast`}
-                    label="Surface Contrast"
-                    min={0}
-                    max={100}
-                    value={configs.dark.surfaceContrast}
-                    minLabel="Soft Charcoal"
-                    maxLabel="High-Contrast Slate"
-                    onLivePreview={(surfaceContrast) =>
-                      previewSliderLive('dark', { surfaceContrast })
-                    }
-                    onCommit={(surfaceContrast) => updateDarkConfig({ surfaceContrast })}
-                  />
-
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] theme-text-secondary font-medium">
-                      Accent Highlight
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      {(
-                        [
-                          { id: 'silver', label: 'Slate Silver', swatch: '#CBD5E1' },
-                          { id: 'emerald', label: 'Emerald', swatch: '#34D399' },
-                          { id: 'crimson', label: 'Crimson', swatch: '#FB7185' },
-                          { id: 'indigo', label: 'Indigo', swatch: '#818CF8' },
-                        ] as const
-                      ).map((opt) => {
-                        const selected = configs.dark.accentHighlight === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            title={opt.label}
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateDarkConfig({ accentHighlight: opt.id as DarkAccentHighlight });
-                            }}
-                            className="px-2 py-1.5 rounded-[6px] border text-[9.5px] font-medium flex items-center gap-1.5 cursor-pointer"
-                            style={{
-                              borderColor: selected ? opt.swatch : 'var(--app-border)',
-                              backgroundColor: selected ? 'rgba(var(--accent-rgb), 0.14)' : 'var(--app-surface)',
-                              color: 'var(--app-text-primary)',
-                            }}
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: opt.swatch }}
-                            />
-                            <span className="truncate">{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* 4. LIGHT THEME CUSTOMIZATION */}
-              {theme === 'light' && (
-                <>
-                  <LiveRangeSlider
-                    id={`${idPrefix}-light-warmth`}
-                    label="Daylight Warmth"
-                    min={0}
-                    max={100}
-                    value={configs.light.daylightWarmth}
-                    minLabel="Cool Crisp White"
-                    maxLabel="Warm Paper Tint"
-                    onLivePreview={(daylightWarmth) =>
-                      previewSliderLive('light', { daylightWarmth })
-                    }
-                    onCommit={(daylightWarmth) => updateLightConfig({ daylightWarmth })}
-                  />
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] theme-text-secondary font-medium">
-                      Border &amp; Divider Contrast
-                    </span>
-                    <div className="inline-grid grid-cols-2 rounded-[6px] border theme-border overflow-hidden">
-                      {(
-                        [
-                          { id: 'subtle', label: 'Subtle' },
-                          { id: 'high', label: 'High-Contrast' },
-                        ] as const
-                      ).map((opt) => {
-                        const active = configs.light.borderContrast === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateLightConfig({ borderContrast: opt.id });
-                            }}
-                            className="px-2.5 py-1 text-[10px] font-medium cursor-pointer"
-                            style={{
-                              backgroundColor: active ? 'var(--accent-color)' : 'transparent',
-                              color: active ? '#FFFFFF' : 'var(--app-text-secondary)',
-                            }}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] theme-text-secondary font-medium">Accent Color</div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      {(
-                        [
-                          { id: 'sky', label: 'Sky Blue', swatch: '#0284C7' },
-                          { id: 'coral', label: 'Coral', swatch: '#EA580C' },
-                          { id: 'sage', label: 'Sage', swatch: '#059669' },
-                          { id: 'graphite', label: 'Graphite', swatch: '#334155' },
-                        ] as const
-                      ).map((opt) => {
-                        const selected = configs.light.accentColor === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            title={opt.label}
-                            onClick={() => {
-                              void playPs5Sound('select');
-                              updateLightConfig({ accentColor: opt.id as LightAccentColor });
-                            }}
-                            className="px-2 py-1.5 rounded-[6px] border text-[9.5px] font-medium flex items-center gap-1.5 cursor-pointer"
-                            style={{
-                              borderColor: selected ? opt.swatch : 'var(--app-border)',
-                              backgroundColor: selected ? 'rgba(var(--accent-rgb), 0.12)' : 'var(--app-surface)',
-                              color: 'var(--app-text-primary)',
-                            }}
-                          >
-                            <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: opt.swatch }}
-                            />
-                            <span className="truncate">{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Reset Theme Defaults */}
-              <div className="pt-2 border-t theme-border flex justify-end">
-                <button
-                  type="button"
-                  data-testid={`${idPrefix}-reset-theme`}
-                  onClick={() => {
-                    void playPs5Sound('back');
-                    resetThemeDefaults(theme);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border theme-border text-[10px] font-mono uppercase theme-text-secondary hover:theme-text-primary cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                  Reset Theme Defaults
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

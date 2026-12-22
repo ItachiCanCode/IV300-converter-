@@ -96,8 +96,7 @@ export function LegalModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(2, 4, 8, 0.72)' }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050814]/70 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               void playPs5Sound('back');
@@ -111,10 +110,10 @@ export function LegalModal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             className="sony-panel w-full max-w-2xl max-h-[84vh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-3 p-4 border-b theme-border">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/12">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 theme-accent-text" aria-hidden="true" />
-                <h2 className="text-xs tracking-[0.14em] uppercase theme-text-primary font-semibold">
+                <h2 className="font-display text-[15px] tracking-[-0.015em] theme-text-primary font-semibold">
                   License, Terms &amp; Privacy
                 </h2>
               </div>
@@ -125,13 +124,13 @@ export function LegalModal({
                   void playPs5Sound('back');
                   onClose();
                 }}
-                className="p-1 theme-text-secondary hover:theme-text-primary cursor-pointer"
+                className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center theme-text-secondary hover:theme-text-primary cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 px-4 pt-3 pb-2 border-b theme-border">
+            <div className="flex items-center gap-2 px-5 pt-3.5 pb-3 border-b border-white/12">
               {(
                 [
                   { id: 'license', label: 'MIT License' },
@@ -148,8 +147,8 @@ export function LegalModal({
                   }}
                   className={
                     tab === t.id
-                      ? 'sony-btn-primary px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer'
-                      : 'sony-btn-secondary px-3 py-1.5 text-[10px] tracking-[0.1em] uppercase cursor-pointer'
+                      ? 'sony-btn-primary px-3.5 py-1.5 text-[12px] whitespace-nowrap cursor-pointer'
+                      : 'sony-btn-secondary px-3.5 py-1.5 text-[12px] whitespace-nowrap cursor-pointer'
                   }
                 >
                   {t.label}
@@ -157,19 +156,19 @@ export function LegalModal({
               ))}
             </div>
 
-            <div className="p-4 overflow-y-auto flex-1 space-y-3 text-xs leading-relaxed">
+            <div className="p-5 overflow-y-auto flex-1 space-y-3 text-[13px] leading-relaxed">
               {tab === 'license' && (
-                <pre className="whitespace-pre-wrap font-mono text-[11px] theme-text-primary p-3 rounded-[8px] border theme-border" style={{ backgroundColor: 'var(--app-surface-raised)' }}>
+                <pre className="apple-glass-subtle whitespace-pre-wrap font-mono text-[11px] theme-text-primary p-4 rounded-[16px]">
                   {MIT_LICENSE_TEXT}
                 </pre>
               )}
               {tab === 'terms' && (
                 <div className="space-y-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] theme-text-secondary">
-                    Last updated: December 18, 2026
+                  <p className="text-[12px] theme-text-muted">
+                    Last updated December 18, 2026
                   </p>
                   {TERMS_POINTS.map((p, i) => (
-                    <div key={p.title} className="p-3 rounded-[8px] border theme-border" style={{ backgroundColor: 'var(--app-surface-raised)' }}>
+                    <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
                       <div className="font-semibold theme-text-primary mb-1">
                         {i + 1}. {p.title}
                       </div>
@@ -180,11 +179,11 @@ export function LegalModal({
               )}
               {tab === 'privacy' && (
                 <div className="space-y-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] theme-text-secondary">
-                    Last updated: December 18, 2026
+                  <p className="text-[12px] theme-text-muted">
+                    Last updated December 18, 2026
                   </p>
                   {PRIVACY_POINTS.map((p, i) => (
-                    <div key={p.title} className="p-3 rounded-[8px] border theme-border" style={{ backgroundColor: 'var(--app-surface-raised)' }}>
+                    <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
                       <div className="font-semibold theme-text-primary mb-1">
                         {i + 1}. {p.title}
                       </div>
@@ -195,11 +194,11 @@ export function LegalModal({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t theme-border">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-white/12">
               <a
                 href="./downloads/SHA256SUMS.txt"
                 download="SHA256SUMS.txt"
-                className="font-mono text-[10px] uppercase tracking-[0.08em] theme-accent-text hover:underline"
+                className="text-[12px] font-medium theme-accent-text hover:underline"
               >
                 Download SHA256SUMS.txt
               </a>
@@ -209,9 +208,9 @@ export function LegalModal({
                   void playPs5Sound('back');
                   onClose();
                 }}
-                className="sony-btn-primary px-4 py-1.5 text-[10.5px] uppercase tracking-[0.1em] cursor-pointer"
+                className="sony-btn-primary px-5 py-2 text-[12px] cursor-pointer"
               >
-                Close
+                Done
               </button>
             </div>
           </motion.div>

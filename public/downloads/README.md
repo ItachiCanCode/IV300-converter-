@@ -1,4 +1,4 @@
-# IV300 Converter v2.3
+# IV300 Converter v2.3.1
 
 Converts H.265/HEVC videos to **Sony HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking.
 
@@ -10,7 +10,7 @@ Converts H.265/HEVC videos to **Sony HT-IV300** USB-compatible H.264/MKV. 100% l
   - Build installers: `build_exe.bat` (`.exe`) and `build_msi.bat` (`.msi`, needs .NET 8 + WiX v4).
 - **macOS:** `brew install ffmpeg python-tk && python3 IV300Converter.pyw`
 - **Linux:** `sudo apt install ffmpeg python3-tk && python3 IV300Converter.pyw`
-- **Android:** Open `android/` in Android Studio (JDK 17) or grab the compiled APK from GitHub Actions.
+- **Android:** Open `android/` in Android Studio (JDK 17) or grab the compiled APK from GitHub Releases.
 
 ## What It Does
 
@@ -18,9 +18,10 @@ Converts H.265/HEVC videos to **Sony HT-IV300** USB-compatible H.264/MKV. 100% l
 - **Hardware:** Auto-detects NVENC, QuickSync, AMF, Windows MF, VideoToolbox, VAAPI — falls back to CPU `libx264`.
 - **Audio:** Keep original, convert, or keep both — AC-3, E-AC-3, or DTS 5.1, DTS core extraction, optional stereo → 5.1 upmix.
 - **Subtitles:** Keeps embedded tracks (`mov_text` → `srt`), auto-adds sidecar `.srt`/`.ass`/`.vtt` files, or burns one in.
+- **Queue Tools:** Live output size estimates, **Retry Failed**, **Clear Done**, and **JSON Export / Import**.
 - **Plex Naming:** `IV300 Library/Title (Year)/` and `Show/Season XX/`.
 - **Safe Writes:** Uses `.mkv.part`, cleans up on cancel/error, keeps Windows awake during batches.
-- **UI:** Redesigned **IV300 Studio** sidebar layout with 4 themes (Sony, Apple, Dark, Light) and calm static visuals.
+- **UI:** **Apple Liquid Glass** default (`#2997FF`) with smoother deceleration animations and 4 selectable themes.
 
 ## Troubleshooting
 

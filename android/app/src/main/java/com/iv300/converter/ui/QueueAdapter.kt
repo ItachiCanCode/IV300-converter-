@@ -12,6 +12,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.iv300.converter.R
+import com.iv300.converter.core.PlexMediaParser
+import com.iv300.converter.model.QualityPreset
 import com.iv300.converter.model.QueueItem
 import com.iv300.converter.model.QueueItemStatus
 
@@ -56,6 +58,12 @@ class QueueAdapter(
         holder.btnRemove.setTextColor(if (lightMode) Color.rgb(71, 85, 105) else Color.rgb(154, 163, 174))
         holder.piProgress.setIndicatorColor(if (lightMode) Color.rgb(15, 23, 42) else Color.WHITE)
         holder.piProgress.trackColor = if (lightMode) Color.argb(46, 15, 23, 42) else Color.argb(36, 255, 255, 255)
+        holder.itemView.alpha = 0.88f
+        holder.itemView.animate()
+            .alpha(1f)
+            .setDuration(180L)
+            .setInterpolator(FluidTouchPhysics.iosFluidInterpolator)
+            .start()
         bindStatusAndProgress(holder, item)
         holder.btnRemove.setOnClickListener {
             val pos = holder.bindingAdapterPosition
@@ -86,12 +94,26 @@ class QueueAdapter(
             QueueItemStatus.STOPPED -> "STOPPED"
         }
         val mb = item.sizeBytes / (1024.0 * 1024.0)
+        val estLabel = if (item.durationMs > 0L) {
+            val estBytes = PlexMediaParser.estimateOutputSizeBytes(
+                width = item.srcWidth,
+                height = item.srcHeight,
+                fps = item.srcFps,
+                durationMs = item.durationMs,
+                cq = 20,
+                preset = QualityPreset.BALANCED
+            )
+            if (estBytes > 0L) " · Est. ~${PlexMediaParser.formatByteSize(estBytes)}" else ""
+        } else {
+            ""
+        }
         holder.tvSpecs.text = String.format(
-            "%dx%d @ %.0ffps · %.1f MB · %s",
+            "%dx%d @ %.0ffps · %.1f MB%s · %s",
             item.srcWidth,
             item.srcHeight,
             item.srcFps,
             mb,
+            estLabel,
             statusStr
         )
         holder.tvSpecs.setTextColor(

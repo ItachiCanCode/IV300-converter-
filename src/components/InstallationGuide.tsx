@@ -4,7 +4,6 @@ import { Check, Copy, Download, ExternalLink, Laptop, Monitor, Smartphone, Termi
 import { playPs5Sound } from '../utils/ps5Audio';
 import {
   AERO_EASE,
-  AERO_SPRING,
   SectionHeaderEditorial,
   useCanAnimateRich,
 } from './KineticMotion';
@@ -594,65 +593,71 @@ export function InstallationGuide({
   return (
     <section id="files" className="space-y-8 sm:space-y-10">
       <SectionHeaderEditorial
-        num="03"
-        title="Install Anywhere"
-        subtitle="Pick your device for interactive previews, commands, and v2.3 downloads."
+        eyebrow="Downloads"
+        title="Install on every device."
+        subtitle="Select your platform for interactive previews, setup steps, and v2.3 downloads."
         right={
-          <div className="flex flex-wrap items-center gap-4">
-            <div
-              role="tablist"
-              aria-label="Select device platform"
-              className="flex items-center gap-1 sm:gap-2 border-b theme-border"
+          githubUrl ? (
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[13px] font-medium theme-accent-text hover:underline whitespace-nowrap"
             >
-              {PLATFORM_GUIDES.map((p) => {
-                const isActive = p.id === selectedId;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      if (p.id !== selectedId) {
-                        void playPs5Sound('nav');
-                        setSelectedId(p.id);
-                      }
-                    }}
-                    className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11px] font-medium tracking-[0.08em] uppercase whitespace-nowrap shrink-0 cursor-pointer transition-colors min-h-[42px] ${
-                      isActive
-                        ? 'theme-text-primary font-semibold'
-                        : 'theme-text-secondary hover:theme-text-primary'
-                    }`}
-                  >
-                    <PlatformIcon id={p.id} className="w-3.5 h-3.5 hidden sm:inline" />
-                    <span>{p.shortLabel}</span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="guide-platform-active"
-                        transition={AERO_SPRING}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px]"
-                        style={{ backgroundColor: 'var(--accent-color)' }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            {githubUrl && (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] theme-accent-text hover:underline whitespace-nowrap"
-              >
-                Releases
-                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
-              </a>
-            )}
-          </div>
+              All releases
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+            </a>
+          ) : undefined
         }
       />
+
+      {/* Single Interactive Device Selector (Hover-Animated Icons, Zero Duplicates) */}
+      <div
+        role="tablist"
+        aria-label="Select device platform"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
+        {PLATFORM_GUIDES.map((p) => {
+          const isSelected = p.id === selectedId;
+          const isHot = hoveredCard === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onMouseEnter={() => setHoveredCard(p.id)}
+              onMouseLeave={() => setHoveredCard((cur) => (cur === p.id ? null : cur))}
+              onFocus={() => setHoveredCard(p.id)}
+              onBlur={() => setHoveredCard((cur) => (cur === p.id ? null : cur))}
+              onClick={() => {
+                void playPs5Sound('select');
+                setSelectedId(p.id);
+              }}
+              className="apple-glass-subtle group text-left rounded-[18px] p-4 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 flex items-center gap-3.5"
+              style={{
+                borderColor:
+                  isSelected || isHot ? 'var(--accent-color)' : undefined,
+                backgroundImage: isSelected
+                  ? 'linear-gradient(145deg, rgba(var(--accent-rgb), 0.20) 0%, rgba(var(--accent-rgb), 0.06) 100%)'
+                  : undefined,
+              }}
+            >
+              <div className="shrink-0">
+                <InteractiveDeviceIcon id={p.id} active={isHot || isSelected} size="sm" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold theme-text-primary truncate">
+                  {p.label}
+                </div>
+                <div className="text-[10px] font-mono theme-text-secondary truncate mt-0.5">
+                  {p.badge}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Active Platform Interactive Emblem + Numbered Install Steps */}
       <AnimatePresence mode="wait">
@@ -674,12 +679,12 @@ export function InstallationGuide({
               }}
               onHoverEnd={() => setHoveredStage(false)}
               whileTap={{ scale: 0.99 }}
-              className="relative aspect-video w-full overflow-hidden rounded-[12px] border transition-colors flex flex-col items-center justify-center p-6 sm:p-8 select-none"
+              className="apple-glass-subtle relative aspect-video w-full overflow-hidden rounded-[24px] transition-colors flex flex-col items-center justify-center p-6 sm:p-8 select-none"
               style={{
-                borderColor: hoveredStage ? 'var(--accent-color)' : 'var(--app-border)',
-                background: hoveredStage
-                  ? 'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--accent-rgb), 0.16), var(--app-surface-raised) 74%)'
-                  : 'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--accent-rgb), 0.06), var(--app-surface-raised) 74%)',
+                borderColor: hoveredStage ? 'var(--accent-color)' : undefined,
+                backgroundImage: hoveredStage
+                  ? 'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--accent-rgb), 0.2), transparent 74%)'
+                  : 'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(var(--accent-rgb), 0.08), transparent 74%)',
               }}
             >
               <InteractiveDeviceIcon id={active.id} active={hoveredStage} size="lg" />
@@ -807,47 +812,6 @@ export function InstallationGuide({
         </motion.div>
       </AnimatePresence>
 
-      {/* Interactive All-Device Selector Cards (Hover-Animated Icons, Zero Photos) */}
-      <div className="pt-4 border-t theme-border grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {PLATFORM_GUIDES.map((p) => {
-          const isSelected = p.id === selectedId;
-          const isHot = hoveredCard === p.id;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              onMouseEnter={() => setHoveredCard(p.id)}
-              onMouseLeave={() => setHoveredCard((cur) => (cur === p.id ? null : cur))}
-              onFocus={() => setHoveredCard(p.id)}
-              onBlur={() => setHoveredCard((cur) => (cur === p.id ? null : cur))}
-              onClick={() => {
-                void playPs5Sound('select');
-                setSelectedId(p.id);
-              }}
-              className="group text-left rounded-[10px] border p-3.5 cursor-pointer transition-colors duration-200 focus-visible:outline focus-visible:outline-2 flex items-center gap-3"
-              style={{
-                borderColor:
-                  isSelected || isHot ? 'var(--accent-color)' : 'var(--app-border)',
-                backgroundColor: isSelected
-                  ? 'rgba(var(--accent-rgb), 0.10)'
-                  : 'var(--app-surface-raised)',
-              }}
-            >
-              <div className="shrink-0">
-                <InteractiveDeviceIcon id={p.id} active={isHot || isSelected} size="sm" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold theme-text-primary truncate">
-                  {p.label}
-                </div>
-                <div className="text-[10px] font-mono theme-text-secondary truncate mt-0.5">
-                  {p.badge}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
     </section>
   );
 }

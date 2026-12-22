@@ -22,11 +22,11 @@
 
 | Platform | File | Size | What you get |
 | --- | --- | --- | --- |
-| Windows x64 | [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | 292 KB | Redesigned Studio UI + `.exe` / `.msi` builders |
-| Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | 292 KB | Same, for Snapdragon X laptops |
-| Windows x86 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | 292 KB | Same, for 32-bit Windows |
-| macOS / Linux | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | 292 KB | Universal Python app |
-| Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | 330 KB | Android Studio source (v2.3) |
+| Windows x64 | [`IV300-Converter-v2.3-win-x64.zip`](public/downloads/IV300-Converter-v2.3-win-x64.zip) | 294 KB | Liquid Glass Studio UI + `.exe` / `.msi` builders |
+| Windows ARM64 | [`IV300-Converter-v2.3-win-arm64.zip`](public/downloads/IV300-Converter-v2.3-win-arm64.zip) | 294 KB | Same, for Snapdragon X laptops |
+| Windows x86 | [`IV300-Converter-v2.3-win-x86.zip`](public/downloads/IV300-Converter-v2.3-win-x86.zip) | 294 KB | Same, for 32-bit Windows |
+| macOS / Linux | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | 294 KB | Universal Python app |
+| Android (source) | [`IV300-Android-v2.3.zip`](public/downloads/IV300-Android-v2.3.zip) | 330 KB | Android Studio source (v2.3.1) |
 | Android APK (v2.2) | [`IV300-Converter-v2.2-universal.apk`](public/downloads/IV300-Converter-v2.2-universal.apk) | 2.8 MB | Ready-to-install signed APK |
 | Android AAB (v2.2) | [`IV300-Converter-v2.2-playstore.aab`](public/downloads/IV300-Converter-v2.2-playstore.aab) | 4.0 MB | Signed Play Store bundle |
 
@@ -69,8 +69,9 @@ python3 desktop/IV300Converter.pyw
 - **Audio:** Keeps original, converts, or keeps both — AC-3, E-AC-3, or DTS 5.1 (with stereo-to-5.1 upmix and DTS core extraction).
 - **Subtitles:** Keeps embedded tracks, adds sidecar `.srt`/`.ass`/`.vtt` files (UTF-8 normalized), or burns one in.
 - **Naming:** Optional Plex folders (`Movie (Year)/` and `Show/Season XX/`).
+- **Queue:** Live output size estimates, **Retry Failed** (auto-retries on Start on Android), **Clear Done**, and **JSON Export / Import** (Desktop).
 - **Safety:** Writes to `.mkv.part`, cleans up on cancel/error, zero telemetry, 100% local.
-- **Look:** 4 themes (**Sony**, **Apple**, **Dark**, **Light**) with calm, low-motion UI.
+- **Look:** **Apple Liquid Glass** default (`#2997FF`) with smoother deceleration animations + 4 themes (**Sony**, **Apple**, **Dark**, **Light**).
 
 ---
 

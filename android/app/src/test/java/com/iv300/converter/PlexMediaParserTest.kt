@@ -100,4 +100,23 @@ class PlexMediaParserTest {
         assertTrue(brLowCq in 1_500_000..32_000_000)
         assertTrue(br120 in 1_500_000..32_000_000)
     }
+
+    @Test
+    fun estimatesOutputSizeAndFormatsBytesCleanly() {
+        val zero = PlexMediaParser.estimateOutputSizeBytes(1920, 1080, 24f, 0L, 20, QualityPreset.BALANCED)
+        assertEquals(0L, zero)
+
+        val tenMinLowCq = PlexMediaParser.estimateOutputSizeBytes(1920, 1080, 24f, 600_000L, 16, QualityPreset.BALANCED)
+        val tenMinHighCq = PlexMediaParser.estimateOutputSizeBytes(1920, 1080, 24f, 600_000L, 26, QualityPreset.BALANCED)
+        assertTrue(tenMinLowCq > tenMinHighCq)
+        assertTrue(tenMinLowCq > 100_000_000L)
+
+        val twoHourMovie = PlexMediaParser.estimateOutputSizeBytes(1920, 1080, 24f, 7_200_000L, 14, QualityPreset.BALANCED)
+        assertTrue(twoHourMovie > Int.MAX_VALUE.toLong())
+
+        assertEquals("512 B", PlexMediaParser.formatByteSize(512L))
+        assertEquals("2 KB", PlexMediaParser.formatByteSize(2048L))
+        assertEquals("1.5 MB", PlexMediaParser.formatByteSize((1.5 * 1024 * 1024).toLong()))
+        assertEquals("2.00 GB", PlexMediaParser.formatByteSize(2L * 1024 * 1024 * 1024))
+    }
 }

@@ -706,7 +706,7 @@ export function AndroidApkPreview({
   const [vfdStatus, setVfdStatus] = useState<'STANDBY' | 'ACTIVE' | 'COMPLETE' | 'STOPPED'>('STANDBY');
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
-    '[BOOT] IV300 Converter Android v2.3 Universal ready (Android 7–16 · M3 + WorkManager)',
+    '[BOOT] IV300 Converter Android v2.3.1 Universal ready (Android 7–17 · M3 + WorkManager)',
     '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 
@@ -1565,6 +1565,24 @@ export function AndroidApkPreview({
               >
                 + ADD
               </motion.button>
+              {completedCount > 0 && (
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.05, y: -1 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={IOS_SPRING}
+                  onClick={() => {
+                    if (!isRunning) {
+                      void playPs5Sound('back');
+                      setQueue((prev) => prev.filter((it) => it.status !== 'DONE'));
+                      showQueueNotice(`Cleared ${completedCount} completed item(s).`);
+                    }
+                  }}
+                  className="px-2 py-1 text-[9px] font-mono uppercase theme-text-secondary hover:theme-text-primary rounded-[6px] cursor-pointer"
+                >
+                  CLEAR DONE
+                </motion.button>
+              )}
               <motion.button
                 type="button"
                 whileHover={{ scale: 1.05, y: -1 }}

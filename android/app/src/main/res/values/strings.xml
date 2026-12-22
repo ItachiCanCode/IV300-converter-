@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IV300 Converter</string>
-    <string name="subtitle_brand">SONY HT-IV300 · ANDROID V2.3</string>
+    <string name="subtitle_brand">SONY HT-IV300 · ANDROID V2.3.1</string>
     <string name="channel_name">IV300 Media Conversion</string>
 </resources>

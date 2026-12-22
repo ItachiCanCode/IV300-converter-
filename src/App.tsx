@@ -53,6 +53,7 @@ import {
   AERO_EASE,
   AERO_SPRING,
   AeroClipReveal,
+  AppleParallaxFrame,
   ContourTrackDivider,
   KineticHeroTitle,
   KineticLineReveal,
@@ -113,7 +114,7 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
       },
       {
         name: 'IV300-Android-v2.3.zip',
-        label: 'v2.3 Source ZIP (Android Studio)',
+        label: 'v2.3.1 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.3.zip',
         meta: '330 KB · Build APK/AAB locally',
       },
@@ -177,43 +178,37 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
     ],
   },
   {
-    heading: 'Windows Portable ZIPs (v2.3)',
+    heading: 'Windows Portable ZIPs (v2.3.1)',
     items: [
       {
         name: 'IV300-Converter-v2.3-win-x64.zip',
         label: 'Windows x64 (64-bit)',
         href: './downloads/IV300-Converter-v2.3-win-x64.zip',
-        meta: '292 KB · Redesigned Studio UI · Intel / AMD',
+        meta: '294 KB · Liquid Glass Studio UI · Intel / AMD',
       },
       {
         name: 'IV300-Converter-v2.3-win-arm64.zip',
         label: 'Windows ARM64',
         href: './downloads/IV300-Converter-v2.3-win-arm64.zip',
-        meta: '292 KB · Redesigned Studio UI · Snapdragon X',
+        meta: '294 KB · Liquid Glass Studio UI · Snapdragon X',
       },
       {
         name: 'IV300-Converter-v2.3-win-x86.zip',
         label: 'Windows x86 (32-bit)',
         href: './downloads/IV300-Converter-v2.3-win-x86.zip',
-        meta: '292 KB · Redesigned Studio UI · 32-bit',
-      },
-      {
-        name: 'IV300-Converter.zip',
-        label: 'Universal Windows (All CPUs)',
-        href: './downloads/IV300-Converter.zip',
-        meta: '292 KB · Auto-detects CPU · Includes MSI builder',
+        meta: '294 KB · Liquid Glass Studio UI · 32-bit',
       },
     ],
   },
   {
-    heading: 'macOS & Linux (Universal)',
+    heading: 'Universal (Windows / macOS / Linux)',
     items: [
       {
         name: 'IV300-Converter.zip',
-        label: 'macOS & Linux Universal ZIP',
+        label: 'Universal Portable ZIP',
         href: './downloads/IV300-Converter.zip',
-        meta: '292 KB · Apple VideoToolbox / NVENC / VAAPI / CPU',
-        badge: 'MAC / LINUX',
+        meta: '294 KB · Auto-detects CPU · VideoToolbox / NVENC / VAAPI',
+        badge: 'ALL OS',
       },
     ],
   },
@@ -366,7 +361,7 @@ function VersionDownloadDropdown({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14, ease: AERO_EASE }}
-                className="fixed z-[90] overflow-y-auto overscroll-contain rounded-[10px] border p-2.5"
+                className="fixed z-[90] overflow-y-auto overscroll-contain rounded-[18px] border p-2.5"
                 style={{
                   top: menuPos.top,
                   bottom: menuPos.bottom,
@@ -374,12 +369,12 @@ function VersionDownloadDropdown({
                   width: menuPos.width,
                   maxHeight: menuPos.maxHeight,
                   transformOrigin: menuPos.openUp ? 'bottom center' : 'top center',
-                  backgroundColor: 'var(--app-rail-bg)',
-                  backdropFilter: 'blur(22px) saturate(160%)',
-                  WebkitBackdropFilter: 'blur(22px) saturate(160%)',
-                  borderColor: 'rgba(var(--accent-rgb), 0.65)',
+                  backgroundColor: 'rgba(14, 20, 38, 0.86)',
+                  backdropFilter: 'blur(26px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(26px) saturate(180%)',
+                  borderColor: 'rgba(255, 255, 255, 0.24)',
                   boxShadow:
-                    '0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(var(--accent-rgb), 0.18)',
+                    '0 24px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
                 }}
               >
                 <div className="space-y-2.5">
@@ -639,9 +634,10 @@ const Segmented = memo(function Segmented<T extends string>({
 }) => React.ReactElement;
 
 export default function App() {
-  const { manualPreset, watchdogToast, dismissWatchdogToast, theme } = useThemePerf();
+  const { manualPreset, watchdogToast, dismissWatchdogToast } = useThemePerf();
   const [cfg, setCfg] = useState<WorkbenchConfig>(() => loadDesktopConfig());
   const [previewMode, setPreviewMode] = useState<'android' | 'desktop'>('android');
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('Queue');
   const [simulating, setSimulating] = useState(true);
   const [sampleName, setSampleName] = useState(SAMPLE_FILENAMES[0]);
@@ -788,6 +784,23 @@ export default function App() {
     };
   }, [webSettingsOpen]);
 
+  useEffect(() => {
+    if (!previewOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        void playPs5Sound('back');
+        setPreviewOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [previewOpen]);
+
   const targetDims = useMemo(
     () => computeTargetDimensions(cfg.srcWidth, cfg.srcHeight, cfg.scaleMode),
     [cfg.srcWidth, cfg.srcHeight, cfg.scaleMode]
@@ -814,70 +827,70 @@ export default function App() {
       <div className="relative min-h-screen flex flex-col theme-text-primary overflow-x-clip">
         {/* Fast non-blocking split-wipe arrival curtain */}
         <LaunchCurtain />
-        {/* Universal GPU-Accelerated Animated Ambient Background (Adapts to All 4 Themes & Perf Presets) */}
+        {/* Permanent Apple Liquid Glass Aurora Backdrop */}
         <CrystalBackdrop />
 
-        {/* Safe-Area Top Header Rail (Compact on Phones, Balanced on Tablets, Spacious on PC) */}
+        {/* Frosted Apple Glass Top Navigation Bar */}
         <header className="sticky top-0 z-40 sony-brushed-rail safe-top-rail pb-2 sm:pb-2.5">
-          <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x min-h-[48px] sm:min-h-[52px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          <div className="max-w-6xl mx-auto safe-x min-h-[44px] sm:min-h-[48px] flex items-center justify-between gap-3 sm:gap-6">
             <a
               href="#top"
-              className="font-display text-[13px] sm:text-sm font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase theme-text-primary whitespace-nowrap shrink-0"
+              className="font-display text-[17px] sm:text-[18px] font-semibold tracking-[-0.025em] theme-text-primary whitespace-nowrap shrink-0"
             >
-              IV300<span className="hidden sm:inline"> Converter</span>
+              IV300
             </a>
 
             <nav
               aria-label="Primary sections"
-              className="hidden md:flex items-center gap-5 lg:gap-7 text-[11px] tracking-[0.11em] uppercase theme-text-secondary"
+              className="hidden md:flex items-center gap-7 lg:gap-8 text-[13px] font-normal tracking-[-0.01em] theme-text-secondary"
             >
               <a
                 href="#xmb"
-                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-200 whitespace-nowrap shrink-0"
               >
                 Preview
               </a>
               <a
                 href="#plex"
-                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-200 whitespace-nowrap shrink-0"
               >
                 Parser
               </a>
               <a
                 href="#files"
-                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link py-1 hover:theme-text-primary transition-colors duration-200 whitespace-nowrap shrink-0"
               >
-                Guide
+                Downloads
               </a>
               <a
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="nav-aero-link inline-flex items-center gap-1.5 py-1 hover:theme-text-primary transition-colors duration-200 whitespace-nowrap shrink-0"
               >
                 <GithubMark className="w-3.5 h-3.5" />
                 GitHub
               </a>
             </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSfxEnabled(setPs5SfxEnabled(!sfxEnabled))}
                 aria-pressed={sfxEnabled}
-                aria-label={sfxEnabled ? 'Mute PS5 sound effects' : 'Enable PS5 sound effects'}
-                className="sony-btn-secondary hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3 h-[40px] text-[10px] tracking-[0.1em] uppercase whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                className="sony-btn-secondary hidden sm:inline-flex items-center justify-center gap-1.5 px-3 h-[36px] text-[12px] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {sfxEnabled ? (
                   <Volume2 className="w-3.5 h-3.5 theme-accent-text" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
                   <VolumeX className="w-3.5 h-3.5 theme-text-muted" strokeWidth={1.75} aria-hidden="true" />
                 )}
-                <span className="hidden xl:inline">{sfxEnabled ? 'PS5 SFX' : 'Muted'}</span>
+                <span className="hidden xl:inline">{sfxEnabled ? 'Sound' : 'Muted'}</span>
               </button>
 
               <VersionDownloadDropdown
-                label="Android v2.3"
+                label="Download"
                 variant="primary"
                 align="right"
                 compact
@@ -917,93 +930,82 @@ export default function App() {
         </header>
 
         <main id="top" className="relative z-10 flex-1 w-full">
-          {/* FULL-BLEED CINEMA HERO */}
+          {/* CENTERED APPLE KEYNOTE HERO */}
           <section
-            className="hero-on-dark relative z-20 w-full min-h-[78svh] sm:min-h-[84svh] flex flex-col justify-between overflow-hidden"
-            style={{ backgroundColor: '#000000' }}
+            className="hero-on-dark relative z-20 w-full min-h-[78svh] sm:min-h-[86svh] flex flex-col justify-between overflow-hidden"
+            style={{ backgroundColor: '#050814' }}
           >
-            {/* Studio Hardware Photography */}
+            {/* Studio Hardware Photography softened behind midnight glass scrim */}
             <img
               src={heroStageImg}
-              alt="Matte-black Sony HT-IV300 style receiver and slim soundbar with electric blue accent light"
+              alt="Matte-black Sony HT-IV300 style receiver and slim soundbar with cool sapphire light"
               referrerPolicy="no-referrer"
-              className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-[72%_center] sm:object-[68%_center]"
+              className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
             />
-            {/* Directional editorial scrim so left typography commands pure contrast */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 42%, rgba(0,0,0,0.12) 78%, rgba(0,0,0,0.28) 100%)',
+                  'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(5,8,20,0.48) 0%, rgba(5,8,20,0.78) 65%, rgba(5,8,20,0.95) 100%)',
               }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black via-black/45 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060916] via-[#060916]/60 to-transparent"
             />
 
-            {/* Main Hero Content */}
-            <div className="relative z-10 flex-1 max-w-6xl xl:max-w-7xl w-full mx-auto safe-x flex flex-col justify-center pt-12 pb-10 sm:pt-16 sm:pb-14">
-              <div className="max-w-2xl space-y-6">
-                <KineticLineReveal delay={0.28}>
-                  <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-sky-400">
-                    Sony HT-IV300 · Media Studio v2.3
+            {/* Main Centered Hero Content */}
+            <div className="relative z-10 flex-1 max-w-5xl w-full mx-auto safe-x flex flex-col items-center justify-center text-center pt-16 pb-12 sm:pt-24 sm:pb-16">
+              <div className="flex flex-col items-center gap-6">
+                <KineticLineReveal delay={0.04}>
+                  <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF]">
+                    IV300 Converter · v2.3.1
                   </div>
                 </KineticLineReveal>
 
                 <KineticHeroTitle />
 
-                <KineticLineReveal delay={0.64}>
-                  <p className="text-sm sm:text-base font-light text-slate-300 max-w-md leading-relaxed">
-                    Every movie, effortlessly ready for your home theater.
+                <KineticLineReveal delay={0.18}>
+                  <p
+                    className="text-[17px] sm:text-[21px] font-normal tracking-[-0.015em] text-[#F5F5F7]/80 max-w-xl leading-[1.4]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Hardware-accelerated conversion for Sony HT-IV300. Built for Android, Windows, macOS, and Linux.
                   </p>
                 </KineticLineReveal>
 
-                <motion.div
-                  initial={manualPreset !== 'low' ? { opacity: 0 } : false}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.24, ease: AERO_EASE }}
-                  className="flex flex-wrap items-center gap-3 pt-1"
-                >
-                  <MagneticWrap>
-                    <VersionDownloadDropdown
-                      label="Download Android"
-                      variant="primary"
-                      align="left"
-                      icon={<Smartphone className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
-                      groups={ANDROID_VERSION_GROUPS}
-                      onSelect={handleVerifiedDownload}
-                    />
-                  </MagneticWrap>
-                  <MagneticWrap strength={0.2}>
-                    <VersionDownloadDropdown
-                      label="Windows / Mac"
-                      variant="secondary"
-                      align="right-sm"
-                      icon={<Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.65} aria-hidden="true" />}
-                      groups={WINDOWS_VERSION_GROUPS}
-                      onSelect={handleVerifiedDownload}
-                    />
-                  </MagneticWrap>
-                  <a
-                    href="#xmb"
-                    className="inline-flex items-center gap-1.5 px-2 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-300 hover:text-white transition-colors"
-                  >
-                    Live Preview
-                    <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
-                  </a>
-                </motion.div>
-              </div>
-            </div>
-
-            {/* Bottom Hairline Spec Bar inside Hero Viewport */}
-            <div className="relative z-10 border-t border-white/15 bg-black/35 backdrop-blur-sm">
-              <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-y-2 gap-x-6 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-slate-300">
-                <span>H.264 High@L4.1</span>
-                <span>Dolby &amp; DTS 5.1</span>
-                <span>HDR10 → SDR</span>
-                <span>Android · Win · Mac · Linux</span>
+                <KineticLineReveal delay={0.28}>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <MagneticWrap>
+                      <VersionDownloadDropdown
+                        label="Download Android"
+                        variant="primary"
+                        align="left"
+                        icon={<Smartphone className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />}
+                        groups={ANDROID_VERSION_GROUPS}
+                        onSelect={handleVerifiedDownload}
+                      />
+                    </MagneticWrap>
+                    <MagneticWrap>
+                      <VersionDownloadDropdown
+                        label="Windows / Mac"
+                        variant="secondary"
+                        align="right-sm"
+                        icon={<Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.65} aria-hidden="true" />}
+                        groups={WINDOWS_VERSION_GROUPS}
+                        onSelect={handleVerifiedDownload}
+                      />
+                    </MagneticWrap>
+                    <a
+                      href="#xmb"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF] hover:text-white transition-colors"
+                    >
+                      Live Preview
+                      <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
+                    </a>
+                  </div>
+                </KineticLineReveal>
               </div>
             </div>
           </section>
@@ -1039,57 +1041,139 @@ export default function App() {
             </div>
           )}
 
-          {/* SECTION 01 — OPEN-CANVAS LIVE APP STUDIO */}
-          <div className="max-w-6xl xl:max-w-7xl w-full mx-auto safe-x py-16 sm:py-24">
-          <section id="xmb" className="space-y-10 sm:space-y-12">
+          {/* SECTION 01 — CLICK-TO-OPEN APPLE GLASS PREVIEW */}
+          <div className="max-w-5xl w-full mx-auto safe-x py-20 sm:py-28">
+          <AeroClipReveal>
+          <section id="xmb" className="space-y-10">
             <SectionHeaderEditorial
-              num="01"
-              title={previewMode === 'android' ? 'Live App' : 'Windows Studio'}
-              subtitle={
-                previewMode === 'android'
-                  ? 'Tap around the exact 1:1 Android preview.'
-                  : 'Preview the redesigned IV300 Studio v2.3 sidebar app and FFmpeg fallback chain.'
-              }
-              right={
-                <div className="flex items-center gap-1 border-b theme-border">
-                  {(
-                    [
-                      { id: 'android', label: 'Android APK' },
-                      { id: 'desktop', label: 'Windows Studio' },
-                    ] as const
-                  ).map((mode) => {
-                    const active = previewMode === mode.id;
-                    return (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => {
-                          void playPs5Sound('nav');
-                          setPreviewMode(mode.id);
-                        }}
-                        className={`relative px-3 sm:px-4 py-2.5 text-[11px] font-medium tracking-[0.1em] uppercase whitespace-nowrap cursor-pointer transition-colors ${
-                          active
-                            ? 'theme-text-primary font-semibold'
-                            : 'theme-text-secondary hover:theme-text-primary'
-                        }`}
-                      >
-                        {mode.label}
-                        {active && (
-                          <motion.span
-                            layoutId="preview-mode-active"
-                            transition={AERO_SPRING}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px]"
-                            style={{ backgroundColor: 'var(--accent-color)' }}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              }
+              eyebrow="Interactive Preview"
+              title="See it before you install."
+              subtitle="Open the Android or Windows Studio preview anytime in its own view so page scrolling stays effortless."
             />
 
+            <div className="apple-glass-card p-7 sm:p-10 flex flex-col items-center text-center gap-7">
+              <div className="space-y-2 max-w-lg">
+                <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.028em] leading-[1.12] theme-text-primary">
+                  Choose a preview to launch.
+                </h3>
+                <p className="text-[14px] sm:text-[15px] theme-text-secondary leading-[1.5]">
+                  Press Escape or click Close anytime to return straight to the page.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <MagneticWrap>
+                  <button
+                    type="button"
+                    data-testid="open-android-preview"
+                    onClick={() => {
+                      void playPs5Sound('select');
+                      setPreviewMode('android');
+                      setPreviewOpen(true);
+                    }}
+                    className="sony-btn-primary inline-flex items-center gap-2 px-6 py-3 text-[14px] whitespace-nowrap cursor-pointer"
+                  >
+                    <Smartphone className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    Open Android Preview
+                  </button>
+                </MagneticWrap>
+                <MagneticWrap>
+                  <button
+                    type="button"
+                    data-testid="open-windows-preview"
+                    onClick={() => {
+                      void playPs5Sound('select');
+                      setPreviewMode('desktop');
+                      setPreviewOpen(true);
+                    }}
+                    className="sony-btn-secondary inline-flex items-center gap-2 px-6 py-3 text-[14px] whitespace-nowrap cursor-pointer"
+                  >
+                    <Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.75} aria-hidden="true" />
+                    Open Windows Studio
+                  </button>
+                </MagneticWrap>
+              </div>
+            </div>
+          </section>
+          </AeroClipReveal>
+          </div>
+
+          <AnimatePresence>
+            {previewOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                onClick={() => {
+                  void playPs5Sound('back');
+                  setPreviewOpen(false);
+                }}
+                className="fixed inset-0 z-50 bg-[#050814]/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+              >
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Interactive Live Preview"
+                  data-testid="live-preview-modal"
+                  initial={{ opacity: 0, scale: 0.985 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.985 }}
+                  transition={{ duration: 0.18, ease: AERO_EASE }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="sony-panel w-full max-w-6xl max-h-[92svh] flex flex-col overflow-hidden"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b theme-border shrink-0">
+                    <div className="flex items-center gap-1 border-b border-transparent">
+                      {(
+                        [
+                          { id: 'android', label: 'Android APK' },
+                          { id: 'desktop', label: 'Windows Studio' },
+                        ] as const
+                      ).map((mode) => {
+                        const active = previewMode === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => {
+                              void playPs5Sound('nav');
+                              setPreviewMode(mode.id);
+                            }}
+                            className={`relative px-3 sm:px-4 py-2 text-[11px] font-medium tracking-[0.1em] uppercase whitespace-nowrap cursor-pointer transition-colors ${
+                              active
+                                ? 'theme-text-primary font-semibold'
+                                : 'theme-text-secondary hover:theme-text-primary'
+                            }`}
+                          >
+                            {mode.label}
+                            {active && (
+                              <motion.span
+                                layoutId="preview-mode-active"
+                                transition={AERO_SPRING}
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
+                                style={{ backgroundColor: 'var(--accent-color)' }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="close-live-preview"
+                      onClick={() => {
+                        void playPs5Sound('back');
+                        setPreviewOpen(false);
+                      }}
+                      className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.09em] whitespace-nowrap cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
             <AnimatePresence mode="wait">
             {previewMode === 'android' ? (
               <motion.div
@@ -1117,7 +1201,7 @@ export default function App() {
                 <AeroClipReveal delay={0.08} className="lg:col-span-6 space-y-8">
                   <div className="space-y-2">
                     <div className="font-mono text-[10px] tracking-[0.2em] uppercase theme-accent-text">
-                      Active Theme · {theme.toUpperCase()}
+                      Apple Liquid Glass
                     </div>
                     <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.02] theme-text-primary">
                       Built for every screen in your pocket.
@@ -1126,10 +1210,10 @@ export default function App() {
 
                   <div className="grid grid-cols-2 border-t theme-border">
                     {[
-                      { big: '04', label: 'Live Themes', sub: 'Sony · Glass · Dark · Light' },
+                      { big: 'Glass', label: 'Liquid Finish', sub: 'Frosted sapphire translucency' },
                       { big: '0%', label: 'VFD Flicker', sub: 'Damped monotonic progress' },
                       { big: '7–17', label: 'Android OS', sub: 'ARM64 · ARMv7 · x86' },
-                      { big: 'v2.3', label: 'Latest Build', sub: 'Keeps all saved settings' },
+                      { big: 'v2.3.1', label: 'Latest Build', sub: 'Liquid Glass + size estimates' },
                     ].map((stat, idx) => (
                       <div
                         key={stat.label}
@@ -1187,7 +1271,7 @@ export default function App() {
                       className="inline-flex items-center gap-1.5 px-2 py-2 text-[11px] font-medium uppercase tracking-[0.1em] theme-text-secondary hover:theme-text-primary cursor-pointer transition-colors"
                     >
                       <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                      Switch Theme
+                      Glass Settings
                     </button>
                   </div>
                 </AeroClipReveal>
@@ -1227,7 +1311,7 @@ export default function App() {
                           IV300 Studio
                         </div>
                         <div className="font-mono text-[10px] theme-text-muted leading-tight mt-0.5">
-                          HT-IV300 · v2.3
+                          HT-IV300 · v2.3.1
                         </div>
                       </div>
                     </div>
@@ -1298,7 +1382,7 @@ export default function App() {
                         className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] theme-text-secondary hover:theme-text-primary cursor-pointer transition-colors text-left"
                       >
                         <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Appearance ({theme})</span>
+                        <span>Glass Settings</span>
                       </button>
                       <div className="px-2 pt-1 font-mono text-[10px] theme-text-muted truncate">
                         {cfg.encoder === 'NVIDIA NVENC' ? 'NVENC Hardware Ready' : 'CPU Software Mode'}
@@ -1672,50 +1756,50 @@ export default function App() {
               </motion.div>
             )}
             </AnimatePresence>
-          </section>
-          </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* FULL-BLEED CINEMA ARCHITECTURAL INTERLUDE */}
-          <section className="hero-on-dark relative w-full h-[38svh] sm:h-[48svh] min-h-[280px] max-h-[540px] overflow-hidden bg-black">
-            <img
-              src={cinemaFrameImg}
-              alt="Minimalist architectural home theater bathed in cool sapphire ambient light"
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/35"
-            />
-            <div className="relative z-10 h-full max-w-6xl xl:max-w-7xl mx-auto safe-x flex flex-col justify-end pb-8 sm:pb-12">
-              <div className="font-mono text-[10px] tracking-[0.24em] uppercase text-sky-400 mb-2">
-                Home Theater Standard
-              </div>
-              <div className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.04em] leading-[0.95] text-white max-w-3xl">
-                1080p precision.{' '}
-                <span className="hero-stroke-text">Zero compromise.</span>
-              </div>
+          {/* FULL-BLEED APPLE SCROLL-PARALLAX CINEMA INTERLUDE */}
+          <AppleParallaxFrame
+            src={cinemaFrameImg}
+            alt="Minimalist architectural home theater bathed in cool sapphire ambient light"
+          >
+            <div className="relative z-10 h-full max-w-5xl mx-auto safe-x flex flex-col items-center justify-center text-center">
+              <AeroClipReveal className="space-y-3">
+                <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#9AD0FF]">
+                  Home Theater Standard
+                </div>
+                <div
+                  className="font-display text-[clamp(2.1rem,5.2vw,4rem)] font-semibold tracking-[-0.035em] leading-[1.06] text-white max-w-3xl"
+                  style={{ textWrap: 'balance' }}
+                >
+                  1080p precision.{' '}
+                  <span className="hero-stroke-text">Zero compromise.</span>
+                </div>
+              </AeroClipReveal>
             </div>
-          </section>
+          </AppleParallaxFrame>
 
           <ScrollScrubBand />
 
-          {/* SECTION 02 — OPEN-CANVAS PLEX FILENAME LAB */}
-          <div className="max-w-6xl xl:max-w-7xl w-full mx-auto safe-x py-16 sm:py-24 space-y-20 sm:space-y-28">
+          {/* SECTION 02 — APPLE GLASS PLEX LIBRARY PARSER */}
+          <div className="max-w-5xl w-full mx-auto safe-x py-20 sm:py-28 space-y-24 sm:space-y-32">
           <AeroClipReveal>
-          <section id="plex" className="space-y-8">
+          <section id="plex" className="space-y-10">
             <SectionHeaderEditorial
-              num="02"
-              title="Name It Right"
-              subtitle="Type any release name to preview its clean folder path."
+              eyebrow="Library Parser"
+              title="Clean folders, automatically."
+              subtitle="Type any movie or episode filename to see how IV300 organizes it for Plex and Sony USB playback."
             />
 
-            <div className="space-y-6">
+            <div className="apple-glass-card p-6 sm:p-8 space-y-6">
               <div>
                 <label
                   htmlFor="plex-input"
-                  className="block font-mono text-[10px] tracking-[0.16em] uppercase theme-text-secondary mb-2"
+                  className="block text-[12px] font-medium tracking-[-0.01em] theme-text-secondary mb-2"
                 >
                   Source Filename
                 </label>
@@ -1728,10 +1812,10 @@ export default function App() {
                     setSampleName(e.target.value);
                     setPlexCopied(false);
                   }}
-                  className="w-full bg-transparent border-b-2 theme-border py-3 text-base sm:text-xl font-mono theme-text-primary focus:outline-none transition-colors focus:border-[var(--accent-color)]"
+                  className="w-full rounded-[16px] border border-white/15 bg-white/[0.05] px-4 py-3.5 text-[14px] sm:text-[16px] font-mono theme-text-primary focus:outline-none transition-colors focus:border-[var(--accent-color)]"
                 />
                 {!sampleName.trim() && (
-                  <p role="status" className="text-[11px] font-mono text-[#D97706] dark:text-[#FFB000] mt-2">
+                  <p role="status" className="text-[12px] font-mono text-[#FFB000] mt-2">
                     Enter a movie or episode filename above (falling back to Untitled.mkv).
                   </p>
                 )}
@@ -1778,7 +1862,7 @@ export default function App() {
                       fallbackCopy();
                     }
                   }}
-                  className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.1em] shrink-0 cursor-pointer self-start sm:self-auto"
+                  className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-[12px] shrink-0 cursor-pointer self-start sm:self-auto"
                 >
                   {plexCopied ? <Check className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                   {plexCopied ? 'Copied' : 'Copy Path'}
@@ -1786,8 +1870,8 @@ export default function App() {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] theme-text-muted">
-                  Try:
+                <span className="text-[12px] font-medium theme-text-muted">
+                  Try sample:
                 </span>
                 {SAMPLE_FILENAMES.map((fn) => {
                   const selected = sampleName === fn;
@@ -1823,25 +1907,25 @@ export default function App() {
           </div>
         </main>
 
-        {/* ARCHITECTURAL FOOTER */}
-        <footer className="relative z-10 border-t theme-border sony-brushed-rail pb-[env(safe-area-inset-bottom,0px)]">
-          <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x py-12 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
-            <div className="md:col-span-6 space-y-3">
-              <div className="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-[-0.04em] leading-none theme-text-primary">
-                IV300<span className="theme-accent-text">.</span>
+        {/* CALM APPLE FOOTER */}
+        <footer className="relative z-10 border-t border-white/12 sony-brushed-rail pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="max-w-5xl mx-auto safe-x py-12 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div className="md:col-span-6 space-y-2.5">
+              <div className="font-display text-2xl font-semibold tracking-[-0.03em] leading-none theme-text-primary">
+                IV300
               </div>
-              <p className="text-xs sm:text-sm theme-text-secondary max-w-sm">
-                Clean, hardware-accelerated media conversion built for Sony HT-IV300.
+              <p className="text-[13px] theme-text-secondary max-w-sm leading-[1.5]">
+                Local, hardware-accelerated video conversion built for Sony HT-IV300 home theaters.
               </p>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-xs">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] theme-text-muted">
-                Project
+            <div className="md:col-span-3 space-y-2.5 text-[12px]">
+              <div className="font-semibold theme-text-primary">
+                Explore
               </div>
               <ul className="space-y-2 theme-text-secondary">
                 <li><a href="#xmb" className="hover:theme-text-primary transition-colors">Live Preview</a></li>
-                <li><a href="#plex" className="hover:theme-text-primary transition-colors">Plex Parser</a></li>
+                <li><a href="#plex" className="hover:theme-text-primary transition-colors">Library Parser</a></li>
                 <li><a href="#files" className="hover:theme-text-primary transition-colors">Installation Guide</a></li>
                 <li>
                   <a
@@ -1858,8 +1942,8 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-xs">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] theme-text-muted">
+            <div className="md:col-span-3 space-y-2.5 text-[12px]">
+              <div className="font-semibold theme-text-primary">
                 Legal &amp; Integrity
               </div>
               <ul className="space-y-2 theme-text-secondary">
@@ -1911,10 +1995,10 @@ export default function App() {
               </ul>
             </div>
           </div>
-          <div className="border-t theme-border">
-            <div className="max-w-6xl xl:max-w-7xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.14em] uppercase theme-text-muted">
+          <div className="border-t border-white/10">
+            <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
               <span>Sony HT-IV300 · H.264 High@L4.1 · 1080p</span>
-              <span>v2.3 Universal</span>
+              <span>v2.3.1 Universal</span>
             </div>
           </div>
         </footer>
@@ -1931,27 +2015,27 @@ export default function App() {
                 void playPs5Sound('back');
                 setWebSettingsOpen(false);
               }}
-              className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-[#050814]/70 backdrop-blur-md flex items-center justify-center p-4"
             >
               <motion.div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Appearance and Performance Settings"
+                aria-label="Apple Glass and Performance Settings"
                 data-testid="web-settings-modal"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16, ease: AERO_EASE }}
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.985 }}
+                transition={{ duration: 0.18, ease: AERO_EASE }}
                 onClick={(e) => e.stopPropagation()}
-                className="sony-panel w-full max-w-xl max-h-[88vh] overflow-y-auto p-5 space-y-4"
+                className="sony-panel w-full max-w-xl max-h-[88vh] overflow-y-auto overscroll-contain p-5 space-y-4"
               >
-                <div className="flex items-center justify-between gap-3 border-b theme-border pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3">
                   <div>
-                    <h2 className="text-sm font-semibold tracking-[0.1em] uppercase theme-text-primary">
-                      Settings · Themes &amp; Performance
+                    <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] theme-text-primary">
+                      Apple Glass &amp; Performance
                     </h2>
-                    <p className="text-[11px] theme-text-secondary mt-0.5">
-                      Customize visual surface style, live shaders, and CPU/GPU stability presets
+                    <p className="text-[12px] theme-text-secondary mt-0.5">
+                      Tune frosted translucency, specular edges, and CPU/GPU stability presets
                     </p>
                   </div>
                   <button

@@ -47,7 +47,7 @@ except ImportError:  # pragma: no cover - allows headless test injection
 
 
 APP_NAME = "IV300 Converter"
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.3.1"
 
 # ---------------------------------------------------------------------------
 # Unified Black PS3 XMB / Sony Imagination Studio Colour Tokens
@@ -471,7 +471,7 @@ class ConversionSettings:
     save_to_dir: str = ""               # "" = "IV300 Library" next to source
     plex_layout: bool = True
     sfx_enabled: bool = True
-    theme_mode: str = "sony"            # "sony" | "apple" | "dark" | "light"
+    theme_mode: str = "apple"           # "sony" | "apple" | "dark" | "light"
 
 
 @dataclass
@@ -2009,6 +2009,54 @@ def format_eta(seconds: float) -> str:
     if h > 0:
         return f"{h:d}:{m:02d}:{s:02d}"
     return f"{m:02d}:{s:02d}"
+
+
+def format_byte_size(num_bytes: int | float) -> str:
+    b = max(0.0, float(num_bytes))
+    if b >= 1024 ** 3:
+        return f"{b / (1024 ** 3):.2f} GB"
+    if b >= 1024 ** 2:
+        return f"{b / (1024 ** 2):.1f} MB"
+    if b >= 1024:
+        return f"{round(b / 1024)} KB"
+    return f"{int(round(b))} B"
+
+
+def estimate_output_size_bytes(info: MediaInfo | None, settings: ConversionSettings) -> int:
+    """Estimate converted H.264 + audio output size in bytes for queue planning."""
+    if info is None or info.duration <= 0:
+        return 0
+    src_w = max(2, info.width or 1920)
+    src_h = max(2, info.height or 1080)
+    if settings.scale_mode == "Max 1080p" and src_w <= 1920 and src_h <= 1080:
+        out_w, out_h = src_w, src_h
+    else:
+        scale = min(1920.0 / src_w, 1080.0 / src_h)
+        out_w = max(2, min(1920, int(round(src_w * scale))))
+        out_h = max(2, min(1080, int(round(src_h * scale))))
+    pixels = max(640 * 360, out_w * out_h)
+    pixel_ratio = pixels / (1920.0 * 1080.0)
+    fps = max(23.976, min(120.0, float(info.fps or 24.0)))
+    fps_factor = 1.0 + ((fps / 24.0) - 1.0) * 0.48
+    cq = max(14, min(30, int(settings.quality)))
+    cq_delta = (20 - cq) / 6.0
+    preset_factor = {"Fast": 1.15, "Balanced": 1.0, "Best": 0.94}.get(settings.preset, 1.0)
+    video_bps = max(1_200_000.0, min(28_000_000.0, 5_800_000.0 * pixel_ratio * fps_factor * preset_factor * (2.0 ** (cq_delta * 0.55))))
+
+    if settings.audio_mode == "Keep original":
+        audio_bps = 448_000.0
+    else:
+        is_max = settings.audio_bitrate == "Maximum"
+        if settings.audio_format == "DTS":
+            audio_bps = 1_509_000.0 if is_max else 768_000.0
+        elif settings.audio_format == "Dolby Digital Plus":
+            audio_bps = 640_000.0 if is_max else 384_000.0
+        else:
+            audio_bps = 640_000.0 if is_max else 448_000.0
+        if settings.audio_mode == "Convert and keep the original":
+            audio_bps += 384_000.0
+    total_bytes = ((video_bps + audio_bps) / 8.0) * float(info.duration) * 1.03
+    return max(0, int(round(total_bytes)))
 
 
 # ---------------------------------------------------------------------------
@@ -6816,7 +6864,7 @@ class IV300ConverterApp:
 
         self.lbl_footer_spec = tk.Label(
             act_bar,
-            text="5.1CH  ·  H.264 HIGH@L4.1  ·  1080P  ·  V2.3 UNIVERSAL",
+            text="5.1CH  ·  H.264 HIGH@L4.1  ·  1080P  ·  V2.3.1 UNIVERSAL",
             bg=PALETTE["window_bg"], fg=PALETTE["text_secondary"], font=("Segoe UI", 8),
         )
         self.lbl_footer_spec.pack(side="left", expand=True)
@@ -7641,15 +7689,15 @@ class IV300ConverterApp:
 # ---------------------------------------------------------------------------
 
 _DEFAULT_UI_PREFS: dict = {
-    "theme": "sony",
+    "theme": "apple",
     "perf": "high",
     "sfxEnabled": True,
     "sony": {"accent": "#60A5FA", "waveIntensity": 0.68},
     "apple": {
-        "accent": "#38BDF8",
-        "glassOpacity": 0.45,
-        "frostedTint": True,
-        "specular": 0.75,
+        "accent": "#2997FF",
+        "glassOpacity": 0.42,
+        "frostedTint": False,
+        "specular": 0.82,
     },
     "dark": {
         "accent": "#818CF8",
@@ -7884,7 +7932,7 @@ class IV300DesktopEngine:
                     "save_to_dir": self.settings.save_to_dir,
                     "plex_layout": bool(self.settings.plex_layout),
                     "sfx_enabled": bool(self.settings.sfx_enabled),
-                    "theme_mode": self.ui_prefs.get("theme", "sony"),
+                    "theme_mode": self.ui_prefs.get("theme", "apple"),
                 },
                 "ui_prefs": self.ui_prefs,
             }
@@ -7960,6 +8008,7 @@ class IV300DesktopEngine:
                 ],
             }
         out_path = it.output_path or compute_output_path(it.path, self.settings.save_to_dir, self.settings.plex_layout)
+        est_bytes = estimate_output_size_bytes(it.info, self.settings)
         return {
             "index": idx,
             "name": it.path.name,
@@ -7970,6 +8019,8 @@ class IV300DesktopEngine:
             "pipeline": it.pipeline,
             "outputPath": str(out_path),
             "error": it.error,
+            "estSizeBytes": est_bytes,
+            "estSizeLabel": f"~{format_byte_size(est_bytes)}" if est_bytes > 0 else "",
             "info": info_dict,
             "externalSubs": [
                 {"index": i, "name": es.path.name, "language": es.language, "label": es.display_label}
@@ -8029,6 +8080,16 @@ class IV300DesktopEngine:
                 "plexPreview": plex_preview,
                 "selectedIndex": self.selected_index,
                 "queue": [self._serialize_item(i, it) for i, it in enumerate(self.items)],
+                "queueSummary": {
+                    "totalEstBytes": sum(estimate_output_size_bytes(it.info, s) for it in self.items),
+                    "totalEstLabel": (
+                        f"~{format_byte_size(sum(estimate_output_size_bytes(it.info, s) for it in self.items))}"
+                        if any(estimate_output_size_bytes(it.info, s) > 0 for it in self.items)
+                        else ""
+                    ),
+                    "doneCount": sum(1 for it in self.items if it.status in ("Done", "Skipped (Exists)")),
+                    "failedCount": sum(1 for it in self.items if it.status in ("Error", "Stopped") or str(it.status).lower().startswith("err")),
+                },
                 "batch": {
                     "isRunning": self.is_running,
                     "currentIndex": self.current_index,
@@ -8112,7 +8173,7 @@ class IV300DesktopEngine:
 
     def reset_settings(self) -> dict:
         with self.lock:
-            keep_theme = self.ui_prefs.get("theme", "sony")
+            keep_theme = self.ui_prefs.get("theme", "apple")
             keep_sfx = bool(self.ui_prefs.get("sfxEnabled", True))
             self.settings = ConversionSettings(
                 encoder="NVIDIA NVENC" if self.profile.gpu_name else "CPU x264",
@@ -8199,6 +8260,89 @@ class IV300DesktopEngine:
             self.current_speed = "--"
             self.eta_str = "--:--"
             self.status_line = "READY FOR QUEUE"
+
+    def retry_failed(self) -> int:
+        """Reset Error/Stopped queue items back to Queued so the user can retry them cleanly."""
+        with self.lock:
+            if self.is_running:
+                return 0
+            count = 0
+            for it in self.items:
+                st_low = str(it.status).lower()
+                if st_low.startswith("err") or st_low.startswith("stop") or st_low.startswith("fail"):
+                    it.status = "Queued"
+                    it.progress = 0.0
+                    it.error = ""
+                    it.speed = ""
+                    count += 1
+            if count:
+                self.status_line = f"RETRY READY · {count} ITEM(S) RE-QUEUED"
+                self._append_log(f"Re-queued {count} failed/stopped item(s) for retry.")
+            return count
+
+    def clear_completed(self) -> int:
+        """Remove Done/Skipped items while keeping pending and failed items intact."""
+        with self.lock:
+            if self.is_running:
+                return 0
+            sel_path = str(self.items[self.selected_index].path) if 0 <= self.selected_index < len(self.items) else ""
+            kept: list[QueueItem] = []
+            removed = 0
+            for it in self.items:
+                if it.status in ("Done", "Skipped (Exists)"):
+                    removed += 1
+                else:
+                    kept.append(it)
+            self.items = kept
+            if not self.items:
+                self.selected_index = -1
+                self.overall_pct = 0.0
+                self.current_pct = 0.0
+                self.status_line = "READY FOR QUEUE"
+            else:
+                new_idx = next((i for i, it in enumerate(self.items) if str(it.path) == sel_path), 0)
+                self.selected_index = new_idx
+            if removed:
+                self._append_log(f"Cleared {removed} completed item(s) from queue.")
+            return removed
+
+    def export_queue_payload(self) -> dict:
+        """Export queue file paths and current conversion settings as a portable JSON schema."""
+        with self.lock:
+            s = self.settings
+            return {
+                "schemaVersion": 1,
+                "appVersion": APP_VERSION,
+                "exportedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "settings": {
+                    "encoder": s.encoder,
+                    "preset": s.preset,
+                    "quality": int(s.quality),
+                    "scale_mode": s.scale_mode,
+                    "tonemap_hdr": bool(s.tonemap_hdr),
+                    "audio_mode": s.audio_mode,
+                    "audio_format": s.audio_format,
+                    "audio_bitrate": s.audio_bitrate,
+                    "upmix_stereo": bool(s.upmix_stereo),
+                    "subtitle_mode": s.subtitle_mode,
+                    "save_to_dir": s.save_to_dir,
+                    "plex_layout": bool(s.plex_layout),
+                },
+                "items": [str(it.path) for it in self.items],
+            }
+
+    def import_queue_payload(self, payload: dict) -> dict:
+        """Restore conversion settings and re-add valid file paths from an exported JSON payload."""
+        if not isinstance(payload, dict):
+            return {"ok": False, "added": 0, "error": "Invalid queue JSON payload."}
+        if isinstance(payload.get("settings"), dict):
+            self.update_settings({"settings": payload["settings"]})
+        raw_items = payload.get("items")
+        if not isinstance(raw_items, list):
+            return {"ok": True, "added": 0, "skipped": 0}
+        paths = [str(p) for p in raw_items if isinstance(p, str) and p.strip()]
+        added = self.add_paths(paths)
+        return {"ok": True, "added": added, "skipped": max(0, len(paths) - added)}
 
     def select_item(self, index: int) -> None:
         with self.lock:
@@ -8413,7 +8557,7 @@ class IV300DesktopEngine:
 
 
 _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
-<html lang="en" data-theme="sony" data-perf="high">
+<html lang="en" data-theme="apple" data-perf="high">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8432,8 +8576,8 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     --app-text-secondary: #9CA3AF;
     --app-text-muted: #6B7280;
 
-    --accent-color: #60A5FA;
-    --accent-rgb: 96, 165, 250;
+    --accent-color: #2997FF;
+    --accent-rgb: 41, 151, 255;
     --danger-color: #EF4444;
     --ok-color: #10B981;
     --warn-color: #F59E0B;
@@ -8513,7 +8657,7 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     height: 100%;
     background: var(--app-canvas);
     color: var(--app-text-primary);
-    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
@@ -8755,17 +8899,17 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     justify-content: center;
     gap: 7px;
     height: 34px;
-    padding: 0 16px;
-    border-radius: 7px;
+    padding: 0 18px;
+    border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
     background: var(--accent-color);
-    color: #06090F;
-    transition: opacity 120ms ease, background-color 120ms ease;
+    color: #FFFFFF;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, background-color 160ms ease;
   }
-  :root[data-theme="light"] .btn-primary:not(.danger) { color: #FFFFFF; }
-  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-0.5px); }
+  .btn-primary:active { transform: scale(0.97); }
   .btn-primary.danger {
     background: var(--danger-color);
     color: #FFFFFF;
@@ -9010,9 +9154,10 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .seg-btn:hover { color: var(--app-text-primary); }
+  .seg-btn:active { transform: scale(0.97); }
   .seg-btn.active {
     background: var(--app-surface);
     color: var(--app-text-primary);
@@ -9209,9 +9354,9 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     padding: 13px 12px;
     border-bottom: 1px solid var(--app-border);
     cursor: pointer;
-    transition: background-color 110ms ease;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .queue-item:hover { background: var(--app-surface-hover); }
+  .queue-item:hover { background: var(--app-surface-hover); transform: translateX(2px); }
   .queue-item.selected {
     background: rgba(var(--accent-rgb), 0.08);
     box-shadow: inset 2.5px 0 0 var(--accent-color);
@@ -9344,12 +9489,26 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     line-height: 1.6;
   }
 
+  @keyframes appleTabIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes appleModalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .content-inner > section:not(.hidden) {
+    animation: appleTabIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   /* Modals */
   .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(0, 0, 0, 0.62);
+    background: rgba(5, 8, 20, 0.66);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -9363,10 +9522,11 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     max-height: 88vh;
     overflow-y: auto;
     padding: 22px 24px;
-    border-radius: 12px;
+    border-radius: 20px;
     background: var(--app-surface);
     border: 1px solid var(--app-border-strong);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    animation: appleModalIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   :root[data-theme="apple"] .modal-card {
     backdrop-filter: var(--glass-backdrop-filter);
@@ -9519,7 +9679,7 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
       </div>
       <div style="min-width:0;">
         <div class="brand-name">IV300 Studio</div>
-        <div class="brand-meta mono" id="brandSub">HT-IV300 · v2.3</div>
+        <div class="brand-meta mono" id="brandSub">HT-IV300 · v2.3.1</div>
       </div>
     </div>
 
@@ -9624,7 +9784,12 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
               <span class="setting-section-title">Queue</span>
               <span class="mono" id="queueCount">0 files</span>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="btn-ghost hidden" id="btnRetryFailed" onclick="retryFailedQueue()">Retry Failed</button>
+              <button type="button" class="btn-ghost hidden" id="btnClearDone" onclick="clearDoneQueue()">Clear Done</button>
+              <button type="button" class="btn-ghost" id="btnExportQueue" onclick="exportQueueJson()">Export</button>
+              <button type="button" class="btn-ghost" id="btnImportQueue" onclick="triggerImportQueue()">Import</button>
+              <input type="file" id="importQueueInput" accept="application/json,.json" class="hidden" onchange="onImportQueueFile(event)" />
               <button type="button" class="btn-ghost" id="btnToggleLog" onclick="toggleLog()">Console Log</button>
               <button type="button" class="btn-ghost" id="btnClearQueue" onclick="clearQueue()">Clear Queue</button>
             </div>
@@ -9893,7 +10058,7 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
     <div class="modal-head">
       <div>
         <h2 class="modal-title">Appearance &amp; Settings</h2>
-        <p class="modal-sub">Synced with the IV300 Web &amp; Android v2.3 visual themes</p>
+        <p class="modal-sub">Synced with the IV300 Web &amp; Android v2.3.1 Liquid Glass theme</p>
       </div>
       <button type="button" class="btn-ghost" onclick="closeSettings()">Close</button>
     </div>
@@ -9998,7 +10163,7 @@ _MODERN_DESKTOP_HTML = r"""<!DOCTYPE html>
 <script>
 const ACCENT_SWATCHES = {
   sony: ['#60A5FA', '#38BDF8', '#A78BFA', '#34D399', '#F59E0B', '#F43F5E'],
-  apple: ['#38BDF8', '#818CF8', '#EC4899', '#2DD4BF', '#FBBF24', '#F8FAFC'],
+  apple: ['#2997FF', '#38BDF8', '#818CF8', '#2DD4BF', '#FBBF24', '#F8FAFC'],
   dark: ['#818CF8', '#60A5FA', '#34D399', '#F59E0B', '#F43F5E', '#CBD5E1'],
   light: ['#0066CC', '#2563EB', '#7C3AED', '#059669', '#D97706', '#DC2626'],
 };
@@ -10098,7 +10263,7 @@ function qualityLabel(q) {
 function renderBackdrop(ui) {
   const host = document.getElementById('backdrop');
   if (!host) return;
-  const theme = ui.theme || 'sony';
+  const theme = ui.theme || 'apple';
   const oled = !!(ui.dark && ui.dark.oledPureBlack);
   const wave = (ui.sony && ui.sony.waveIntensity) ?? 0.68;
   const warm = (ui.light && ui.light.daylightWarmth) ?? 0.3;
@@ -10136,12 +10301,12 @@ function renderBackdrop(ui) {
 
 function applyThemeTokens(ui) {
   const root = document.documentElement;
-  const theme = ui.theme || 'sony';
+  const theme = ui.theme || 'apple';
   const perf = ui.perf || 'high';
   root.setAttribute('data-theme', theme);
   root.setAttribute('data-perf', perf);
 
-  const activeAccent = (ui[theme] && ui[theme].accent) || '#60A5FA';
+  const activeAccent = (ui[theme] && ui[theme].accent) || '#2997FF';
   root.style.setProperty('--accent-color', activeAccent);
   root.style.setProperty('--accent-rgb', hexToRgb(activeAccent));
 
@@ -10149,11 +10314,11 @@ function applyThemeTokens(ui) {
   root.style.setProperty('--xmb-wave-intensity', String(sony.waveIntensity ?? 0.68));
 
   const apple = ui.apple || {};
-  const gOp = apple.glassOpacity ?? 0.45;
-  const spec = apple.specular ?? 0.75;
+  const gOp = apple.glassOpacity ?? 0.42;
+  const spec = apple.specular ?? 0.82;
   const blurPx = perf === 'low' ? 0 : perf === 'medium' ? 10 : perf === 'extreme' ? 22 : 16;
   root.style.setProperty('--glass-opacity', String(gOp));
-  root.style.setProperty('--glass-surface-rgb', apple.frostedTint !== false ? '24, 34, 58' : '16, 20, 30');
+  root.style.setProperty('--glass-surface-rgb', apple.frostedTint === true ? '24, 34, 58' : '16, 20, 30');
   root.style.setProperty('--glass-backdrop-filter', blurPx ? `blur(${blurPx}px) saturate(160%)` : 'none');
   root.style.setProperty('--specular-intensity', String(spec));
   root.style.setProperty('--specular-rim-top', String((0.18 + spec * 0.24).toFixed(2)));
@@ -10193,7 +10358,7 @@ window.addEventListener('pointerup', () => { isDraggingSlider = false; }, true);
 window.addEventListener('pointercancel', () => { isDraggingSlider = false; }, true);
 
 function renderThemeCustomizer(ui, force = false) {
-  const theme = ui.theme || 'sony';
+  const theme = ui.theme || 'apple';
   const box = document.getElementById('themeCustomizerBox');
   if (!box) return;
   if (!force && box.dataset.theme === theme && box.children.length > 0) {
@@ -10205,8 +10370,8 @@ function renderThemeCustomizer(ui, force = false) {
     const rB = box.querySelector('#custValB');
     if (theme === 'sony' && rA) rA.textContent = `${Math.round(((ui.sony && ui.sony.waveIntensity) ?? 0.68) * 100)}%`;
     if (theme === 'apple') {
-      if (rA) rA.textContent = `${Math.round(((ui.apple && ui.apple.glassOpacity) ?? 0.45) * 100)}%`;
-      if (rB) rB.textContent = `${Math.round(((ui.apple && ui.apple.specular) ?? 0.75) * 100)}%`;
+      if (rA) rA.textContent = `${Math.round(((ui.apple && ui.apple.glassOpacity) ?? 0.42) * 100)}%`;
+      if (rB) rB.textContent = `${Math.round(((ui.apple && ui.apple.specular) ?? 0.82) * 100)}%`;
     }
     if (theme === 'dark' && rA) rA.textContent = `${Math.round(((ui.dark && ui.dark.surfaceContrast) ?? 0.5) * 100)}%`;
     if (theme === 'light' && rA) rA.textContent = `${Math.round(((ui.light && ui.light.daylightWarmth) ?? 0.3) * 100)}%`;
@@ -10227,9 +10392,9 @@ function renderThemeCustomizer(ui, force = false) {
         <input type="range" class="sony-slider" min="0" max="100" value="${val}" oninput="updateUiThemeField('sony','waveIntensity', this.value/100, true)" onchange="updateUiThemeField('sony','waveIntensity', this.value/100)" />
       </div>`;
   } else if (theme === 'apple') {
-    const op = Math.round(((ui.apple && ui.apple.glassOpacity) ?? 0.45) * 100);
-    const sp = Math.round(((ui.apple && ui.apple.specular) ?? 0.75) * 100);
-    const frost = !(ui.apple && ui.apple.frostedTint === false);
+    const op = Math.round(((ui.apple && ui.apple.glassOpacity) ?? 0.42) * 100);
+    const sp = Math.round(((ui.apple && ui.apple.specular) ?? 0.82) * 100);
+    const frost = !!(ui.apple && ui.apple.frostedTint === true);
     extra = `
       <div style="margin-top:14px;">
         <div class="slider-head"><span>Glass Opacity</span><span class="slider-readout mono" id="custValA">${op}%</span></div>
@@ -10456,7 +10621,22 @@ function renderState(st) {
   }
 
   // Queue view
-  document.getElementById('queueCount').textContent = `${st.queue.length} ${st.queue.length === 1 ? 'file' : 'files'}`;
+  const qSum = st.queueSummary || { totalEstLabel: '', doneCount: 0, failedCount: 0 };
+  const fileWord = st.queue.length === 1 ? 'file' : 'files';
+  document.getElementById('queueCount').textContent = qSum.totalEstLabel
+    ? `${st.queue.length} ${fileWord} · Est. ${qSum.totalEstLabel}`
+    : `${st.queue.length} ${fileWord}`;
+  const btnRetry = document.getElementById('btnRetryFailed');
+  if (btnRetry) {
+    btnRetry.classList.toggle('hidden', !qSum.failedCount);
+    btnRetry.textContent = qSum.failedCount > 1 ? `Retry Failed (${qSum.failedCount})` : 'Retry Failed';
+    btnRetry.disabled = b.isRunning;
+  }
+  const btnDone = document.getElementById('btnClearDone');
+  if (btnDone) {
+    btnDone.classList.toggle('hidden', !qSum.doneCount);
+    btnDone.disabled = b.isRunning;
+  }
   const qEl = document.getElementById('queueList');
   if (!st.queue.length) {
     qEl.innerHTML = `<div class="queue-empty">
@@ -10482,6 +10662,7 @@ function renderState(st) {
         metaParts.push(it.info.videoCodec);
         if (it.info.isHdr) metaParts.push('HDR');
         if (it.info.audioStreams.length) metaParts.push(`${it.info.audioStreams[0].codec} ${it.info.audioStreams[0].channels}ch`);
+        if (it.estSizeLabel) metaParts.push(`Est. ${it.estSizeLabel}`);
       } else {
         metaParts.push('Probing media...');
       }
@@ -10506,6 +10687,8 @@ function renderState(st) {
   btnSS.textContent = b.isRunning ? 'Stop Conversion' : 'Start Conversion';
   btnSS.classList.toggle('danger', b.isRunning);
   document.getElementById('btnClearQueue').disabled = b.isRunning;
+  const btnImp = document.getElementById('btnImportQueue');
+  if (btnImp) btnImp.disabled = b.isRunning;
 
   // Console log drawer
   if (logOpen) {
@@ -10704,6 +10887,63 @@ async function clearQueue() {
   renderState(st);
 }
 
+async function retryFailedQueue() {
+  playSfx('select');
+  const res = await api('/api/queue/retry-failed', {});
+  if (res.count > 0) showToast(`Re-queued ${res.count} failed/stopped item(s).`);
+  if (res.state) renderState(res.state);
+}
+
+async function clearDoneQueue() {
+  playSfx('back');
+  const res = await api('/api/queue/clear-done', {});
+  if (res.removed > 0) showToast(`Cleared ${res.removed} completed item(s).`);
+  if (res.state) renderState(res.state);
+}
+
+async function exportQueueJson() {
+  playSfx('select');
+  try {
+    const payload = await api('/api/queue/export');
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `iv300-queue-v${payload.appVersion || '2.3.1'}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported queue & preset JSON.');
+  } catch (e) {
+    showToast('Could not export queue.');
+  }
+}
+
+function triggerImportQueue() {
+  const inp = document.getElementById('importQueueInput');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+async function onImportQueueFile(ev) {
+  const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const payload = JSON.parse(text);
+    const res = await api('/api/queue/import', payload);
+    if (res.ok) {
+      playSfx('select');
+      showToast(`Imported queue (${res.added} added${res.skipped ? `, ${res.skipped} skipped` : ''}).`);
+    } else {
+      playSfx('error');
+      showToast(res.error || 'Import failed.');
+    }
+    if (res.state) renderState(res.state);
+  } catch (e) {
+    playSfx('error');
+    showToast('Invalid queue JSON file.');
+  }
+}
+
 function toggleLog() {
   playSfx('nav');
   logOpen = !logOpen;
@@ -10868,6 +11108,9 @@ def run_modern_desktop_app() -> int | None:
                 client_state["last_seen"] = time.monotonic()
                 self._send_json(engine.get_state_payload())
                 return
+            if path == "/api/queue/export":
+                self._send_json(engine.export_queue_payload())
+                return
             self.send_response(404)
             self.end_headers()
 
@@ -10917,6 +11160,19 @@ def run_modern_desktop_app() -> int | None:
             if path == "/api/queue/clear":
                 engine.clear_queue()
                 self._send_json(engine.get_state_payload())
+                return
+            if path == "/api/queue/retry-failed":
+                count = engine.retry_failed()
+                self._send_json({"ok": True, "count": count, "state": engine.get_state_payload()})
+                return
+            if path == "/api/queue/clear-done":
+                removed = engine.clear_completed()
+                self._send_json({"ok": True, "removed": removed, "state": engine.get_state_payload()})
+                return
+            if path == "/api/queue/import":
+                res = engine.import_queue_payload(body)
+                res["state"] = engine.get_state_payload()
+                self._send_json(res)
                 return
             if path == "/api/convert/start":
                 self._send_json(engine.start_batch())

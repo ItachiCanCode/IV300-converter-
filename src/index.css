@@ -2,32 +2,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Default Sony Crystal Black palette (solid, high-contrast surfaces — zero glass blur) */
-  --app-canvas: #000000;
-  --app-surface: #0A0C12;
-  --app-surface-raised: #111520;
-  --app-rail-bg: #080A0F;
-  --app-border: rgba(255, 255, 255, 0.16);
-  --app-text-primary: #F2F5F8;
-  --app-text-secondary: #9AA3AE;
-  --app-text-muted: #6C7684;
+  /* Apple SF Pro Typography Stack (native SF Pro on macOS/iOS, Plus Jakarta Sans fallback elsewhere) */
+  --font-apple-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Helvetica Neue", system-ui, sans-serif;
+  --font-apple-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", "Helvetica Neue", system-ui, sans-serif;
+
+  /* Permanent Apple Liquid Glass palette (frosted translucent surfaces over sapphire aurora) */
+  --app-canvas: #060916;
+  --app-surface: rgba(var(--glass-surface-rgb), var(--glass-opacity));
+  --app-surface-raised: rgba(var(--glass-surface-rgb), calc(min(0.95, var(--glass-opacity) + 0.12)));
+  --app-rail-bg: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.08)));
+  --app-border: rgba(255, 255, 255, var(--specular-rim-top));
+  --app-text-primary: #F5F5F7;
+  --app-text-secondary: rgba(245, 245, 247, 0.72);
+  --app-text-muted: rgba(245, 245, 247, 0.52);
   --app-warning-text: #FFB000;
 
   /* Dynamic runtime tokens mutated directly by sliders at 60-120fps */
-  --accent-color: #60A5FA;
-  --accent-rgb: 96, 165, 250;
+  --accent-color: #2997FF;
+  --accent-rgb: 41, 151, 255;
   --xmb-wave-intensity: 0.68;
-  --sony-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --sony-card-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.36);
 
   /* Exclusive Apple Liquid Glass tokens */
-  --glass-opacity: 0.45;
+  --glass-opacity: 0.42;
   --glass-surface-rgb: 18, 22, 34;
   --glass-blur: 24px;
   --glass-saturate: 180%;
   --glass-backdrop-filter: blur(24px) saturate(180%);
-  --specular-intensity: 0.75;
-  --specular-rim-top: 0.39;
-  --specular-rim-bottom: 0.12;
+  --specular-intensity: 0.82;
+  --specular-rim-top: 0.42;
+  --specular-rim-bottom: 0.14;
 
   /* Dark & Light customizer tokens */
   --dark-canvas-bg: #0B0D12;
@@ -43,21 +47,7 @@
 }
 
 /* ============================================================================
-   THEME 1: SONY (DEFAULT — SOLID SIGNATURE SURFACES + ANIMATED XMB WAVE)
-   ============================================================================ */
-:root[data-theme="sony"] {
-  --app-canvas: #000000;
-  --app-surface: #090B11;
-  --app-surface-raised: #111622;
-  --app-rail-bg: #07090E;
-  --app-border: rgba(255, 255, 255, 0.16);
-  --app-text-primary: #F2F5F8;
-  --app-text-secondary: #9AA3AE;
-  --app-text-muted: #6C7684;
-}
-
-/* ============================================================================
-   THEME 2: APPLE (EXCLUSIVE LIQUID GLASS + ANIMATED AURORA)
+   PERMANENT THEME: APPLE LIQUID GLASS
    ============================================================================ */
 :root[data-theme="apple"] {
   --app-canvas: #060916;
@@ -65,38 +55,9 @@
   --app-surface-raised: rgba(var(--glass-surface-rgb), calc(min(0.95, var(--glass-opacity) + 0.12)));
   --app-rail-bg: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.08)));
   --app-border: rgba(255, 255, 255, var(--specular-rim-top));
-  --app-text-primary: #F8FAFC;
-  --app-text-secondary: #CBD5E1;
-  --app-text-muted: #94A3B8;
-}
-
-/* ============================================================================
-   THEME 3: DARK (SOLID OBSIDIAN/OLED SURFACES + ANIMATED NEBULA)
-   ============================================================================ */
-:root[data-theme="dark"] {
-  --app-canvas: var(--dark-canvas-bg);
-  --app-surface: var(--dark-surface-bg);
-  --app-surface-raised: color-mix(in srgb, var(--dark-surface-bg) 82%, #ffffff 18%);
-  --app-rail-bg: var(--dark-canvas-bg);
-  --app-border: rgba(255, 255, 255, var(--dark-border-alpha));
-  --app-text-primary: #F1F5F9;
-  --app-text-secondary: #94A3B8;
-  --app-text-muted: #64748B;
-}
-
-/* ============================================================================
-   THEME 4: LIGHT (SOLID DAYLIGHT SURFACES + ANIMATED SUNLIT MESH)
-   ============================================================================ */
-:root[data-theme="light"] {
-  --app-canvas: var(--light-canvas-bg);
-  --app-surface: var(--light-surface-bg);
-  --app-surface-raised: #F1F5F9;
-  --app-rail-bg: var(--light-surface-bg);
-  --app-border: var(--light-border-color);
-  --app-text-primary: #0F172A;
-  --app-text-secondary: #475569;
-  --app-text-muted: #64748B;
-  --app-warning-text: #B45309;
+  --app-text-primary: #F5F5F7;
+  --app-text-secondary: rgba(245, 245, 247, 0.72);
+  --app-text-muted: rgba(245, 245, 247, 0.52);
 }
 
 @layer base {
@@ -107,15 +68,19 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+    font-family: var(--font-apple-text);
     font-weight: 400;
     background-color: var(--app-canvas);
     color: var(--app-text-primary);
-    transition: background-color 220ms ease, color 220ms ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', Consolas, ui-monospace, monospace;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
   }
 }
 
@@ -180,49 +145,55 @@
   );
   backdrop-filter: var(--glass-backdrop-filter);
   -webkit-backdrop-filter: var(--glass-backdrop-filter);
-  border: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
+  border: 1px solid rgba(255, 255, 255, calc(var(--specular-rim-top) * 0.72));
   border-right-color: rgba(255, 255, 255, var(--specular-rim-bottom));
   border-bottom-color: rgba(255, 255, 255, var(--specular-rim-bottom));
-  border-radius: 16px;
+  border-radius: 24px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, calc(0.45 * var(--specular-intensity))),
-    inset 1px 0 0 rgba(255, 255, 255, calc(0.26 * var(--specular-intensity))),
-    0 18px 42px rgba(0, 0, 0, 0.42);
+    inset 1px 0 0 rgba(255, 255, 255, calc(0.22 * var(--specular-intensity))),
+    0 24px 60px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme="apple"] .apple-glass-subtle {
+  background-color: rgba(var(--glass-surface-rgb), calc(max(0.22, var(--glass-opacity) - 0.08)));
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, calc(0.11 * var(--specular-intensity))) 0%,
+    rgba(var(--glass-surface-rgb), 0.05) 52%,
+    rgba(var(--glass-surface-rgb), 0.2) 100%
+  );
+  backdrop-filter: var(--glass-backdrop-filter);
+  -webkit-backdrop-filter: var(--glass-backdrop-filter);
+  border: 1px solid rgba(255, 255, 255, calc(var(--specular-rim-top) * 0.58));
+  border-right-color: rgba(255, 255, 255, var(--specular-rim-bottom));
+  border-bottom-color: rgba(255, 255, 255, var(--specular-rim-bottom));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.32 * var(--specular-intensity))),
+    0 12px 30px rgba(0, 0, 0, 0.22);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme="apple"] .sony-brushed-rail {
-  background: rgba(var(--glass-surface-rgb), calc(min(0.92, var(--glass-opacity) + 0.06)));
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 28, calc(min(0.86, var(--glass-opacity) + 0.16))) 0%,
+    rgba(var(--glass-surface-rgb), calc(min(0.82, var(--glass-opacity) + 0.08))) 100%
+  );
   backdrop-filter: var(--glass-backdrop-filter);
   -webkit-backdrop-filter: var(--glass-backdrop-filter);
-  border-bottom: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(0.35 * var(--specular-intensity)));
+  border-bottom: 1px solid rgba(255, 255, 255, calc(var(--specular-rim-top) * 0.38));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.22 * var(--specular-intensity))),
+    0 8px 28px rgba(2, 6, 23, 0.22);
 }
 
-/* Dark theme solid surface contrast */
-:root[data-theme="dark"] .sony-panel {
-  background: var(--dark-surface-bg);
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-
-/* Light theme crisp daylight solid cards */
-:root[data-theme="light"] .sony-panel {
-  background: var(--light-surface-bg);
-  border: 1px solid var(--light-border-color);
-  border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
-}
-
-:root[data-theme="light"] .sony-brushed-rail {
-  background: var(--light-surface-bg);
-  border-bottom: 1px solid var(--light-border-color);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
-}
 
 /* Low Performance Preset strips heavy drop shadows & backdrop blur across all themes */
 :root[data-perf="low"] .sony-panel,
 :root[data-perf="low"] .sony-brushed-rail,
 :root[data-perf="low"] .apple-glass-card,
+:root[data-perf="low"] .apple-glass-subtle,
 :root[data-perf="low"] .sony-btn-secondary {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -263,60 +234,58 @@
   background: linear-gradient(180deg, #FFFFFF 0%, #DCE3EC 100%);
 }
 
-:root[data-theme="light"] .sony-btn-primary {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
-  color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.25);
-}
-
-:root[data-theme="light"] .sony-btn-primary:hover {
-  background: var(--accent-color);
-  filter: brightness(0.92);
-}
-
-:root[data-theme="light"] .sony-vfd-window {
-  border-color: rgba(15, 23, 42, 0.28);
-  box-shadow:
-    0 6px 20px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 8px 18px rgba(0, 0, 0, 0.92);
-}
-
-:root[data-theme="light"] select option {
-  background-color: #FFFFFF;
-  color: #0F172A;
-}
-
-:root[data-theme="light"] input[type="range"].sony-slider {
-  background: rgba(15, 23, 42, 0.16);
-}
 
 :root[data-theme="apple"] .sony-btn-primary {
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.9) 100%);
+  border-radius: 9999px;
+  background: #F5F5F7;
+  border-color: rgba(255, 255, 255, 0.92);
   color: #05070B;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 #FFFFFF;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 200ms ease;
+}
+
+:root[data-theme="apple"] .sony-btn-primary:hover {
+  background: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 #FFFFFF;
+}
+
+:root[data-theme="apple"] .sony-btn-primary:active {
+  transform: scale(0.97);
 }
 
 /* Theme-adaptive secondary button */
 .sony-btn-secondary {
   background: var(--app-surface-raised);
   border: 1px solid var(--app-border);
-  border-radius: 6px;
+  border-radius: 9999px;
   color: var(--app-text-primary);
-  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
 .sony-btn-secondary:hover {
-  border-color: var(--accent-color);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 :root[data-theme="apple"] .sony-btn-secondary {
-  border-radius: 10px;
-  background: rgba(var(--glass-surface-rgb), calc(min(0.88, var(--glass-opacity) + 0.08)));
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: var(--glass-backdrop-filter);
   -webkit-backdrop-filter: var(--glass-backdrop-filter);
-  border: 1px solid rgba(255, 255, 255, var(--specular-rim-top));
+  border: 1px solid rgba(255, 255, 255, calc(var(--specular-rim-top) * 0.65));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme="apple"] .sony-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="apple"] .sony-btn-secondary:active {
+  transform: scale(0.97);
 }
 
 /* Theme-adaptive text utilities (avoids brittle !important inversions) */
@@ -439,24 +408,26 @@ input[type="range"].sony-slider::-moz-range-thumb {
   animation: ambientOrbFloatC calc(23s * var(--perf-anim-duration-scale)) ease-in-out infinite;
 }
 
-/* Athletic display font & outlined racing-editorial headline stroke */
+/* Apple SF Pro display font & refined keynote gradient ink */
 .font-display {
-  font-family: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--font-apple-display);
+  letter-spacing: -0.025em;
 }
 
 .hero-stroke-text {
+  background: linear-gradient(180deg, #9AD0FF 0%, #2997FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--accent-color);
-  paint-order: stroke fill;
 }
 
-:root[data-theme="light"] .hero-stroke-text {
-  -webkit-text-stroke: 1.6px var(--accent-color);
+.apple-headline-ink {
+  background: linear-gradient(180deg, #FFFFFF 0%, rgba(245, 245, 247, 0.78) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-:root[data-theme="light"] .hero-on-dark .hero-stroke-text {
-  -webkit-text-stroke: 1.6px #60A5FA;
-}
 
 /* Gentle static ambient classes (no distracting continuous drift or flashing) */
 .xmb-ribbon-flow,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 (Liquid Glass & Queue Upgrade) — 2026-12-21
+- **Unified Apple Liquid Glass UI:** Desktop Studio, Android (`versionCode 6`), and the website now default to frosted Liquid Glass (`#2997FF` accent, SF Pro font stack, crisp rim highlights).
+- **Smoother animations:** Tuned Apple deceleration easing (`cubic-bezier(0.22, 1, 0.36, 1)`) on tab switches, modals, queue rows, and buttons, plus click-to-open Live Preview modal on the website.
+- **New queue features (Desktop + Android):** Output size estimation (`Est. ~MB/GB`), **Retry Failed** / auto-retry on Start, **Clear Done** (long-press Clear on Android), and **JSON Queue Export / Import** on Desktop.
+- **Clean downloads:** Removed duplicate files and stale archives; verified 13 unique files in `public/downloads/` with fresh SHA-256 checksums.
+
 ## 2.3.0 (Studio Refresh) — 2026-12-20
 - **Redesigned Windows app:** Rebuilt `IV300Converter.pyw` into a calm sidebar studio (`Queue`, `Video`, `Audio`, `Subtitles`, `Output`), recessed progress strip, copyable console log, keyboard shortcuts (`1–5`, `Ctrl+O`, `Esc`), and 4 themes (`--legacy-tk` fallback included).
 - **Calm website:** Removed dizzying animations and updated the Desktop preview to match **Windows Studio v2.3**.

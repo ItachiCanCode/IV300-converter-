@@ -938,6 +938,58 @@ class TestRealFFmpegMatrices(unittest.TestCase):
             lib_dir = p / "IV300 Library"
             self.assertFalse(lib_dir.exists(), f"Expected created folders to be cleaned up, found {list(p.rglob('*'))}")
 
+    def test_v231_queue_helpers_and_size_estimator(self):
+        self.assertEqual(iv300.APP_VERSION, "2.3.1")
+        self.assertEqual(iv300.format_byte_size(512), "512 B")
+        self.assertEqual(iv300.format_byte_size(2048), "2 KB")
+        self.assertEqual(iv300.format_byte_size(1.5 * 1024 * 1024), "1.5 MB")
+        self.assertEqual(iv300.format_byte_size(2 * 1024 * 1024 * 1024), "2.00 GB")
+
+        info = iv300.MediaInfo(
+            path=Path("movie.mkv"), duration=600.0, video_codec="hevc",
+            width=3840, height=1600, fps=24.0, pix_fmt="yuv420p",
+            color_transfer="", color_primaries="", color_space="", bit_depth=8, is_hdr=False,
+        )
+        s_low = iv300.ConversionSettings(quality=16, audio_format="Dolby Digital")
+        s_high = iv300.ConversionSettings(quality=26, audio_format="Dolby Digital")
+        s_dts = iv300.ConversionSettings(quality=20, audio_format="DTS", audio_bitrate="Maximum")
+        self.assertGreater(iv300.estimate_output_size_bytes(info, s_low), iv300.estimate_output_size_bytes(info, s_high))
+        self.assertGreater(iv300.estimate_output_size_bytes(info, s_dts), iv300.estimate_output_size_bytes(info, s_high))
+        self.assertEqual(iv300.estimate_output_size_bytes(None, s_low), 0)
+
+        with tempfile.TemporaryDirectory() as d:
+            f1 = Path(d) / "a.mkv"
+            f2 = Path(d) / "b.mkv"
+            f3 = Path(d) / "c.mkv"
+            for f in (f1, f2, f3):
+                f.write_bytes(b"test")
+
+            eng = iv300.IV300DesktopEngine()
+            eng.items = [
+                iv300.QueueItem(path=f1, status="Done", progress=100.0),
+                iv300.QueueItem(path=f2, status="Error", error="codec fail"),
+                iv300.QueueItem(path=f3, status="Stopped"),
+            ]
+            eng.selected_index = 0
+
+            self.assertEqual(eng.retry_failed(), 2)
+            self.assertEqual(eng.items[0].status, "Done")
+            self.assertEqual(eng.items[1].status, "Queued")
+            self.assertEqual(eng.items[2].status, "Queued")
+
+            self.assertEqual(eng.clear_completed(), 1)
+            self.assertEqual(len(eng.items), 2)
+
+            exported = eng.export_queue_payload()
+            self.assertEqual(exported["appVersion"], "2.3.1")
+            self.assertEqual(len(exported["items"]), 2)
+
+            eng.clear_queue()
+            self.assertEqual(len(eng.items), 0)
+            res = eng.import_queue_payload(exported)
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["added"], 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
