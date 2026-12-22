@@ -71,7 +71,6 @@
              Title="IV300 Converter (Required)"
              Description="Native Rust video converter, icon, and legal documents."
              Level="1"
-             Absent="disallow"
              ConfigurableDirectory="INSTALLFOLDER">
       <ComponentGroupRef Id="ProductComponents" />
       <Feature Id="StartMenuFeature"
