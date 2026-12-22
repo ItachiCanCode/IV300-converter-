@@ -51,7 +51,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
     badge: 'SOURCE · v2.3.1',
     download: {
-      label: 'Download Android Source (600 KB)',
+      label: 'Download Android Source (537 KB)',
       href: './downloads/IV300-Android-v2.3.zip',
       filename: 'IV300-Android-v2.3.zip',
       secondaryLabel: 'Build APK on GitHub Actions',
@@ -125,7 +125,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
     badge: 'RUST · BREW',
     download: {
-      label: 'Download Rust ZIP (193 KB)',
+      label: 'Download Rust ZIP (197 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -159,7 +159,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
     badge: 'RUST · APT',
     download: {
-      label: 'Download Rust ZIP (193 KB)',
+      label: 'Download Rust ZIP (197 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

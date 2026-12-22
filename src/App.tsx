@@ -115,7 +115,7 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Android-v2.3.zip',
         label: 'v2.3.1 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.3.zip',
-        meta: '600 KB · Camcorder icon · Original chimes · Direct launch',
+        meta: '537 KB · Camcorder icon · Original chimes · Direct launch',
         badge: 'LATEST',
       },
       {
@@ -161,7 +161,7 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter.zip',
         label: 'Cross-Platform Source ZIP (Cargo)',
         href: './downloads/IV300-Converter.zip',
-        meta: '193 KB · Native Rust egui · Zero .bat builders',
+        meta: '197 KB · Native Rust egui · Zero .bat builders',
         badge: 'SOURCE',
       },
       {
@@ -1242,7 +1242,7 @@ export default function App() {
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.1em] uppercase whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" />
-                      Android Source (600 KB)
+                      Android Source (537 KB)
                     </a>
                     <button
                       type="button"
