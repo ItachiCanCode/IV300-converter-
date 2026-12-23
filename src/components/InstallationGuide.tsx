@@ -76,6 +76,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Launches straight into the converter. Grant media/notification permissions once and queue any movie.',
       },
     ],
+    note: 'v2.4.0 uses the unified camcorder icon and original synthesized chimes with zero legacy binaries.',
   },
   {
     id: 'windows',

@@ -43,7 +43,7 @@ object ConversionSessionStore {
     private val _vfd = MutableStateFlow(VfdUiState())
     val vfd: StateFlow<VfdUiState> = _vfd.asStateFlow()
 
-    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.3.1 Universal ready"))
+    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.4.0 Universal ready"))
     val logs: StateFlow<List<String>> = _logs.asStateFlow()
 
     private val _lastEvent = MutableStateFlow<Ps5SfxEvent?>(null)
