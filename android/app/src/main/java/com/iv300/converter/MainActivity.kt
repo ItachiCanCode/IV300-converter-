@@ -261,30 +261,33 @@ class MainActivity : AppCompatActivity() {
      */
     private fun hydrateAsyncStartup() {
         lifecycleScope.launch {
-            val persisted = prefsRepo.readSnapshot()
-            currentGoogleProfile = persisted.googleProfile
-
-            isHydratingConfig = true
-            sfx.setEnabled(persisted.config.ps5SfxEnabled, playChime = false)
-            ConversionSessionStore.updateConfig { persisted.config }
-            isHydratingConfig = false
+            val persisted = runCatching { prefsRepo.readSnapshot() }.getOrNull()
+            if (persisted != null) {
+                currentGoogleProfile = persisted.googleProfile
+                isHydratingConfig = true
+                sfx.setEnabled(persisted.config.ps5SfxEnabled, playChime = false)
+                ConversionSessionStore.updateConfig { persisted.config }
+                isHydratingConfig = false
+            }
 
             // Launch straight into the main converter; ask for runtime permissions once
             requestStartupPermissionsIfNeeded()
 
             // Detect device RAM, CPU, Storage, GPU/SoC on Dispatchers.Default (zero UI lag)
-            val report = HardwareOptimizer.detectHardware(applicationContext, activeDisplayHz)
-            cachedHardwareReport = report
-            val recommendedPreset = HardwareOptimizer.recommendPerformancePreset(report)
-            val curCfg = ConversionSessionStore.config.value
-            if (!curCfg.performancePresetManual && curCfg.performancePreset != recommendedPreset) {
-                updateAndPersistConfig { it.copy(performancePreset = recommendedPreset) }
+            runCatching {
+                val report = HardwareOptimizer.detectHardware(applicationContext, activeDisplayHz)
+                cachedHardwareReport = report
+                val recommendedPreset = HardwareOptimizer.recommendPerformancePreset(report)
+                val curCfg = ConversionSessionStore.config.value
+                if (!curCfg.performancePresetManual && curCfg.performancePreset != recommendedPreset) {
+                    updateAndPersistConfig { it.copy(performancePreset = recommendedPreset) }
+                }
+                ConversionSessionStore.appendLog(
+                    "[DEVICE] ${report.deviceName} · ${report.socName} · ${report.cpuCores}c · " +
+                        "${report.totalRamMb / 1024}GB RAM · ${report.availableStorageGb}GB free · " +
+                        "${activeDisplayHz.toInt()}Hz · Recommended: ${recommendedPreset.label}"
+                )
             }
-            ConversionSessionStore.appendLog(
-                "[DEVICE] ${report.deviceName} · ${report.socName} · ${report.cpuCores}c · " +
-                    "${report.totalRamMb / 1024}GB RAM · ${report.availableStorageGb}GB free · " +
-                    "${activeDisplayHz.toInt()}Hz · Recommended: ${recommendedPreset.label}"
-            )
         }
     }
 
@@ -299,31 +302,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun enable120HzRefreshRate(lockMax: Boolean) {
-        val displayObj: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            display ?: windowManager.defaultDisplay
-        } else {
-            @Suppress("DEPRECATION")
-            windowManager.defaultDisplay
-        }
-        val modes = displayObj?.supportedModes ?: return
-        val curW = displayObj.mode.physicalWidth
-        val curH = displayObj.mode.physicalHeight
+        runCatching {
+            val displayObj: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display ?: @Suppress("DEPRECATION") windowManager.defaultDisplay
+            } else {
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay
+            }
+            val modes = displayObj?.supportedModes ?: return
+            val curMode = displayObj.mode ?: return
+            val curW = curMode.physicalWidth
+            val curH = curMode.physicalHeight
 
-        val bestMode = if (lockMax) {
-            modes.filter { it.physicalWidth == curW && it.physicalHeight == curH }
-                .maxByOrNull { it.refreshRate }
-                ?: modes.maxByOrNull { it.refreshRate }
-        } else {
-            modes.firstOrNull { it.physicalWidth == curW && it.physicalHeight == curH && it.refreshRate <= 65f }
-        }
+            val bestMode = if (lockMax) {
+                modes.filter { it.physicalWidth == curW && it.physicalHeight == curH }
+                    .maxByOrNull { it.refreshRate }
+                    ?: modes.maxByOrNull { it.refreshRate }
+            } else {
+                modes.firstOrNull { it.physicalWidth == curW && it.physicalHeight == curH && it.refreshRate <= 65f }
+            }
 
-        val attrs = window.attributes
-        if (bestMode != null) {
-            attrs.preferredDisplayModeId = bestMode.modeId
-            attrs.preferredRefreshRate = bestMode.refreshRate
-            activeDisplayHz = bestMode.refreshRate
+            val attrs = window.attributes
+            if (bestMode != null) {
+                attrs.preferredDisplayModeId = bestMode.modeId
+                attrs.preferredRefreshRate = bestMode.refreshRate
+                activeDisplayHz = bestMode.refreshRate
+            }
+            window.attributes = attrs
         }
-        window.attributes = attrs
     }
 
     private fun setupQueueRecycler() {
@@ -1769,9 +1775,9 @@ class MainActivity : AppCompatActivity() {
             sp.edit().putBoolean("perms_prompted_once", true).apply()
             return
         }
-        if (!isFinishing && !isDestroyed) {
+        if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
             sp.edit().putBoolean("perms_prompted_once", true).apply()
-            startupPermsLauncher.launch(missing.toTypedArray())
+            runCatching { startupPermsLauncher.launch(missing.toTypedArray()) }
         }
     }
 

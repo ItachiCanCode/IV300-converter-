@@ -34,7 +34,9 @@ class GoogleAccountSyncManager(
     private val context: Context,
     private val repo: AppPreferencesRepository
 ) {
-    private val credentialManager = CredentialManager.create(context)
+    private val credentialManager: CredentialManager? by lazy {
+        runCatching { CredentialManager.create(context.applicationContext) }.getOrNull()
+    }
 
     fun isWebClientIdConfigured(): Boolean {
         return context.getString(R.string.google_web_client_id).isNotBlank()
@@ -72,7 +74,9 @@ class GoogleAccountSyncManager(
                 .addCredentialOption(googleIdOption)
                 .build()
 
-            val response = credentialManager.getCredential(
+            val mgr = credentialManager
+                ?: return GoogleSyncResult.Error("Google Play Services Credential Manager is unavailable on this device.")
+            val response = mgr.getCredential(
                 request = request,
                 context = activity
             )
@@ -127,7 +131,7 @@ class GoogleAccountSyncManager(
 
     suspend fun signOut() {
         runCatching {
-            credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            credentialManager?.clearCredentialState(ClearCredentialStateRequest())
         }
         repo.clearGoogleProfile()
     }

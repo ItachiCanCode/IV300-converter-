@@ -109,20 +109,38 @@ const RELEASES_V24_URL =
 
 const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Latest Clean Android (v2.4.0)',
+    heading: 'Android v2.4.0 (APK & AAB)',
+    items: [
+      {
+        name: 'IV300-Converter-v2.4.0-universal.apk',
+        label: 'Universal APK (v2.4.0 Releases)',
+        href: RELEASES_V24_URL,
+        meta: 'ARM64 / ARMv7 / x86 · Android 7–17 · GitHub Releases',
+        badge: 'APK',
+      },
+      {
+        name: 'IV300-Converter-v2.4.0-playstore.aab',
+        label: 'App Bundle (.aab · v2.4.0)',
+        href: RELEASES_V24_URL,
+        meta: 'Play Store bundle · GitHub Releases',
+      },
+    ],
+  },
+  {
+    heading: 'Source & Cloud Build',
     items: [
       {
         name: 'IV300-Android-v2.4.0.zip',
         label: 'v2.4.0 Source ZIP (Android Studio)',
         href: './downloads/IV300-Android-v2.4.0.zip',
         meta: '537 KB · Camcorder icon · Original chimes · Direct launch',
-        badge: 'LATEST',
+        badge: 'SOURCE',
       },
       {
         name: 'GitHub Actions APK / AAB',
-        label: 'Build v2.4.0 APK & AAB on GitHub Actions',
+        label: 'Build fresh v2.4.0 APK on Actions',
         href: ACTIONS_RELEASES_URL,
-        meta: 'Free cloud build · Android v2.4.0 artifacts',
+        meta: 'Free cloud build · Compiles latest Android v2.4.0',
       },
     ],
   },
@@ -1226,7 +1244,7 @@ export default function App() {
                         className="sony-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                        Windows v2.4.0 (Installer &amp; Standalone)
+                        Android v2.4.0 APK (Releases)
                       </a>
                     </span>
                     <a

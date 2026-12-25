@@ -49,21 +49,21 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Phones, tablets, foldables & Chromebooks',
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
-    badge: 'SOURCE · v2.4.0',
+    badge: 'v2.4.0 · APK',
     download: {
-      label: 'Download Android Source (537 KB)',
-      href: './downloads/IV300-Android-v2.4.0.zip',
-      filename: 'IV300-Android-v2.4.0.zip',
-      secondaryLabel: 'Build APK on GitHub Actions',
-      secondaryHref: ACTIONS_URL,
-      secondaryFilename: '',
-      secondaryExternal: true,
+      label: 'Get v2.4.0 APK (Releases)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0',
+      filename: '',
+      external: true,
+      secondaryLabel: 'Android Source (537 KB)',
+      secondaryHref: './downloads/IV300-Android-v2.4.0.zip',
+      secondaryFilename: 'IV300-Android-v2.4.0.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Download clean source or build on Actions',
-        detail: 'Grab the clean v2.4.0 source ZIP (camcorder icon + original chimes) or run the GitHub Actions workflow to build an APK.',
+        title: 'Download the v2.4.0 APK',
+        detail: 'Grab the universal v2.4.0 APK from GitHub Releases (built by Actions), or download the clean source ZIP for Android Studio.',
       },
       {
         num: '02',
@@ -727,7 +727,7 @@ export function InstallationGuide({
                   {active.download.label}
                 </a>
               </span>
-              {active.download.secondaryHref && active.download.secondaryFilename && (
+              {active.download.secondaryHref && active.download.secondaryLabel && (
                 <a
                   href={active.download.secondaryHref}
                   download={

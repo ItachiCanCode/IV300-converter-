@@ -9,9 +9,14 @@
 -keep class com.iv300.converter.ui.** { *; }
 
 # Keep MediaCodec / EGL pipeline, WorkManager workers, ForegroundService & models intact
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keep class com.iv300.converter.engine.** { *; }
 -keep class com.iv300.converter.service.** { *; }
 -keep class com.iv300.converter.model.** { *; }
+-keep class com.iv300.converter.data.** { *; }
+-keep class com.iv300.converter.hardware.** { *; }
+-keep class com.iv300.converter.auth.** { *; }
+-keep class com.iv300.converter.audio.** { *; }
 
 # Keep WorkManager worker constructors
 -keep class * extends androidx.work.ListenableWorker {

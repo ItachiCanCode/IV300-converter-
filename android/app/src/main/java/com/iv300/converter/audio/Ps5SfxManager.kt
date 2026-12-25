@@ -37,35 +37,40 @@ class Ps5SfxManager(
             prefs.edit().putBoolean(PREF_KEY, value).apply()
         }
 
-    private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(6)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-        )
-        .build()
+    private val soundPool: SoundPool? = runCatching {
+        SoundPool.Builder()
+            .setMaxStreams(6)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .build()
+    }.getOrNull()
 
     init {
         val appCtx = context.applicationContext
-        soundPool.setOnLoadCompleteListener { _, sampleId, status ->
-            if (released.get()) return@setOnLoadCompleteListener
-            if (status == 0) {
-                loadedIds[sampleId] = true
-                if (playStartupOnLoad &&
-                    sampleId == soundIds[Ps5SfxEvent.STARTUP] &&
-                    enabled &&
-                    startupPlayed.compareAndSet(false, true)
-                ) {
-                    val v = Ps5SfxEvent.STARTUP.volume
-                    runCatching { soundPool.play(sampleId, v, v, 1, 0, 1.0f) }
+        val pool = soundPool
+        if (pool != null) {
+            pool.setOnLoadCompleteListener { _, sampleId, status ->
+                if (released.get()) return@setOnLoadCompleteListener
+                if (status == 0) {
+                    loadedIds[sampleId] = true
+                    if (playStartupOnLoad &&
+                        sampleId == soundIds[Ps5SfxEvent.STARTUP] &&
+                        enabled &&
+                        startupPlayed.compareAndSet(false, true)
+                    ) {
+                        val v = Ps5SfxEvent.STARTUP.volume
+                        runCatching { pool.play(sampleId, v, v, 1, 0, 1.0f) }
+                    }
                 }
             }
-        }
-        for (ev in Ps5SfxEvent.entries) {
-            val id = soundPool.load(appCtx, ev.rawResId, 1)
-            soundIds[ev] = id
+            for (ev in Ps5SfxEvent.entries) {
+                runCatching { pool.load(appCtx, ev.rawResId, 1) }
+                    .onSuccess { id -> soundIds[ev] = id }
+            }
         }
     }
 
@@ -87,12 +92,12 @@ class Ps5SfxManager(
         val sid = soundIds[event] ?: return
         if (loadedIds[sid] != true) return
         val v = max(0.05f, event.volume)
-        runCatching { soundPool.play(sid, v, v, 1, 0, 1.0f) }
+        runCatching { soundPool?.play(sid, v, v, 1, 0, 1.0f) }
     }
 
     fun release() {
         if (released.compareAndSet(false, true)) {
-            runCatching { soundPool.release() }
+            runCatching { soundPool?.release() }
         }
     }
 

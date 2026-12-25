@@ -137,12 +137,16 @@ class CrystalBackdropView @JvmOverloads constructor(
         lightAccentIndex = cfg.lightAccentIndex
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (themeMode == AppThemeMode.APPLE && performancePreset != PerformancePreset.LOW) {
-                val scale = if (performancePreset == PerformancePreset.MEDIUM) 0.6f else 1.0f
-                val blurPx = (appleBlurRadius * density * scale).coerceIn(4f, 64f)
-                setRenderEffect(RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP))
-            } else {
-                setRenderEffect(null)
+            runCatching {
+                if (themeMode == AppThemeMode.APPLE && performancePreset != PerformancePreset.LOW) {
+                    val scale = if (performancePreset == PerformancePreset.MEDIUM) 0.6f else 1.0f
+                    val blurPx = (appleBlurRadius * density * scale).coerceIn(4f, 64f)
+                    setRenderEffect(RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP))
+                } else {
+                    setRenderEffect(null)
+                }
+            }.onFailure {
+                runCatching { setRenderEffect(null) }
             }
         }
 

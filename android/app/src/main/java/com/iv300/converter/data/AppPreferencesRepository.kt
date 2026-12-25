@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
-import java.io.IOException
+import kotlinx.coroutines.CancellationException
 
 private val Context.iv300DataStore: DataStore<Preferences> by preferencesDataStore(name = "iv300_datastore")
 
@@ -43,7 +43,8 @@ class AppPreferencesRepository(context: Context) {
 
     val stateFlow: Flow<AppPersistedState> = store.data
         .catch { ex ->
-            if (ex is IOException) emit(emptyPreferences()) else throw ex
+            if (ex is CancellationException) throw ex
+            if (ex is Exception) emit(emptyPreferences()) else throw ex
         }
         .map { prefs ->
         val config = ConversionConfig(
@@ -204,7 +205,8 @@ class AppPreferencesRepository(context: Context) {
 
     suspend fun restoreLatestBackup(): ConversionConfig? {
         val raw = store.data.catch { ex ->
-            if (ex is IOException) emit(emptyPreferences()) else throw ex
+            if (ex is CancellationException) throw ex
+            if (ex is Exception) emit(emptyPreferences()) else throw ex
         }.first()[KEY_SYNC_BACKUP_JSON] ?: return null
         return importBackupJson(raw)
     }
