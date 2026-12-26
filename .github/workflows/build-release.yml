@@ -212,7 +212,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
           name: "IV300 Converter ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}"
