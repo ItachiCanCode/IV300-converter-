@@ -21,8 +21,8 @@ pub fn load_app_icon_rgba() -> Option<(Vec<u8>, u32, u32)> {
 
 fn main() -> eframe::Result<()> {
     let mut viewport = egui::ViewportBuilder::default()
-        .with_inner_size([1160.0, 760.0])
-        .with_min_inner_size([860.0, 580.0])
+        .with_inner_size([1020.0, 820.0])
+        .with_min_inner_size([680.0, 580.0])
         .with_title(format!("{} v{} — HT-IV300 Converter", APP_NAME, APP_VERSION))
         .with_drag_and_drop(true);
 

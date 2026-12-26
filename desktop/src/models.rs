@@ -57,7 +57,7 @@ impl StudioTab {
         match self {
             Self::Queue => "Queue",
             Self::Video => "Video",
-            Self::Performance => "PC Perf",
+            Self::Performance => "Pipeline",
             Self::Audio => "Audio",
             Self::Subtitles => "Subtitles",
             Self::Output => "Output",
@@ -68,7 +68,7 @@ impl StudioTab {
         match self {
             Self::Queue => "Conversion Queue",
             Self::Video => "Video Encoding",
-            Self::Performance => "Desktop CPU & GPU Performance",
+            Self::Performance => "Pipeline & PC Performance",
             Self::Audio => "Audio & Surround",
             Self::Subtitles => "Subtitles",
             Self::Output => "Output & Library",
@@ -79,7 +79,7 @@ impl StudioTab {
         match self {
             Self::Queue => "Add movies or folders to convert for HT-IV300 USB playback.",
             Self::Video => "H.264 High@L4.1 encoding tuned for smooth hardware playback.",
-            Self::Performance => "Tune desktop GPU backend, CPU thread cap, hardware decode, and priority.",
+            Self::Performance => "Ordered FFmpeg fallback chain, GPU backend, threads & tray.",
             Self::Audio => "Surround 5.1 AC-3, E-AC-3, and DTS output with stereo upmix.",
             Self::Subtitles => "Soft-mux embedded and sidecar subtitles or burn in a track.",
             Self::Output => "Choose destination folders and media library naming.",

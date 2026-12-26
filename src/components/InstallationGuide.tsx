@@ -10,8 +10,6 @@ import {
 
 export type GuidePlatformId = 'android' | 'windows' | 'macos' | 'linux';
 
-const ACTIONS_URL = 'https://github.com/ItachiCanCode/IV300-converter-/actions';
-
 interface InstallStep {
   num: string;
   title: string;
@@ -51,19 +49,20 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
     badge: 'v2.5.0 · APK',
     download: {
-      label: 'Get v2.5.0 APK (Releases)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0',
-      filename: '',
-      external: true,
-      secondaryLabel: 'Android Source (547 KB)',
-      secondaryHref: './downloads/IV300-Android-v2.5.0.zip',
-      secondaryFilename: 'IV300-Android-v2.5.0.zip',
+      label: 'Download Android v2.5.0 (547 KB)',
+      href: './downloads/IV300-Android-v2.5.0.zip',
+      filename: 'IV300-Android-v2.5.0.zip',
+      secondaryLabel: 'Direct APK (.apk)',
+      secondaryHref:
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal.apk',
+      secondaryFilename: 'IV300-Converter-v2.5.0-universal.apk',
+      secondaryExternal: false,
     },
     steps: [
       {
         num: '01',
-        title: 'Download the v2.5.0 APK',
-        detail: 'Grab the universal v2.5.0 APK from GitHub Releases (built by Actions), or download the clean source ZIP for Android Studio.',
+        title: 'Download Android v2.5.0',
+        detail: 'Click Download to grab the verified v2.5.0 package immediately, or use Direct APK once the v2.5.0 release build finishes on Actions.',
       },
       {
         num: '02',
@@ -87,14 +86,14 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust egui Studio app with full Android parity, queue search/filter & context menus.',
     badge: 'v2.5.0 · WIN',
     download: {
-      label: 'Get v2.5.0 Installer & Standalone',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0',
-      filename: '',
-      external: true,
-      secondaryLabel: 'Build v2.5.0 on GitHub Actions',
-      secondaryHref: ACTIONS_URL,
-      secondaryFilename: '',
-      secondaryExternal: true,
+      label: 'Download Desktop v2.5.0 (208 KB)',
+      href: './downloads/IV300-Converter.zip',
+      filename: 'IV300-Converter.zip',
+      secondaryLabel: 'Direct Setup (.exe)',
+      secondaryHref:
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-win-x64-Setup.exe',
+      secondaryFilename: 'IV300-Converter-v2.5.0-win-x64-Setup.exe',
+      secondaryExternal: false,
     },
     steps: [
       {
@@ -125,7 +124,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
     badge: 'RUST · BREW',
     download: {
-      label: 'Download Rust ZIP (201 KB)',
+      label: 'Download Rust ZIP (208 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -159,7 +158,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
     badge: 'RUST · APT',
     download: {
-      label: 'Download Rust ZIP (201 KB)',
+      label: 'Download Rust ZIP (208 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -583,7 +582,7 @@ export function InstallationGuide({
     filename: string,
     external?: boolean
   ) => {
-    if (external) {
+    if (external || href.startsWith('https://')) {
       void playPs5Sound('select');
       return;
     }

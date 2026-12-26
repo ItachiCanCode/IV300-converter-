@@ -5,24 +5,8 @@
       "bytes": 560350
     },
     "IV300-Converter.zip": {
-      "sha256": "658bf3d6e65db3d3e61c6b8cfbf3735325742cad8d9074f935a48d98a696370e",
-      "bytes": 206207
-    },
-    "LICENSE": {
-      "sha256": "8a5bd953b85c11f9b4b54d4395b5204035be3aa7e57310d63ae88f0a966c5b20",
-      "bytes": 1428
-    },
-    "PRIVACY.md": {
-      "sha256": "c967d6b297d6dffde5631e80f366bd8b19c458158ff2ba551433666781ce58dc",
-      "bytes": 1636
-    },
-    "README.md": {
-      "sha256": "74d264f15eea5bf0ca9b99dde8520f862a744499a0a410595e9bddb8bfa7977a",
-      "bytes": 3567
-    },
-    "TERMS.md": {
-      "sha256": "3e1d82cc697f26d376ca0cd09b06bd3d1694e9a360501fe5c16249545c8dec43",
-      "bytes": 1259
+      "sha256": "1b84261b525650484f38ccc43ad7cd72c41d716ebc9f5a424d9df02d0923476f",
+      "bytes": 212643
     }
   }
 }
