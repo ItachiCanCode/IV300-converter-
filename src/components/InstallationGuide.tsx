@@ -49,21 +49,21 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Phones, tablets, foldables & Chromebooks',
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
-    badge: 'v2.4.0 · APK',
+    badge: 'v2.5.0 · APK',
     download: {
-      label: 'Get v2.4.0 APK (Releases)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0',
+      label: 'Get v2.5.0 APK (Releases)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0',
       filename: '',
       external: true,
-      secondaryLabel: 'Android Source (537 KB)',
-      secondaryHref: './downloads/IV300-Android-v2.4.0.zip',
-      secondaryFilename: 'IV300-Android-v2.4.0.zip',
+      secondaryLabel: 'Android Source (547 KB)',
+      secondaryHref: './downloads/IV300-Android-v2.5.0.zip',
+      secondaryFilename: 'IV300-Android-v2.5.0.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Download the v2.4.0 APK',
-        detail: 'Grab the universal v2.4.0 APK from GitHub Releases (built by Actions), or download the clean source ZIP for Android Studio.',
+        title: 'Download the v2.5.0 APK',
+        detail: 'Grab the universal v2.5.0 APK from GitHub Releases (built by Actions), or download the clean source ZIP for Android Studio.',
       },
       {
         num: '02',
@@ -73,10 +73,10 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '03',
         title: 'Grant permissions & convert',
-        detail: 'Launches straight into the converter. Grant media/notification permissions once and queue any movie.',
+        detail: 'Share videos straight from any app, use launcher shortcuts, and check for future updates in Settings.',
       },
     ],
-    note: 'v2.4.0 uses the unified camcorder icon and original synthesized chimes with zero legacy binaries.',
+    note: 'v2.5.0 adds in-app GitHub Releases updates, Home-Theater Audio DSP, reduced-motion support, and share-sheet video import.',
   },
   {
     id: 'windows',
@@ -84,14 +84,14 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Windows',
     subtitle: 'Desktops & laptops (x64, ARM64 & 32-bit)',
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
-    caption: 'Native Rust egui Studio app (zero HTML/WebView) with NVENC, QSV, AMF & CPU fallback.',
-    badge: 'v2.4.0 · WIN',
+    caption: 'Native Rust egui Studio app with full Android parity, queue search/filter & context menus.',
+    badge: 'v2.5.0 · WIN',
     download: {
-      label: 'Get v2.4.0 Installer & Standalone',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0',
+      label: 'Get v2.5.0 Installer & Standalone',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0',
       filename: '',
       external: true,
-      secondaryLabel: 'Build v2.4.0 on GitHub Actions',
+      secondaryLabel: 'Build v2.5.0 on GitHub Actions',
       secondaryHref: ACTIONS_URL,
       secondaryFilename: '',
       secondaryExternal: true,
@@ -111,10 +111,10 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '03',
         title: 'Launch & convert',
-        detail: 'Open IV300 Converter, drag in any H.265/HEVC video, and press Start.',
+        detail: 'Open IV300 Converter, drag in any H.265/HEVC video, filter your queue, and press Start.',
       },
     ],
-    note: 'Shortcuts: 1–6 switch tabs (PC Perf on 3), Ctrl+O adds files, and Esc closes dialogs. v2.4.0 ships only Installer (Setup.exe / .msi) and Standalone.exe — no .bat builders.',
+    note: 'Shortcuts: 1–6 switch tabs (paused while typing), Ctrl+K opens Command Palette, Ctrl+O adds files, and Esc closes dialogs. Existing users can check for updates in Settings → Updates & Version.',
   },
   {
     id: 'macos',
@@ -125,7 +125,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
     badge: 'RUST · BREW',
     download: {
-      label: 'Download Rust ZIP (197 KB)',
+      label: 'Download Rust ZIP (201 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -159,7 +159,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
     badge: 'RUST · APT',
     download: {
-      label: 'Download Rust ZIP (197 KB)',
+      label: 'Download Rust ZIP (201 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -595,7 +595,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Select your platform for native Rust desktop v2.4 source, Android downloads, and setup steps."
+        subtitle="Select your platform for native Rust desktop v2.5.0 source, Android downloads, and setup steps."
         right={
           githubUrl ? (
             <a

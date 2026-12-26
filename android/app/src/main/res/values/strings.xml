@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IV300 Converter</string>
-    <string name="subtitle_brand">HT-IV300 · ANDROID V2.4.0</string>
+    <string name="subtitle_brand">HT-IV300 · ANDROID V2.5.0</string>
     <string name="channel_name">IV300 Media Conversion</string>
+    <string name="shortcut_convert_short">Convert</string>
+    <string name="shortcut_convert_long">Open IV300 Converter</string>
+    <string name="shortcut_settings_short">Settings</string>
+    <string name="shortcut_settings_long">Settings &amp; Updates</string>
 </resources>

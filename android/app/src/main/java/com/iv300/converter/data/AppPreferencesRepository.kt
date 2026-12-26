@@ -12,8 +12,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.iv300.converter.model.AppThemeMode
 import com.iv300.converter.model.AudioBitrateTier
+import com.iv300.converter.model.AudioChannelMode
 import com.iv300.converter.model.AudioMode
 import com.iv300.converter.model.ConversionConfig
+import com.iv300.converter.model.DialogueBoostMode
 import com.iv300.converter.model.EncoderMode
 import com.iv300.converter.model.GoogleAccountProfile
 import com.iv300.converter.model.PerformancePreset
@@ -57,6 +59,13 @@ class AppPreferencesRepository(context: Context) {
             audioMode = enumOrDefault(prefs[KEY_AUDIO_MODE], AudioMode.AUTO_COMPATIBLE),
             audioBitrate = enumOrDefault(prefs[KEY_AUDIO_BITRATE], AudioBitrateTier.STANDARD),
             downmixStereo = prefs[KEY_DOWNMIX_STEREO] ?: false,
+            audioChannelMode = enumOrDefault(
+                prefs[KEY_AUDIO_CH_MODE],
+                if (prefs[KEY_DOWNMIX_STEREO] == true) AudioChannelMode.DOWNMIX_2_0 else AudioChannelMode.AUTO
+            ),
+            dialogueBoost = enumOrDefault(prefs[KEY_DIALOGUE_BOOST], DialogueBoostMode.OFF),
+            nightModeDrc = prefs[KEY_NIGHT_MODE_DRC] ?: false,
+            bassBoost = prefs[KEY_BASS_BOOST] ?: false,
             subtitleMode = enumOrDefault(prefs[KEY_SUBTITLE_MODE], SubtitleMode.KEEP_EXTERNAL),
             plexLayout = prefs[KEY_PLEX_LAYOUT] ?: true,
             outputTreeUri = prefs[KEY_OUTPUT_URI]?.ifBlank { null },
@@ -82,7 +91,8 @@ class AppPreferencesRepository(context: Context) {
             darkAccentIndex = (prefs[KEY_DARK_ACCENT] ?: 0).coerceIn(0, 3),
             lightWarmth = (prefs[KEY_LIGHT_WARMTH] ?: 30).coerceIn(0, 100),
             lightHighBorder = prefs[KEY_LIGHT_HIGH_BORDER] ?: false,
-            lightAccentIndex = (prefs[KEY_LIGHT_ACCENT] ?: 0).coerceIn(0, 3)
+            lightAccentIndex = (prefs[KEY_LIGHT_ACCENT] ?: 0).coerceIn(0, 3),
+            autoCheckUpdates = prefs[KEY_AUTO_CHECK_UPDATES] ?: false
         )
 
         val profile = GoogleAccountProfile(
@@ -119,7 +129,11 @@ class AppPreferencesRepository(context: Context) {
             prefs[KEY_FORCE_SDR] = config.force8BitSdr
             prefs[KEY_AUDIO_MODE] = config.audioMode.name
             prefs[KEY_AUDIO_BITRATE] = config.audioBitrate.name
-            prefs[KEY_DOWNMIX_STEREO] = config.downmixStereo
+            prefs[KEY_DOWNMIX_STEREO] = config.downmixStereo || config.audioChannelMode == AudioChannelMode.DOWNMIX_2_0
+            prefs[KEY_AUDIO_CH_MODE] = config.audioChannelMode.name
+            prefs[KEY_DIALOGUE_BOOST] = config.dialogueBoost.name
+            prefs[KEY_NIGHT_MODE_DRC] = config.nightModeDrc
+            prefs[KEY_BASS_BOOST] = config.bassBoost
             prefs[KEY_SUBTITLE_MODE] = config.subtitleMode.name
             prefs[KEY_PLEX_LAYOUT] = config.plexLayout
             prefs[KEY_OUTPUT_URI] = config.outputTreeUri.orEmpty()
@@ -146,6 +160,7 @@ class AppPreferencesRepository(context: Context) {
             prefs[KEY_LIGHT_WARMTH] = config.lightWarmth
             prefs[KEY_LIGHT_HIGH_BORDER] = config.lightHighBorder
             prefs[KEY_LIGHT_ACCENT] = config.lightAccentIndex
+            prefs[KEY_AUTO_CHECK_UPDATES] = config.autoCheckUpdates
         }
     }
 
@@ -225,7 +240,11 @@ class AppPreferencesRepository(context: Context) {
             put("force8BitSdr", config.force8BitSdr)
             put("audioMode", config.audioMode.name)
             put("audioBitrate", config.audioBitrate.name)
-            put("downmixStereo", config.downmixStereo)
+            put("downmixStereo", config.downmixStereo || config.audioChannelMode == AudioChannelMode.DOWNMIX_2_0)
+            put("audioChannelMode", config.audioChannelMode.name)
+            put("dialogueBoost", config.dialogueBoost.name)
+            put("nightModeDrc", config.nightModeDrc)
+            put("bassBoost", config.bassBoost)
             put("subtitleMode", config.subtitleMode.name)
             put("plexLayout", config.plexLayout)
             put("outputTreeLabel", config.outputTreeLabel)
@@ -249,6 +268,7 @@ class AppPreferencesRepository(context: Context) {
             put("lightWarmth", config.lightWarmth)
             put("lightHighBorder", config.lightHighBorder)
             put("lightAccentIndex", config.lightAccentIndex)
+            put("autoCheckUpdates", config.autoCheckUpdates)
         }.toString()
     }
 
@@ -265,6 +285,10 @@ class AppPreferencesRepository(context: Context) {
                 audioMode = enumOrDefault(obj.optString("audioMode"), fallback.audioMode),
                 audioBitrate = enumOrDefault(obj.optString("audioBitrate"), fallback.audioBitrate),
                 downmixStereo = obj.optBoolean("downmixStereo", fallback.downmixStereo),
+                audioChannelMode = enumOrDefault(obj.optString("audioChannelMode"), fallback.audioChannelMode),
+                dialogueBoost = enumOrDefault(obj.optString("dialogueBoost"), fallback.dialogueBoost),
+                nightModeDrc = obj.optBoolean("nightModeDrc", fallback.nightModeDrc),
+                bassBoost = obj.optBoolean("bassBoost", fallback.bassBoost),
                 subtitleMode = enumOrDefault(obj.optString("subtitleMode"), fallback.subtitleMode),
                 plexLayout = obj.optBoolean("plexLayout", fallback.plexLayout),
                 outputTreeLabel = obj.optString("outputTreeLabel", fallback.outputTreeLabel).ifBlank { fallback.outputTreeLabel },
@@ -287,7 +311,8 @@ class AppPreferencesRepository(context: Context) {
                 darkAccentIndex = obj.optInt("darkAccentIndex", fallback.darkAccentIndex).coerceIn(0, 3),
                 lightWarmth = obj.optInt("lightWarmth", fallback.lightWarmth).coerceIn(0, 100),
                 lightHighBorder = obj.optBoolean("lightHighBorder", fallback.lightHighBorder),
-                lightAccentIndex = obj.optInt("lightAccentIndex", fallback.lightAccentIndex).coerceIn(0, 3)
+                lightAccentIndex = obj.optInt("lightAccentIndex", fallback.lightAccentIndex).coerceIn(0, 3),
+                autoCheckUpdates = obj.optBoolean("autoCheckUpdates", fallback.autoCheckUpdates)
             )
         }.getOrNull()
     }
@@ -308,6 +333,10 @@ class AppPreferencesRepository(context: Context) {
         private val KEY_AUDIO_MODE = stringPreferencesKey("audio_mode")
         private val KEY_AUDIO_BITRATE = stringPreferencesKey("audio_bitrate")
         private val KEY_DOWNMIX_STEREO = booleanPreferencesKey("downmix_stereo")
+        private val KEY_AUDIO_CH_MODE = stringPreferencesKey("audio_channel_mode")
+        private val KEY_DIALOGUE_BOOST = stringPreferencesKey("dialogue_boost")
+        private val KEY_NIGHT_MODE_DRC = booleanPreferencesKey("night_mode_drc")
+        private val KEY_BASS_BOOST = booleanPreferencesKey("bass_boost")
         private val KEY_SUBTITLE_MODE = stringPreferencesKey("subtitle_mode")
         private val KEY_PLEX_LAYOUT = booleanPreferencesKey("plex_layout")
         private val KEY_OUTPUT_URI = stringPreferencesKey("output_uri")
@@ -335,6 +364,7 @@ class AppPreferencesRepository(context: Context) {
         private val KEY_LIGHT_WARMTH = intPreferencesKey("light_warmth")
         private val KEY_LIGHT_HIGH_BORDER = booleanPreferencesKey("light_high_border")
         private val KEY_LIGHT_ACCENT = intPreferencesKey("light_accent_index")
+        private val KEY_AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
 
         private val KEY_G_SIGNED_IN = booleanPreferencesKey("google_signed_in")
         private val KEY_G_NAME = stringPreferencesKey("google_display_name")

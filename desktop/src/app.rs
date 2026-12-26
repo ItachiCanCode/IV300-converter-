@@ -1,11 +1,13 @@
 use crate::ffmpeg::{self, FfmpegPair, WorkerEvent};
 use crate::models::{
     load_prefs, save_prefs, AppTheme, AudioBitrate, AudioFormat, AudioMode, ConversionSettings,
-    CpuThreadLimit, EncoderMode, QueueExportPayload, QueueItem, QueueStatus, ScaleMode,
-    SpeedPreset, StudioTab, SubtitleMode, APP_NAME, APP_VERSION,
+    CpuThreadLimit, DialogueBoost, EncoderMode, QueueExportPayload, QueueFilter, QueueItem,
+    QueueSort, QueueStatus, ScaleMode, SpeedPreset, StudioTab, SubtitleMode, TargetFps, UpmixMode,
+    APP_NAME, APP_VERSION,
 };
 use crate::plex::{compute_output_path, estimate_output_size_bytes, format_byte_size, format_eta};
 use crate::tray::{SystemTray, TrayAction};
+use crate::updater::{self, UpdateState};
 use eframe::egui::{self, Color32, Margin, RichText, Rounding, Stroke, Vec2};
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -34,7 +36,7 @@ struct ThemeColors {
 
 impl ThemeColors {
     fn from_settings(s: &ConversionSettings) -> Self {
-        match s.theme {
+        let mut colors = match s.theme {
             AppTheme::Glass => {
                 let a = (s.glass_opacity.clamp(0.15, 0.95) * 255.0) as u8;
                 let rim = (0.18 + s.specular_intensity.clamp(0.0, 1.0) * 0.24) * 255.0;
@@ -103,7 +105,21 @@ impl ThemeColors {
                 warn: Color32::from_rgb(217, 119, 6),
                 danger: Color32::from_rgb(220, 38, 38),
             },
+        };
+        if s.accent_index > 0 {
+            let light = s.theme == AppTheme::Light;
+            colors.accent = match s.accent_index {
+                1 => if light { Color32::from_rgb(109, 40, 217) } else { Color32::from_rgb(167, 139, 250) },
+                2 => if light { Color32::from_rgb(4, 120, 87) } else { Color32::from_rgb(52, 211, 153) },
+                _ => if light { Color32::from_rgb(180, 83, 9) } else { Color32::from_rgb(251, 191, 36) },
+            };
+            colors.accent_fg = if !light && s.accent_index == 3 {
+                Color32::from_rgb(15, 23, 42)
+            } else {
+                Color32::WHITE
+            };
         }
+        colors
     }
 }
 
@@ -136,6 +152,20 @@ pub struct Iv300App {
     tray: Option<SystemTray>,
     hidden_to_tray: bool,
     allow_quit: bool,
+
+    // V2.5 queue search/filter, sort, undo delete, updater, command palette & motion state
+    queue_search: String,
+    queue_filter: QueueFilter,
+    queue_sort: QueueSort,
+    last_removed: Option<(usize, QueueItem)>,
+    last_tab: StudioTab,
+    tab_switch_time: f64,
+    show_whats_new: bool,
+    show_command_palette: bool,
+    palette_query: String,
+    update_state: UpdateState,
+    update_banner_dismissed: bool,
+    update_rx: Option<Receiver<UpdateState>>,
 }
 
 impl Iv300App {
@@ -200,7 +230,70 @@ impl Iv300App {
             tray,
             hidden_to_tray: false,
             allow_quit: false,
+            queue_search: String::new(),
+            queue_filter: QueueFilter::All,
+            queue_sort: QueueSort::Added,
+            last_removed: None,
+            last_tab: StudioTab::Queue,
+            tab_switch_time: -10.0,
+            show_whats_new: false,
+            show_command_palette: false,
+            palette_query: String::new(),
+            update_state: UpdateState::Idle,
+            update_banner_dismissed: false,
+            update_rx: None,
+        };
+        if app.settings.auto_check_updates {
+            app.start_update_check(&cc.egui_ctx, false);
         }
+        app
+    }
+
+    fn start_update_check(&mut self, ctx: &egui::Context, announce: bool) {
+        if matches!(self.update_state, UpdateState::Checking) {
+            return;
+        }
+        self.update_state = UpdateState::Checking;
+        self.update_banner_dismissed = false;
+        let (utx, urx) = mpsc::channel();
+        self.update_rx = Some(urx);
+        let ctx_u = ctx.clone();
+        if announce {
+            self.show_toast(ctx, "Checking GitHub Releases for updates...");
+        }
+        thread::spawn(move || {
+            let res = updater::check_for_updates_blocking();
+            let _ = utx.send(res);
+            ctx_u.request_repaint();
+        });
+    }
+
+    fn copy_diagnostics(&mut self, ctx: &egui::Context) {
+        let encs = self
+            .ffmpeg
+            .as_ref()
+            .map(|p| {
+                if p.hw_encoders.is_empty() {
+                    "CPU x264 only".to_string()
+                } else {
+                    p.hw_encoders.join(", ")
+                }
+            })
+            .unwrap_or_else(|| "FFmpeg not detected".to_string());
+        let summary = format!(
+            "{} v{} | OS: {} | Arch: {} | Encoders: {} | Theme: {} | Queue: {} | ReduceMotion: {} | AutoUpdate: {}",
+            APP_NAME,
+            APP_VERSION,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+            encs,
+            self.settings.theme.label(),
+            self.queue.len(),
+            self.settings.reduce_motion,
+            self.settings.auto_check_updates
+        );
+        ctx.copy_text(summary);
+        self.show_toast(ctx, "Copied local diagnostics summary");
     }
 
     fn push_log(&mut self, msg: impl Into<String>) {
@@ -237,6 +330,25 @@ impl Iv300App {
     }
 
     fn drain_events(&mut self, ctx: &egui::Context) {
+        if let Some(ref rx) = self.update_rx {
+            if let Ok(state) = rx.try_recv() {
+                match &state {
+                    UpdateState::Available(info) => {
+                        self.push_log(format!("Update available: {}", info.version));
+                    }
+                    UpdateState::UpToDate(tag) => {
+                        self.push_log(format!("Up to date ({}).", tag));
+                    }
+                    UpdateState::Error(err) => {
+                        self.push_log(format!("Update check failed: {}", err));
+                    }
+                    _ => {}
+                }
+                self.update_state = state;
+                self.update_rx = None;
+                ctx.request_repaint();
+            }
+        }
         let mut touched = false;
         while let Ok(ev) = self.rx.try_recv() {
             touched = true;
@@ -871,9 +983,76 @@ impl Iv300App {
                 }
             });
         });
-        ui.add_space(10.0);
+        ui.add_space(8.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.queue_search)
+                    .hint_text("Search queue...")
+                    .desired_width(200.0),
+            );
+            if !self.queue_search.is_empty() && ui.small_button("×").clicked() {
+                self.queue_search.clear();
+            }
+            ui.add_space(4.0);
+            for f in QueueFilter::ALL {
+                ui.selectable_value(&mut self.queue_filter, f, f.label());
+            }
+            ui.add_space(8.0);
+            egui::ComboBox::from_id_salt("queue_sort_cb")
+                .selected_text(format!("Sort: {}", self.queue_sort.label()))
+                .width(116.0)
+                .show_ui(ui, |ui| {
+                    for s in QueueSort::ALL {
+                        ui.selectable_value(&mut self.queue_sort, s, s.label());
+                    }
+                });
+        });
+        ui.add_space(8.0);
+
+        let search_low = self.queue_search.trim().to_ascii_lowercase();
+        let mut filtered_indices: Vec<usize> = self
+            .queue
+            .iter()
+            .enumerate()
+            .filter(|(_, it)| {
+                let matches_text =
+                    search_low.is_empty() || it.file_name().to_ascii_lowercase().contains(&search_low);
+                let matches_status = match self.queue_filter {
+                    QueueFilter::All => true,
+                    QueueFilter::Queued => matches!(it.status, QueueStatus::Queued | QueueStatus::Converting),
+                    QueueFilter::Done => it.status.is_completed(),
+                    QueueFilter::Failed => it.status.is_failed_or_stopped(),
+                };
+                matches_text && matches_status
+            })
+            .map(|(i, _)| i)
+            .collect();
+        match self.queue_sort {
+            QueueSort::Added => {}
+            QueueSort::Name => filtered_indices.sort_by(|&a, &b| {
+                self.queue[a]
+                    .file_name()
+                    .to_ascii_lowercase()
+                    .cmp(&self.queue[b].file_name().to_ascii_lowercase())
+            }),
+            QueueSort::Size => filtered_indices.sort_by(|&a, &b| {
+                let sa = std::fs::metadata(&self.queue[a].path).map(|m| m.len()).unwrap_or(0);
+                let sb = std::fs::metadata(&self.queue[b].path).map(|m| m.len()).unwrap_or(0);
+                sb.cmp(&sa)
+            }),
+            QueueSort::Status => filtered_indices.sort_by_key(|&i| match self.queue[i].status {
+                QueueStatus::Converting => 0,
+                QueueStatus::Queued => 1,
+                QueueStatus::Error(_) => 2,
+                QueueStatus::Stopped => 3,
+                QueueStatus::Done => 4,
+                QueueStatus::Skipped => 5,
+            }),
+        }
 
         let mut remove_idx: Option<usize> = None;
+        let mut retry_idx: Option<usize> = None;
+        let mut open_out_requested = false;
         egui::Frame::none()
             .fill(c.surface)
             .stroke(Stroke::new(1.0_f32, c.border))
@@ -906,15 +1085,32 @@ impl Iv300App {
                         });
                         ui.add_space(38.0);
                     });
+                } else if filtered_indices.is_empty() {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(28.0);
+                        ui.label(
+                            RichText::new("No matching files in queue")
+                                .size(14.0)
+                                .strong()
+                                .color(c.text_primary),
+                        );
+                        ui.add_space(6.0);
+                        if ui.button("Clear Search & Filters").clicked() {
+                            self.queue_search.clear();
+                            self.queue_filter = QueueFilter::All;
+                        }
+                        ui.add_space(28.0);
+                    });
                 } else {
                     egui::ScrollArea::vertical()
                         .max_height(340.0)
                         .auto_shrink([false, true])
                         .show(ui, |ui| {
-                            for (i, item) in self.queue.iter().enumerate() {
+                            for i in filtered_indices {
+                                let item = &self.queue[i];
                                 let selected = self.selected_idx == Some(i);
                                 let bg = if selected {
-                                    c.accent.linear_multiply(0.12)
+                                    c.accent.linear_multiply(0.14)
                                 } else {
                                     Color32::TRANSPARENT
                                 };
@@ -1002,13 +1198,46 @@ impl Iv300App {
                                 if resp.clicked() {
                                     self.selected_idx = Some(i);
                                 }
+                                let can_retry = !self.is_running && item.status.is_failed_or_stopped();
+                                resp.context_menu(|ui| {
+                                    if ui.button("Select Item").clicked() {
+                                        self.selected_idx = Some(i);
+                                        ui.close_menu();
+                                    }
+                                    if can_retry && ui.button("Retry Item").clicked() {
+                                        retry_idx = Some(i);
+                                        ui.close_menu();
+                                    }
+                                    if ui.button("Open Output Folder").clicked() {
+                                        open_out_requested = true;
+                                        ui.close_menu();
+                                    }
+                                    if !self.is_running && ui.button("Remove from Queue").clicked() {
+                                        remove_idx = Some(i);
+                                        ui.close_menu();
+                                    }
+                                });
                             }
                         });
                 }
             });
 
+        if let Some(idx) = retry_idx {
+            if let Some(it) = self.queue.get_mut(idx) {
+                it.status = QueueStatus::Queued;
+                it.progress_pct = 0.0;
+                self.show_toast(ctx, format!("Re-queued {}", it.file_name()));
+            }
+        }
+        if open_out_requested {
+            self.open_output_folder(ctx);
+        }
+
         if let Some(idx) = remove_idx {
-            self.queue.remove(idx);
+            let removed = self.queue.remove(idx);
+            let name = removed.file_name();
+            self.last_removed = Some((idx, removed));
+            self.show_toast(ctx, format!("Removed {}", name));
             self.selected_idx = if self.queue.is_empty() {
                 None
             } else {
@@ -1105,11 +1334,49 @@ impl Iv300App {
         setting_card(ui, c, |ui| {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
+                    ui.label(RichText::new("Target Frame Rate").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Optionally cap high-FPS clips to 30 or 60 FPS for smaller files.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    for fps in TargetFps::ALL.iter().rev() {
+                        changed |= ui
+                            .selectable_value(&mut self.settings.target_fps, *fps, fps.label())
+                            .changed();
+                    }
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
                     ui.label(RichText::new("HDR to SDR Tone Mapping").size(13.5).strong().color(c.text_primary));
                     ui.label(RichText::new("Converts 10-bit HDR to clean BT.709 SDR via zscale + hable.").size(11.5).color(c.text_secondary));
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     changed |= ui.checkbox(&mut self.settings.tonemap_hdr, "").changed();
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Deinterlace (TV / DVD Sources)").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Removes interlacing scanlines using FFmpeg yadif.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.deinterlace, "").changed();
+                });
+            });
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Mild Crispness / Sharpen").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Adds subtle luma unsharp clarity for soft 720p/1080p video.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.sharpen, "").changed();
                 });
             });
         });
@@ -1270,13 +1537,96 @@ impl Iv300App {
         setting_card(ui, c, |ui| {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
-                    ui.label(RichText::new("Upmix Stereo to 5.1").size(13.5).strong().color(c.text_primary));
-                    ui.label(RichText::new("Expands 2.0 stereo tracks into 5.1 surround channels.").size(11.5).color(c.text_secondary));
+                    ui.label(RichText::new("Surround Upmix (Stereo -> 5.1)").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Cinema 5.1 uses a discrete vocal center matrix; Ambient Wide adds spatial depth.").size(11.5).color(c.text_secondary));
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    changed |= ui.checkbox(&mut self.settings.upmix_stereo, "").changed();
+                    for mode in UpmixMode::ALL.iter().rev() {
+                        if ui
+                            .selectable_value(&mut self.settings.upmix_mode, *mode, mode.label())
+                            .changed()
+                        {
+                            self.settings.upmix_stereo = *mode != UpmixMode::Off;
+                            if *mode != UpmixMode::Off {
+                                self.settings.downmix_stereo = false;
+                            }
+                            changed = true;
+                        }
+                    }
                 });
             });
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Downmix 5.1 to Stereo 2.0").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Ideal for laptops, headphones, and stereo TV speakers.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.checkbox(&mut self.settings.downmix_stereo, "").changed() {
+                        if self.settings.downmix_stereo {
+                            self.settings.upmix_mode = UpmixMode::Off;
+                            self.settings.upmix_stereo = false;
+                        }
+                        changed = true;
+                    }
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Dialogue Boost").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Lifts vocal presence (~1.8 kHz) so whispers stand out clearly.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    for boost in DialogueBoost::ALL.iter().rev() {
+                        changed |= ui
+                            .selectable_value(&mut self.settings.dialogue_boost, *boost, boost.label())
+                            .changed();
+                    }
+                });
+            });
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Night Mode (Volume Leveler)").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Dynamic range compression lifts quiet speech and tames loud bursts.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.night_mode, "").changed();
+                });
+            });
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("Sub / Bass Boost").size(13.5).strong().color(c.text_primary));
+                    ui.label(RichText::new("Adds gentle +3.5 dB warmth at 90 Hz with peak limiting.").size(11.5).color(c.text_secondary));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    changed |= ui.checkbox(&mut self.settings.bass_boost, "").changed();
+                });
+            });
+        });
+
+        setting_card(ui, c, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Audio Sync Offset (Lip-Sync)").size(13.5).strong().color(c.text_primary));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if self.settings.audio_delay_ms != 0 && ui.small_button("Reset").clicked() {
+                        self.settings.audio_delay_ms = 0;
+                        changed = true;
+                    }
+                    ui.label(
+                        RichText::new(format!("{:+} ms", self.settings.audio_delay_ms))
+                            .monospace()
+                            .color(c.accent),
+                    );
+                });
+            });
+            changed |= ui
+                .add(egui::Slider::new(&mut self.settings.audio_delay_ms, -500..=500).step_by(25.0))
+                .changed();
         });
 
         if changed {
@@ -1385,6 +1735,13 @@ impl Iv300App {
                             changed |= ui.selectable_value(&mut self.settings.theme, t, t.label()).changed();
                         }
                     });
+                    ui.add_space(10.0);
+                    ui.label(RichText::new("Accent Color").strong().color(c.text_primary));
+                    ui.horizontal_wrapped(|ui| {
+                        for (idx, label) in [(0u8, "Sapphire"), (1u8, "Violet"), (2u8, "Emerald"), (3u8, "Amber")] {
+                            changed |= ui.selectable_value(&mut self.settings.accent_index, idx, label).changed();
+                        }
+                    });
                     if self.settings.theme == AppTheme::Glass {
                         ui.add_space(10.0);
                         ui.label(RichText::new("Glass Opacity").color(c.text_secondary));
@@ -1395,6 +1752,11 @@ impl Iv300App {
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(8.0);
+                    ui.label(RichText::new("Motion & Accessibility").strong().color(c.text_primary));
+                    changed |= ui
+                        .checkbox(&mut self.settings.reduce_motion, "Reduce motion (instant tab switches & static backdrop)")
+                        .changed();
+                    ui.add_space(8.0);
                     ui.label(RichText::new("System Tray (Background Processing)").strong().color(c.text_primary));
                     changed |= ui
                         .checkbox(&mut self.settings.minimize_to_tray, "Minimize to system tray when closed")
@@ -1404,15 +1766,160 @@ impl Iv300App {
                             .checkbox(&mut self.settings.tray_only_when_converting, "Only hide while converting")
                             .changed();
                     }
+                    ui.add_space(8.0);
+                    ui.separator();
+                    ui.add_space(8.0);
+                    ui.label(RichText::new("Updates & Version").strong().color(c.text_primary));
+                    changed |= ui
+                        .checkbox(&mut self.settings.auto_check_updates, "Check for updates on startup (GitHub Releases)")
+                        .changed();
+                    let status_text = match &self.update_state {
+                        UpdateState::Idle => format!("Current version: v{}", APP_VERSION),
+                        UpdateState::Checking => "Checking GitHub Releases...".to_string(),
+                        UpdateState::UpToDate(tag) => format!("You're up to date ({})", tag),
+                        UpdateState::Available(info) => format!("Update available: {}", info.version),
+                        UpdateState::Error(err) => err.clone(),
+                    };
+                    let status_color = match &self.update_state {
+                        UpdateState::Available(_) => c.ok,
+                        UpdateState::Error(_) => c.warn,
+                        _ => c.text_secondary,
+                    };
+                    ui.label(RichText::new(status_text).size(11.5).color(status_color));
+                    ui.horizontal_wrapped(|ui| {
+                        let checking = matches!(self.update_state, UpdateState::Checking);
+                        if ui
+                            .add_enabled(!checking, egui::Button::new("Check for Updates"))
+                            .clicked()
+                        {
+                            self.start_update_check(ctx, true);
+                        }
+                        if let UpdateState::Available(ref info) = self.update_state {
+                            if updater::is_safe_github_url(&info.download_url)
+                                && ui.button(format!("Download {}", info.version)).clicked()
+                            {
+                                let _ = open::that(&info.download_url);
+                            }
+                        }
+                        if ui.button("What's New").clicked() {
+                            self.show_whats_new = true;
+                        }
+                    });
                     ui.add_space(12.0);
-                    if ui.button("Reset to Defaults").clicked() {
-                        self.settings = ConversionSettings::default();
-                        changed = true;
-                    }
+                    ui.horizontal(|ui| {
+                        if ui.button("Copy Diagnostics").clicked() {
+                            self.copy_diagnostics(ctx);
+                        }
+                        if ui.button("Reset to Defaults").clicked() {
+                            self.settings = ConversionSettings::default();
+                            changed = true;
+                        }
+                    });
                 });
             self.show_settings = open;
             if changed {
                 save_prefs(&self.settings);
+            }
+        }
+
+        if self.show_whats_new {
+            let mut open = self.show_whats_new;
+            egui::Window::new(format!("What's New in v{}", APP_VERSION))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .default_width(420.0)
+                .show(ctx, |ui| {
+                    ui.label(RichText::new("Windows & Android Full Parity").strong().color(c.text_primary));
+                    ui.label(RichText::new("• Live queue search, filter chips, sorting (Added/Name/Size/Status), undo delete, and right-click menu.").size(12.0).color(c.text_secondary));
+                    ui.label(RichText::new("• Command Palette (Ctrl/Cmd+K) for instant keyboard actions.").size(12.0).color(c.text_secondary));
+                    ui.add_space(6.0);
+                    ui.label(RichText::new("Home-Theater Audio & Video DSP").strong().color(c.text_primary));
+                    ui.label(RichText::new("• Surround Upmix 5.1 / Ambient Wide, Stereo 2.0 Downmix, Dialogue Boost (+3/+6 dB), Night Mode DRC, Bass Boost, lip-sync offset, Deinterlace, Sharpen, and Target FPS.").size(12.0).color(c.text_secondary));
+                    ui.add_space(6.0);
+                    ui.label(RichText::new("Unified Motion & In-App Updates").strong().color(c.text_primary));
+                    ui.label(RichText::new("• 180ms smooth tab transitions, Reduce Motion toggle, Accent Colors, local-only Copy Diagnostics, and GitHub Releases update checker.").size(12.0).color(c.text_secondary));
+                    ui.add_space(10.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Check for Updates").clicked() {
+                            self.start_update_check(ctx, true);
+                        }
+                        if ui.button("Open Releases Page").clicked() {
+                            let _ = open::that(updater::GITHUB_RELEASES_PAGE);
+                        }
+                    });
+                });
+            self.show_whats_new = open;
+        }
+
+        if self.show_command_palette {
+            let mut open = self.show_command_palette;
+            let mut close_now = false;
+            egui::Window::new("Command Palette (Ctrl+K)")
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .default_width(380.0)
+                .anchor(egui::Align2::CENTER_TOP, Vec2::new(0.0, 90.0))
+                .show(ctx, |ui| {
+                    let resp = ui.add(
+                        egui::TextEdit::singleline(&mut self.palette_query)
+                            .hint_text("Type a command or tab name...")
+                            .desired_width(f32::INFINITY),
+                    );
+                    resp.request_focus();
+                    ui.add_space(6.0);
+                    let q = self.palette_query.trim().to_ascii_lowercase();
+                    let commands: Vec<(&str, &str)> = vec![
+                        ("tab_queue", "Go to Queue (1)"),
+                        ("tab_video", "Go to Video (2)"),
+                        ("tab_perf", "Go to PC Perf (3)"),
+                        ("tab_audio", "Go to Audio & DSP (4)"),
+                        ("tab_subs", "Go to Subtitles (5)"),
+                        ("tab_out", "Go to Output (6)"),
+                        ("add_files", "Add Video Files (Ctrl+O)"),
+                        ("add_folder", "Add Folder"),
+                        ("start_stop", "Start / Stop Conversion"),
+                        ("clear_done", "Clear Completed Items"),
+                        ("retry_failed", "Retry Failed Items"),
+                        ("settings", "Open Settings & Appearance"),
+                        ("updates", "Check for Updates"),
+                        ("whats_new", "What's New in v2.5.0"),
+                        ("diagnostics", "Copy Local Diagnostics"),
+                    ];
+                    let mut chosen: Option<&str> = None;
+                    for (id, label) in commands {
+                        if q.is_empty() || label.to_ascii_lowercase().contains(&q) {
+                            if ui.selectable_label(false, label).clicked() {
+                                chosen = Some(id);
+                            }
+                        }
+                    }
+                    if let Some(cmd) = chosen {
+                        match cmd {
+                            "tab_queue" => self.active_tab = StudioTab::Queue,
+                            "tab_video" => self.active_tab = StudioTab::Video,
+                            "tab_perf" => self.active_tab = StudioTab::Performance,
+                            "tab_audio" => self.active_tab = StudioTab::Audio,
+                            "tab_subs" => self.active_tab = StudioTab::Subtitles,
+                            "tab_out" => self.active_tab = StudioTab::Output,
+                            "add_files" => self.pick_files(ctx),
+                            "add_folder" => self.pick_folder(ctx),
+                            "start_stop" => self.start_or_stop(ctx),
+                            "clear_done" => self.clear_done(ctx),
+                            "retry_failed" => self.retry_failed(ctx),
+                            "settings" => self.show_settings = true,
+                            "updates" => self.start_update_check(ctx, true),
+                            "whats_new" => self.show_whats_new = true,
+                            "diagnostics" => self.copy_diagnostics(ctx),
+                            _ => {}
+                        }
+                        close_now = true;
+                    }
+                });
+            self.show_command_palette = open && !close_now;
+            if !self.show_command_palette {
+                self.palette_query.clear();
             }
         }
 
@@ -1523,13 +2030,20 @@ impl eframe::App for Iv300App {
             ctx.request_repaint_after(Duration::from_millis(250));
         }
 
-        // Keyboard shortcuts (1-6 switch tabs, Ctrl/Cmd+O adds files, Esc closes modals)
+        // Keyboard shortcuts (1-6 switch tabs when not typing, Ctrl/Cmd+K command palette, Ctrl/Cmd+O adds files, Esc closes modals)
+        let wants_kb = ctx.wants_keyboard_input();
         ctx.input(|i| {
             if i.key_pressed(egui::Key::Escape) {
                 self.show_settings = false;
                 self.show_ffmpeg_help = false;
+                self.show_whats_new = false;
+                self.show_command_palette = false;
             }
-            if !i.modifiers.ctrl && !i.modifiers.command && !i.modifiers.alt {
+            if i.modifiers.command && i.key_pressed(egui::Key::K) {
+                self.show_command_palette = !self.show_command_palette;
+                self.palette_query.clear();
+            }
+            if !wants_kb && !i.modifiers.ctrl && !i.modifiers.command && !i.modifiers.alt {
                 if i.key_pressed(egui::Key::Num1) {
                     self.active_tab = StudioTab::Queue;
                 } else if i.key_pressed(egui::Key::Num2) {
@@ -1566,6 +2080,21 @@ impl eframe::App for Iv300App {
 
         self.render_sidebar(ctx, &colors);
 
+        let now = ctx.input(|i| i.time);
+        if self.active_tab != self.last_tab {
+            self.last_tab = self.active_tab;
+            self.tab_switch_time = now;
+        }
+        let motion_t = if self.settings.reduce_motion {
+            1.0_f32
+        } else {
+            let elapsed = ((now - self.tab_switch_time) as f32 / 0.18).clamp(0.0, 1.0);
+            if elapsed < 1.0 {
+                ctx.request_repaint();
+            }
+            1.0 - (1.0 - elapsed).powi(3)
+        };
+
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::none()
@@ -1573,6 +2102,22 @@ impl eframe::App for Iv300App {
                     .inner_margin(Margin::symmetric(24.0, 20.0)),
             )
             .show(ctx, |ui| {
+                // Subtle GPU-composited Liquid Glass sheen (static when reduce_motion is enabled)
+                if self.settings.theme == AppTheme::Glass {
+                    let rect = ui.max_rect();
+                    let drift = if self.settings.reduce_motion {
+                        0.0
+                    } else {
+                        (now as f32 * 0.35).sin() * 26.0
+                    };
+                    let center = egui::pos2(rect.center().x + drift, rect.top() + 80.0);
+                    ui.painter().circle_filled(
+                        center,
+                        rect.width().max(rect.height()) * 0.42,
+                        colors.accent.linear_multiply(0.045),
+                    );
+                }
+
                 // Header
                 ui.horizontal(|ui| {
                     ui.vertical(|ui| {
@@ -1625,9 +2170,49 @@ impl eframe::App for Iv300App {
                     });
                 });
 
+                // In-app update available banner
+                if !self.update_banner_dismissed {
+                    if let UpdateState::Available(ref info) = self.update_state {
+                        let ver = info.version.clone();
+                        let dl_url = info.download_url.clone();
+                        let rel_url = info.release_url.clone();
+                        egui::Frame::none()
+                            .fill(colors.accent.linear_multiply(0.14))
+                            .stroke(Stroke::new(1.0_f32, colors.accent.linear_multiply(0.55)))
+                            .rounding(Rounding::same(12.0))
+                            .inner_margin(Margin::symmetric(14.0, 9.0))
+                            .show(ui, |ui| {
+                                ui.horizontal(|ui| {
+                                    ui.label(
+                                        RichText::new(format!("Update available: {} (current v{})", ver, APP_VERSION))
+                                            .size(12.5)
+                                            .strong()
+                                            .color(colors.text_primary),
+                                    );
+                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                        if ui.small_button("Dismiss").clicked() {
+                                            self.update_banner_dismissed = true;
+                                        }
+                                        if updater::is_safe_github_url(&rel_url)
+                                            && ui.small_button("Release Notes").clicked()
+                                        {
+                                            let _ = open::that(&rel_url);
+                                        }
+                                        if updater::is_safe_github_url(&dl_url)
+                                            && ui.button(RichText::new("Download Update").strong()).clicked()
+                                        {
+                                            let _ = open::that(&dl_url);
+                                        }
+                                    });
+                                });
+                            });
+                        ui.add_space(12.0);
+                    }
+                }
+
                 ui.add_space(16.0);
                 self.render_monitor_strip(ctx, ui, &colors);
-                ui.add_space(16.0);
+                ui.add_space(16.0 + (1.0 - motion_t) * 8.0);
 
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])
@@ -1643,7 +2228,7 @@ impl eframe::App for Iv300App {
 
         self.render_modals(ctx, &colors);
 
-        // Toast notification
+        // Toast notification (with Undo Delete button when an item was just removed)
         if let Some((msg, expires)) = self.toast.clone() {
             if ctx.input(|i| i.time) < expires {
                 egui::Area::new(egui::Id::new("iv300_toast"))
@@ -1655,11 +2240,25 @@ impl eframe::App for Iv300App {
                             .rounding(Rounding::same(99.0))
                             .inner_margin(Margin::symmetric(16.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new(msg).size(12.0).color(colors.text_primary));
+                                ui.horizontal(|ui| {
+                                    ui.label(RichText::new(msg).size(12.0).color(colors.text_primary));
+                                    if self.last_removed.is_some()
+                                        && !self.is_running
+                                        && ui.small_button(RichText::new("Undo").strong().color(colors.accent)).clicked()
+                                    {
+                                        if let Some((idx, item)) = self.last_removed.take() {
+                                            let pos = idx.min(self.queue.len());
+                                            self.queue.insert(pos, item);
+                                            self.selected_idx = Some(pos);
+                                        }
+                                        self.toast = None;
+                                    }
+                                });
                             });
                     });
             } else {
                 self.toast = None;
+                self.last_removed = None;
             }
         }
     }

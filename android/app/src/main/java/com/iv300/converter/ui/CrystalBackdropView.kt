@@ -1,5 +1,6 @@
 package com.iv300.converter.ui
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,6 +11,7 @@ import android.graphics.RadialGradient
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
@@ -156,12 +158,28 @@ class CrystalBackdropView @JvmOverloads constructor(
 
         rebuildShaders(width, height)
 
-        if (performancePreset == PerformancePreset.LOW) {
+        if (performancePreset == PerformancePreset.LOW || isSystemReducedMotion()) {
             stopVsync()
             invalidate()
         } else {
             startVsync()
             invalidate()
+        }
+    }
+
+    private fun isSystemReducedMotion(): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                !ValueAnimator.areAnimatorsEnabled()
+            } else {
+                Settings.Global.getFloat(
+                    context.contentResolver,
+                    Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1f
+                ) == 0f
+            }
+        } catch (_: Throwable) {
+            false
         }
     }
 
@@ -200,7 +218,7 @@ class CrystalBackdropView @JvmOverloads constructor(
     }
 
     private fun startVsync() {
-        if (!isChoreographerActive && isAttachedToWindow && visibility == VISIBLE && performancePreset != PerformancePreset.LOW) {
+        if (!isChoreographerActive && isAttachedToWindow && visibility == VISIBLE && performancePreset != PerformancePreset.LOW && !isSystemReducedMotion()) {
             isChoreographerActive = true
             lastFrameNanos = 0L
             lastDrawNanos = 0L

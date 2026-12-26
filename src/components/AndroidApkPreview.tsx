@@ -98,6 +98,10 @@ interface PersistedApkPreviewState {
   audioMode: 'AUTO' | 'CONVERT AAC' | 'KEEP ORIG';
   audioBr: 'STANDARD (384K)' | 'MAXIMUM (512K)';
   downmixStereo: boolean;
+  audioChannelMode: 'AUTO' | 'UPMIX 5.1' | 'STEREO 2.0';
+  dialogueBoost: 'OFF' | '+3 DB' | '+6 DB';
+  nightModeDrc: boolean;
+  bassBoost: boolean;
   subMode: 'KEEP + EXTERNAL' | 'VIDEO + AUDIO ONLY';
   lock120Hz: boolean;
   hdrTonemap: boolean;
@@ -116,6 +120,10 @@ const DEFAULT_APK_PREVIEW_STATE: PersistedApkPreviewState = {
   audioMode: 'AUTO',
   audioBr: 'STANDARD (384K)',
   downmixStereo: false,
+  audioChannelMode: 'AUTO',
+  dialogueBoost: 'OFF',
+  nightModeDrc: false,
+  bassBoost: false,
   subMode: 'KEEP + EXTERNAL',
   lock120Hz: true,
   hdrTonemap: true,
@@ -143,6 +151,14 @@ function loadApkPreviewState(): PersistedApkPreviewState {
       audioMode: pick(p.audioMode, ['AUTO', 'CONVERT AAC', 'KEEP ORIG'] as const, DEFAULT_APK_PREVIEW_STATE.audioMode),
       audioBr: pick(p.audioBr, ['STANDARD (384K)', 'MAXIMUM (512K)'] as const, DEFAULT_APK_PREVIEW_STATE.audioBr),
       downmixStereo: typeof p.downmixStereo === 'boolean' ? p.downmixStereo : DEFAULT_APK_PREVIEW_STATE.downmixStereo,
+      audioChannelMode: pick(
+        p.audioChannelMode,
+        ['AUTO', 'UPMIX 5.1', 'STEREO 2.0'] as const,
+        p.downmixStereo ? 'STEREO 2.0' : DEFAULT_APK_PREVIEW_STATE.audioChannelMode
+      ),
+      dialogueBoost: pick(p.dialogueBoost, ['OFF', '+3 DB', '+6 DB'] as const, DEFAULT_APK_PREVIEW_STATE.dialogueBoost),
+      nightModeDrc: typeof p.nightModeDrc === 'boolean' ? p.nightModeDrc : DEFAULT_APK_PREVIEW_STATE.nightModeDrc,
+      bassBoost: typeof p.bassBoost === 'boolean' ? p.bassBoost : DEFAULT_APK_PREVIEW_STATE.bassBoost,
       subMode: pick(p.subMode, ['KEEP + EXTERNAL', 'VIDEO + AUDIO ONLY'] as const, DEFAULT_APK_PREVIEW_STATE.subMode),
       lock120Hz: typeof p.lock120Hz === 'boolean' ? p.lock120Hz : DEFAULT_APK_PREVIEW_STATE.lock120Hz,
       hdrTonemap: typeof p.hdrTonemap === 'boolean' ? p.hdrTonemap : DEFAULT_APK_PREVIEW_STATE.hdrTonemap,
@@ -196,8 +212,11 @@ const ApkVfdDisplay = memo(function ApkVfdDisplay({
   pctRef.current = vfdPct;
 
   useEffect(() => {
-    // On Low preset (fpsCap === 0), skip rAF loop completely — segments derive cleanly from vfdPct
-    if (fpsCap === 0) {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // On Low preset (fpsCap === 0) or reduced motion, skip rAF loop cleanly
+    if (fpsCap === 0 || prefersReduced) {
       setLedOpacity(isRunning ? 0.95 : 0.45);
       return;
     }
@@ -671,6 +690,10 @@ export function AndroidApkPreview({
   const [audioMode, setAudioMode] = useState<'AUTO' | 'CONVERT AAC' | 'KEEP ORIG'>(initialSaved.audioMode);
   const [audioBr, setAudioBr] = useState<'STANDARD (384K)' | 'MAXIMUM (512K)'>(initialSaved.audioBr);
   const [downmixStereo, setDownmixStereo] = useState(initialSaved.downmixStereo);
+  const [audioChannelMode, setAudioChannelMode] = useState<'AUTO' | 'UPMIX 5.1' | 'STEREO 2.0'>(initialSaved.audioChannelMode);
+  const [dialogueBoost, setDialogueBoost] = useState<'OFF' | '+3 DB' | '+6 DB'>(initialSaved.dialogueBoost);
+  const [nightModeDrc, setNightModeDrc] = useState(initialSaved.nightModeDrc);
+  const [bassBoost, setBassBoost] = useState(initialSaved.bassBoost);
   const [subMode, setSubMode] = useState<'KEEP + EXTERNAL' | 'VIDEO + AUDIO ONLY'>(initialSaved.subMode);
   const [plexSample, setPlexSample] = useState('');
   const videoFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -709,7 +732,7 @@ export function AndroidApkPreview({
   const [vfdStatus, setVfdStatus] = useState<'STANDBY' | 'ACTIVE' | 'COMPLETE' | 'STOPPED'>('STANDBY');
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
-    '[BOOT] IV300 Converter Android v2.4.0 Universal ready (Android 7–17 · M3 + WorkManager)',
+    '[BOOT] IV300 Converter Android v2.5.0 Universal ready (Android 7–17 · M3 + WorkManager)',
     '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 
@@ -743,6 +766,10 @@ export function AndroidApkPreview({
         audioMode,
         audioBr,
         downmixStereo,
+        audioChannelMode,
+        dialogueBoost,
+        nightModeDrc,
+        bassBoost,
         subMode,
         lock120Hz,
         hdrTonemap,
@@ -764,6 +791,10 @@ export function AndroidApkPreview({
     audioMode,
     audioBr,
     downmixStereo,
+    audioChannelMode,
+    dialogueBoost,
+    nightModeDrc,
+    bassBoost,
     subMode,
     lock120Hz,
     hdrTonemap,
@@ -1047,6 +1078,10 @@ export function AndroidApkPreview({
         audioMode,
         audioBitrate: audioBr,
         downmixStereo,
+        audioChannelMode,
+        dialogueBoost,
+        nightModeDrc,
+        bassBoost,
         subtitleMode: subMode,
         plexLayout: plexFolders,
         encoderMode,
@@ -1091,6 +1126,15 @@ export function AndroidApkPreview({
         const nextAudBr = pick(c.audioBitrate ?? c.audioBr, ['STANDARD (384K)', 'MAXIMUM (512K)'] as const);
         if (nextAudBr) setAudioBr(nextAudBr);
         if (typeof c.downmixStereo === 'boolean') setDownmixStereo(c.downmixStereo);
+        const nextCh = pick(c.audioChannelMode, ['AUTO', 'UPMIX 5.1', 'STEREO 2.0'] as const);
+        if (nextCh) {
+          setAudioChannelMode(nextCh);
+          setDownmixStereo(nextCh === 'STEREO 2.0');
+        }
+        const nextDlg = pick(c.dialogueBoost, ['OFF', '+3 DB', '+6 DB'] as const);
+        if (nextDlg) setDialogueBoost(nextDlg);
+        if (typeof c.nightModeDrc === 'boolean') setNightModeDrc(c.nightModeDrc);
+        if (typeof c.bassBoost === 'boolean') setBassBoost(c.bassBoost);
         const nextSub = pick(c.subtitleMode ?? c.subMode, ['KEEP + EXTERNAL', 'VIDEO + AUDIO ONLY'] as const);
         if (nextSub) setSubMode(nextSub);
         if (typeof c.plexLayout === 'boolean') setPlexFolders(c.plexLayout);
@@ -1156,12 +1200,21 @@ export function AndroidApkPreview({
   const activeTabMeta = APK_TABS.find((t) => t.id === tab) ?? APK_TABS[0];
   const activeTabIdx = APK_TABS.findIndex((t) => t.id === tab);
 
-  const vfdAudioSummary =
-    audioMode === 'KEEP ORIG'
-      ? 'AUDIO PASSTHROUGH'
-      : downmixStereo
-      ? `AAC-LC (${audioBr.includes('512') ? '320K' : '192K'}) · 2.0`
-      : 'DIGITAL CINEMA AUTO · 5.1CH';
+  const vfdAudioSummary = (() => {
+    if (audioMode === 'KEEP ORIG') return 'AUDIO PASSTHROUGH';
+    const dsp: string[] = [];
+    if (audioChannelMode === 'UPMIX 5.1') dsp.push('UPMIX 5.1');
+    if (dialogueBoost !== 'OFF') dsp.push(`DLG ${dialogueBoost}`);
+    if (nightModeDrc) dsp.push('DRC');
+    if (bassBoost) dsp.push('BASS');
+    if (downmixStereo || audioChannelMode === 'STEREO 2.0') {
+      return `AAC-LC (${audioBr.includes('512') ? '320K' : '192K'}) · 2.0${dsp.length ? ` · ${dsp.join(' ')}` : ''}`;
+    }
+    if (dsp.length) {
+      return `AAC-LC (${audioBr.includes('512') ? '512K' : '384K'}) · ${dsp.join(' · ')}`;
+    }
+    return 'DIGITAL CINEMA AUTO · 5.1CH';
+  })();
 
   const activeQueueItem = queue[activeFileIndex] ?? queue[0];
   const completedCount = queue.filter((it) => it.status === 'DONE').length;
@@ -1484,18 +1537,55 @@ export function AndroidApkPreview({
                     onChange={setAudioBr}
                   />
                 </div>
-                <label className="flex items-center gap-2 text-[11px] theme-text-primary cursor-pointer pt-1">
-                  <input
-                    type="checkbox"
-                    checked={downmixStereo}
-                    onChange={(e) => {
-                      void playPs5Sound('select');
-                      setDownmixStereo(e.target.checked);
+                <div className="space-y-1.5">
+                  <div className="text-[9.5px] tracking-[0.08em] uppercase theme-text-secondary">
+                    CHANNEL LAYOUT (UPMIX / DOWNMIX)
+                  </div>
+                  <ApkFluidSegmentRow
+                    options={['AUTO', 'UPMIX 5.1', 'STEREO 2.0'] as const}
+                    value={audioChannelMode}
+                    onChange={(next) => {
+                      setAudioChannelMode(next);
+                      setDownmixStereo(next === 'STEREO 2.0');
                     }}
-                    className="accent-[var(--accent-color)]"
                   />
-                  Downmix 5.1 surround to Stereo 2.0 AAC
-                </label>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="text-[9.5px] tracking-[0.08em] uppercase theme-text-secondary">
+                    DIALOGUE BOOST (VOCAL FOCUS)
+                  </div>
+                  <ApkFluidSegmentRow
+                    options={['OFF', '+3 DB', '+6 DB'] as const}
+                    value={dialogueBoost}
+                    onChange={setDialogueBoost}
+                  />
+                </div>
+                <div className="space-y-1.5 pt-0.5">
+                  <label className="flex items-center gap-2 text-[11px] theme-text-primary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={nightModeDrc}
+                      onChange={(e) => {
+                        void playPs5Sound('select');
+                        setNightModeDrc(e.target.checked);
+                      }}
+                      className="accent-[var(--accent-color)]"
+                    />
+                    Night Mode (level loud peaks &amp; lift quiet speech)
+                  </label>
+                  <label className="flex items-center gap-2 text-[11px] theme-text-primary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={bassBoost}
+                      onChange={(e) => {
+                        void playPs5Sound('select');
+                        setBassBoost(e.target.checked);
+                      }}
+                      className="accent-[var(--accent-color)]"
+                    />
+                    Bass / LFE Boost (warmer 120 Hz sub punch)
+                  </label>
+                </div>
               </motion.div>
             )}
 

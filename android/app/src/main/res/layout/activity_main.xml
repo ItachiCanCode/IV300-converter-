@@ -486,15 +486,125 @@
                                     android:textSize="10sp" />
                             </com.iv300.converter.ui.FluidSegmentRow>
 
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:letterSpacing="0.08"
+                                android:text="CHANNEL LAYOUT (UPMIX / DOWNMIX)"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segAudioChRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnChAuto"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="AUTO"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnChUpmix"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="UPMIX 5.1"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnChStereo"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="STEREO 2.0"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:letterSpacing="0.08"
+                                android:text="DIALOGUE BOOST (VOCAL FOCUS)"
+                                android:textColor="@color/chrome_text"
+                                android:textSize="10sp" />
+
+                            <com.iv300.converter.ui.FluidSegmentRow
+                                android:id="@+id/segDialogueRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:layout_marginTop="6dp"
+                                android:orientation="horizontal">
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnDlgOff"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="OFF"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnDlgMed"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="+3 DB"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+
+                                <androidx.appcompat.widget.AppCompatButton
+                                    style="@style/Widget.IV300.SegButton"
+                                    android:id="@+id/btnDlgHigh"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:background="@android:color/transparent"
+                                    android:text="+6 DB"
+                                    android:textColor="@color/muted_steel"
+                                    android:textSize="10sp" />
+                            </com.iv300.converter.ui.FluidSegmentRow>
+
                             <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/cbDownmixStereo"
+                                android:id="@+id/cbNightModeDrc"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="12dp"
                                 android:checked="false"
-                                android:text="Downmix 5.1 surround to Stereo 2.0 AAC"
+                                android:text="Night Mode (level loud explosions &amp; lift quiet speech)"
                                 android:textColor="@color/silver_text"
-                                android:textSize="12.5sp" />
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/cbBassBoost"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:checked="false"
+                                android:text="Bass / LFE Boost (warmer 120 Hz sub punch)"
+                                android:textColor="@color/silver_text"
+                                android:textSize="12sp" />
                         </LinearLayout>
 
                         <!-- TAB 3: SUBTITLES -->

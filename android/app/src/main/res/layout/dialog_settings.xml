@@ -1028,6 +1028,79 @@
             android:textColor="@color/muted_steel"
             android:textSize="10sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCopyDiagnostics"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:fontFamily="monospace"
+            android:text="COPY LOCAL DIAGNOSTICS"
+            android:textColor="@color/chrome_text"
+            android:textSize="10sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:letterSpacing="0.08"
+            android:text="UPDATES &amp; VERSION"
+            android:textColor="@color/chrome_text"
+            android:textSize="10sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swAutoCheckUpdates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Check for updates on startup (GitHub Releases)"
+            android:textColor="@color/silver_text"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvUpdateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="monospace"
+            android:text="Current version: v2.5.0"
+            android:textColor="@color/muted_steel"
+            android:textSize="10sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCheckUpdates"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:text="CHECK UPDATES"
+                android:textColor="@color/ice_white"
+                android:textSize="10sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="#38FFFFFF" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWhatsNew"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:text="WHAT'S NEW"
+                android:textColor="@color/chrome_text"
+                android:textSize="10sp"
+                app:cornerRadius="10dp"
+                app:strokeColor="#2EFFFFFF" />
+        </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"

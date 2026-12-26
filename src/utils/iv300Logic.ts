@@ -4,10 +4,17 @@ export interface WorkbenchConfig {
   quality: number;
   scaleMode: 'Max 1080p' | 'Always 1080p';
   tonemapHdr: boolean;
+  deinterlace: boolean;
+  sharpen: boolean;
   audioMode: 'Keep original' | 'Convert' | 'Convert and keep the original';
   audioFormat: 'Dolby Digital' | 'Dolby Digital Plus' | 'DTS';
   audioBitrate: 'Standard' | 'Maximum';
   upmixStereo: boolean;
+  upmixMode: 'Off' | 'Cinema 5.1' | 'Ambient Wide';
+  dialogueBoost: 'Off' | '+3 dB' | '+6 dB';
+  nightMode: boolean;
+  bassBoost: boolean;
+  audioDelayMs: number;
   subtitleMode: 'Keep + Add external' | 'Burn in';
   plexLayout: boolean;
   srcWidth: number;
@@ -22,10 +29,17 @@ export const DEFAULT_CONFIG: WorkbenchConfig = {
   quality: 20,
   scaleMode: 'Max 1080p',
   tonemapHdr: true,
+  deinterlace: false,
+  sharpen: false,
   audioMode: 'Convert',
   audioFormat: 'Dolby Digital',
   audioBitrate: 'Standard',
   upmixStereo: false,
+  upmixMode: 'Off',
+  dialogueBoost: 'Off',
+  nightMode: false,
+  bassBoost: false,
+  audioDelayMs: 0,
   subtitleMode: 'Keep + Add external',
   plexLayout: true,
   srcWidth: 3840,
@@ -198,6 +212,7 @@ export function buildPipelinePreview(cfg: WorkbenchConfig): PipelinePreview[] {
   const xPreset = cfg.preset === 'Fast' ? 'veryfast' : cfg.preset === 'Best' ? 'slow' : 'medium';
 
   const cpuFilters: string[] = [];
+  if (cfg.deinterlace) cpuFilters.push('yadif=0:-1:0');
   if (needsResize) cpuFilters.push(`scale=${width}:${height}:flags=lanczos`);
   if (cfg.srcHdr && cfg.tonemapHdr) {
     cpuFilters.push(
@@ -208,12 +223,21 @@ export function buildPipelinePreview(cfg: WorkbenchConfig): PipelinePreview[] {
       'zscale=t=bt709:m=bt709:r=tv'
     );
   }
+  if (cfg.sharpen) cpuFilters.push('unsharp=5:5:0.45:5:5:0.0');
   if (cfg.subtitleMode === 'Burn in') cpuFilters.push('subtitles=burn.ass');
   cpuFilters.push('format=yuv420p');
   const cpuVf = cpuFilters.join(',');
 
+  const effectiveUpmix = cfg.upmixMode !== 'Off' ? cfg.upmixMode : cfg.upmixStereo ? 'Cinema 5.1' : 'Off';
+  const hasAudioDsp =
+    effectiveUpmix !== 'Off' ||
+    cfg.dialogueBoost !== 'Off' ||
+    cfg.nightMode ||
+    cfg.bassBoost ||
+    cfg.audioDelayMs !== 0;
+
   const audioMap = (() => {
-    if (cfg.audioMode === 'Keep original' && !cfg.upmixStereo && cfg.subtitleMode !== 'Burn in') {
+    if (cfg.audioMode === 'Keep original' && !hasAudioDsp && cfg.subtitleMode !== 'Burn in') {
       return '-map 0 -c copy';
     }
     const codec = cfg.audioFormat === 'Dolby Digital' ? 'ac3' : cfg.audioFormat === 'Dolby Digital Plus' ? 'eac3' : 'dca';
@@ -223,7 +247,21 @@ export function buildPipelinePreview(cfg: WorkbenchConfig): PipelinePreview[] {
       : cfg.audioFormat === 'Dolby Digital Plus'
       ? (cfg.audioBitrate === 'Maximum' ? '1024k' : '640k')
       : (cfg.audioBitrate === 'Maximum' ? '1536k' : '768k');
-    const upmixAf = cfg.upmixStereo ? ` -filter:a:0 aresample,aformat=channel_layouts=stereo,surround,aformat=channel_layouts=${layout}` : '';
+    const afChain: string[] = [];
+    if (effectiveUpmix === 'Cinema 5.1') {
+      afChain.push('pan=5.1(side)|FL=0.9*FL|FR=0.9*FR|FC=0.5*FL+0.5*FR|LFE=0.35*FL+0.35*FR|SL=0.55*FL-0.4*FR|SR=0.55*FR-0.4*FL');
+    } else if (effectiveUpmix === 'Ambient Wide') {
+      afChain.push(`surround=chl_out=${layout}:lfe_low=120:lfe_high=220`);
+    }
+    if (cfg.dialogueBoost !== 'Off') {
+      afChain.push(`equalizer=f=1800:width_type=o:width=2.0:g=${cfg.dialogueBoost === '+6 dB' ? 6 : 3}`);
+    }
+    if (cfg.bassBoost) afChain.push('bass=g=3.5:f=90:w=0.6');
+    if (cfg.nightMode) afChain.push('dynaudnorm=f=150:g=15:p=0.92:m=6.0');
+    if (cfg.audioDelayMs > 0) afChain.push(`adelay=${cfg.audioDelayMs}:all=1`);
+    else if (cfg.audioDelayMs < 0) afChain.push(`atrim=start=${(-cfg.audioDelayMs / 1000).toFixed(3)},asetpts=PTS-STARTPTS`);
+    if (hasAudioDsp) afChain.push('alimiter=limit=0.95');
+    const upmixAf = afChain.length > 0 ? ` -filter:a:0 "${afChain.join(',')}"` : '';
     const strict = codec === 'dca' ? ' -strict -2' : '';
     if (cfg.audioMode === 'Convert and keep the original') {
       return `-map 0:v:0 -map 0:a:0 -c:a:0 ${codec} -b:a:0 ${br51}${upmixAf} -disposition:a:0 default -map 0:a:0 -c:a:1 copy -disposition:a:1 0${strict}`;
@@ -231,7 +269,7 @@ export function buildPipelinePreview(cfg: WorkbenchConfig): PipelinePreview[] {
     return `-map 0:v:0 -map 0:a:0 -c:a:0 ${codec} -b:a:0 ${br51}${upmixAf}${strict}`;
   })();
 
-  const fastBlocked = (cfg.srcHdr && cfg.tonemapHdr) || cfg.subtitleMode === 'Burn in';
+  const fastBlocked = (cfg.srcHdr && cfg.tonemapHdr) || cfg.deinterlace || cfg.sharpen || cfg.subtitleMode === 'Burn in';
   const scaleCuda = needsResize
     ? `scale_cuda=${width}:${height}:format=nv12:interp_algo=lanczos`
     : 'scale_cuda=format=nv12:interp_algo=lanczos';

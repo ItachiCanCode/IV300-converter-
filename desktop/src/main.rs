@@ -5,6 +5,7 @@ mod ffmpeg;
 mod models;
 mod plex;
 mod tray;
+mod updater;
 
 use app::Iv300App;
 use eframe::egui;

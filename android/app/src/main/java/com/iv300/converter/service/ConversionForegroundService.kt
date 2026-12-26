@@ -43,7 +43,7 @@ object ConversionSessionStore {
     private val _vfd = MutableStateFlow(VfdUiState())
     val vfd: StateFlow<VfdUiState> = _vfd.asStateFlow()
 
-    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.4.0 Universal ready"))
+    private val _logs = MutableStateFlow<List<String>>(listOf("[BOOT] IV300 Converter Android v2.5.0 Universal ready"))
     val logs: StateFlow<List<String>> = _logs.asStateFlow()
 
     private val _lastEvent = MutableStateFlow<Ps5SfxEvent?>(null)
@@ -143,9 +143,19 @@ object ConversionSessionStore {
         if (_vfd.value.isRunning) return
         val cfg = _config.value
         val q = _queue.value
+        val isStereo = cfg.audioChannelMode.name == "DOWNMIX_2_0" || (cfg.audioChannelMode.name == "AUTO" && cfg.downmixStereo)
+        val isUpmix = cfg.audioChannelMode.name == "UPMIX_5_1"
+        val dspTags = buildList {
+            if (isUpmix) add("UPMIX 5.1")
+            if (cfg.dialogueBoost.name != "OFF") add("DLG ${cfg.dialogueBoost.label}")
+            if (cfg.nightModeDrc) add("DRC")
+            if (cfg.bassBoost) add("BASS")
+        }
         val audioSummary = when {
             cfg.audioMode.name == "KEEP_ORIGINAL" -> "AUDIO PASSTHROUGH"
-            cfg.downmixStereo -> "AAC-LC (${cfg.audioBitrate.stereoKbps}K) · STEREO 2.0"
+            isStereo -> "AAC-LC (${cfg.audioBitrate.stereoKbps}K) · 2.0" + if (dspTags.isNotEmpty()) " · ${dspTags.joinToString(" ")}" else ""
+            isUpmix -> "AAC-LC (${cfg.audioBitrate.surroundKbps}K) · ${dspTags.joinToString(" · ")}"
+            dspTags.isNotEmpty() -> "${cfg.audioMode.label.uppercase()} · ${dspTags.joinToString(" · ")}"
             else -> "${cfg.audioMode.label.uppercase()} · 5.1/STEREO"
         }
         val sub = if (q.isEmpty()) "READY - QUEUE EMPTY" else "${q.size} FILE${if (q.size == 1) "" else "S"} QUEUED"
@@ -159,7 +169,7 @@ object ConversionSessionStore {
             totalFiles = q.size,
             pipelineLabel = if (cfg.encoderMode.name == "SNAPDRAGON_QTI") "SOC HARDWARE AVC" else "COMPAT AVC L4.1",
             audioSummary = audioSummary,
-            activeChannels = if (cfg.downmixStereo) 2 else 6,
+            activeChannels = if (isStereo) 2 else 6,
             isRunning = false
         )
     }

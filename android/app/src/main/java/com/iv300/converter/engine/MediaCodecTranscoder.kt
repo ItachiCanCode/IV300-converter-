@@ -16,8 +16,10 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import com.iv300.converter.core.PlexMediaParser
+import com.iv300.converter.model.AudioChannelMode
 import com.iv300.converter.model.AudioMode
 import com.iv300.converter.model.ConversionConfig
+import com.iv300.converter.model.DialogueBoostMode
 import com.iv300.converter.model.EncoderMode
 import com.iv300.converter.model.QueueItem
 import kotlinx.coroutines.Dispatchers
@@ -362,9 +364,15 @@ object MediaCodecTranscoder {
                 mime.equals(MediaFormat.MIMETYPE_AUDIO_EAC3, true)
             val canPass = isMp4NativeAudio || isDolbyPassAllowed
 
+            val needsAudioDsp = cfg.downmixStereo ||
+                cfg.audioChannelMode != AudioChannelMode.AUTO ||
+                cfg.dialogueBoost != DialogueBoostMode.OFF ||
+                cfg.nightModeDrc ||
+                cfg.bassBoost
+
             val wantsDirectPassthrough = when (cfg.audioMode) {
                 AudioMode.KEEP_ORIGINAL -> canPass
-                AudioMode.AUTO_COMPATIBLE -> !cfg.downmixStereo && canPass
+                AudioMode.AUTO_COMPATIBLE -> !needsAudioDsp && canPass
                 AudioMode.CONVERT_AAC -> false
             }
 
@@ -487,8 +495,26 @@ object MediaCodecTranscoder {
         val inChannels = if (srcFormat.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
             srcFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceIn(1, 8)
         } else 2
-        val outChannels = if (cfg.downmixStereo || inChannels <= 2) min(2, inChannels).coerceAtLeast(1) else min(6, inChannels)
+        val effectiveChannelMode = if (cfg.audioChannelMode != AudioChannelMode.AUTO) {
+            cfg.audioChannelMode
+        } else if (cfg.downmixStereo) {
+            AudioChannelMode.DOWNMIX_2_0
+        } else {
+            AudioChannelMode.AUTO
+        }
+        val outChannels = when (effectiveChannelMode) {
+            AudioChannelMode.UPMIX_5_1 -> 6
+            AudioChannelMode.DOWNMIX_2_0 -> min(2, inChannels).coerceAtLeast(1)
+            AudioChannelMode.AUTO -> if (inChannels <= 2) min(2, inChannels).coerceAtLeast(1) else min(6, inChannels)
+        }
         val targetBitrateKbps = if (outChannels > 2) cfg.audioBitrate.surroundKbps else cfg.audioBitrate.stereoKbps
+        val dspState = AudioDspState(
+            sampleRate = sampleRate,
+            dialogueGain = cfg.dialogueBoost.gainFactor,
+            nightModeDrc = cfg.nightModeDrc,
+            bassBoost = cfg.bassBoost
+        )
+        onLog("AUDIO DSP mode=${effectiveChannelMode.label} out=${outChannels}ch dlg=${cfg.dialogueBoost.label} drc=${cfg.nightModeDrc} bass=${cfg.bassBoost}")
 
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
@@ -560,7 +586,7 @@ object MediaCodecTranscoder {
                             lastDecPtsUs = decInfo.presentationTimeUs
                             pcmBuf.position(decInfo.offset)
                             pcmBuf.limit(decInfo.offset + decInfo.size)
-                            val pcmBytes = downmixOrFitPcm16(pcmBuf, actualInChannels, outChannels)
+                            val pcmBytes = processAudioPcm16(pcmBuf, actualInChannels, outChannels, dspState)
                             var offset = 0
                             while (offset < pcmBytes.size) {
                                 if (stopRequested.get() || Thread.currentThread().isInterrupted) throw ConversionStoppedException()
@@ -653,38 +679,124 @@ object MediaCodecTranscoder {
         }
     }
 
-    private fun downmixOrFitPcm16(pcmBuf: ByteBuffer, inCh: Int, outCh: Int): ByteArray {
+    private class AudioDspState(
+        sampleRate: Int,
+        val dialogueGain: Float,
+        val nightModeDrc: Boolean,
+        val bassBoost: Boolean
+    ) {
+        // Single-pole 120 Hz low-pass coefficient for LFE / bass shelf extraction
+        val lpAlpha: Float = (2.0 * Math.PI * 120.0 / sampleRate.coerceAtLeast(8000)).toFloat().coerceIn(0.005f, 0.25f)
+        var lfeState: Float = 0f
+        var bassStateL: Float = 0f
+        var bassStateR: Float = 0f
+        // Fast-attack, slow-release envelope follower for Night Mode DRC
+        var env: Float = 0.05f
+        val attackCoeff: Float = 0.015f
+        val releaseCoeff: Float = 0.00025f
+
+        val hasProcessing: Boolean
+            get() = dialogueGain > 1.01f || nightModeDrc || bassBoost
+    }
+
+    private fun processAudioPcm16(
+        pcmBuf: ByteBuffer,
+        inCh: Int,
+        outCh: Int,
+        dsp: AudioDspState
+    ): ByteArray {
         val len = pcmBuf.remaining()
         val raw = ByteArray(len)
         pcmBuf.get(raw)
-        if (len == 0 || inCh == outCh || inCh <= 0 || outCh <= 0) return raw
+        if (len == 0 || inCh <= 0 || outCh <= 0) return raw
+        if (inCh == outCh && !dsp.hasProcessing) return raw
 
         val frames = len / (2 * inCh)
         val out = ByteArray(frames * 2 * outCh)
+        val chSamples = FloatArray(max(6, outCh))
+
         for (f in 0 until frames) {
             val baseIn = f * 2 * inCh
             val baseOut = f * 2 * outCh
+
+            fun readIn(ch: Int): Float {
+                val idx = baseIn + ch * 2
+                if (idx + 1 >= raw.size) return 0f
+                return (((raw[idx + 1].toInt() shl 8) or (raw[idx].toInt() and 0xFF)).toShort().toInt()) / 32768f
+            }
+
             if (outCh == 2 && inCh >= 6) {
-                // ITU 5.1 -> Stereo downmix (L/R + 0.707*C + 0.707*Ls/Rs)
-                fun sample(ch: Int): Int {
-                    val idx = baseIn + ch * 2
-                    return ((raw[idx + 1].toInt() shl 8) or (raw[idx].toInt() and 0xFF)).toShort().toInt()
-                }
-                val c = (sample(2) * 0.707f).toInt()
-                val l = (sample(0) + c + (sample(4) * 0.707f).toInt()).coerceIn(-32768, 32767)
-                val r = (sample(1) + c + (sample(5) * 0.707f).toInt()).coerceIn(-32768, 32767)
-                out[baseOut] = (l and 0xFF).toByte()
-                out[baseOut + 1] = ((l ushr 8) and 0xFF).toByte()
-                out[baseOut + 2] = (r and 0xFF).toByte()
-                out[baseOut + 3] = ((r ushr 8) and 0xFF).toByte()
+                // ITU 5.1 -> Stereo downmix with optional dialogue focus on center channel
+                val c = readIn(2) * 0.707f * dsp.dialogueGain
+                chSamples[0] = readIn(0) + c + readIn(4) * 0.707f
+                chSamples[1] = readIn(1) + c + readIn(5) * 0.707f
+            } else if (outCh == 6 && inCh <= 2) {
+                // Real matrix Stereo -> 5.1 Cinema Surround upmix
+                val l = readIn(0)
+                val r = if (inCh >= 2) readIn(1) else l
+                val mid = (l + r) * 0.5f
+                val side = (l - r) * 0.5f
+                // Low-pass filter mono sum for dedicated LFE subwoofer channel
+                dsp.lfeState += dsp.lpAlpha * (mid - dsp.lfeState)
+                chSamples[0] = l * 0.88f
+                chSamples[1] = r * 0.88f
+                chSamples[2] = mid * dsp.dialogueGain
+                chSamples[3] = dsp.lfeState * (if (dsp.bassBoost) 1.35f else 0.9f)
+                chSamples[4] = side * 0.65f
+                chSamples[5] = -side * 0.65f
             } else {
                 for (c in 0 until outCh) {
-                    val srcCh = min(c, inCh - 1)
-                    val idxIn = baseIn + srcCh * 2
-                    val idxOut = baseOut + c * 2
-                    out[idxOut] = raw[idxIn]
-                    out[idxOut + 1] = raw[idxIn + 1]
+                    var s = readIn(min(c, inCh - 1))
+                    if (outCh == 6 && c == 2) {
+                        s *= dsp.dialogueGain
+                    } else if (outCh == 6 && c == 3 && dsp.bassBoost) {
+                        s *= 1.4f
+                    }
+                    chSamples[c] = s
                 }
+                if (outCh == 2 && dsp.dialogueGain > 1.01f) {
+                    val mid = (chSamples[0] + chSamples[1]) * 0.5f
+                    val boost = mid * (dsp.dialogueGain - 1.0f) * 0.7f
+                    chSamples[0] += boost
+                    chSamples[1] += boost
+                }
+            }
+
+            if (dsp.bassBoost && outCh == 2) {
+                dsp.bassStateL += dsp.lpAlpha * (chSamples[0] - dsp.bassStateL)
+                dsp.bassStateR += dsp.lpAlpha * (chSamples[1] - dsp.bassStateR)
+                chSamples[0] += dsp.bassStateL * 0.45f
+                chSamples[1] += dsp.bassStateR * 0.45f
+            }
+
+            if (dsp.nightModeDrc) {
+                var peak = 0f
+                for (c in 0 until outCh) {
+                    val a = kotlin.math.abs(chSamples[c])
+                    if (a > peak) peak = a
+                }
+                val coeff = if (peak > dsp.env) dsp.attackCoeff else dsp.releaseCoeff
+                dsp.env += coeff * (peak - dsp.env)
+                // Gentle target-RMS leveler: boosts quiet speech up to ~2.4x, tames loud peaks cleanly
+                val target = 0.22f
+                val gain = (target / dsp.env.coerceAtLeast(0.06f)).coerceIn(0.45f, 2.4f)
+                for (c in 0 until outCh) {
+                    chSamples[c] *= gain
+                }
+            }
+
+            for (c in 0 until outCh) {
+                // Soft-knee limiter to prevent harsh digital clipping
+                val s = chSamples[c]
+                val limited = when {
+                    s > 0.92f -> 0.92f + (s - 0.92f) / (1f + (s - 0.92f) * 4f) * 0.08f
+                    s < -0.92f -> -0.92f + (s + 0.92f) / (1f + (-s - 0.92f) * 4f) * 0.08f
+                    else -> s
+                }
+                val pcm = (limited * 32767f).toInt().coerceIn(-32768, 32767)
+                val idxOut = baseOut + c * 2
+                out[idxOut] = (pcm and 0xFF).toByte()
+                out[idxOut + 1] = ((pcm ushr 8) and 0xFF).toByte()
             }
         }
         return out

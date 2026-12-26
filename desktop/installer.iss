@@ -1,4 +1,4 @@
-; IV300 Converter v2.4.0 — Windows Setup Wizard (Inno Setup 6)
+; IV300 Converter v2.5.0 — Windows Setup Wizard (Inno Setup 6)
 ; Features:
 ;   - License & Terms acceptance required before install
 ;   - Custom install folder picker (per-user by default, no forced admin prompt)
@@ -7,7 +7,7 @@
 ;   - Blue camcorder app icon throughout wizard & shortcuts
 
 #define MyAppName "IV300 Converter"
-#define MyAppVersion "2.4.0"
+#define MyAppVersion "2.5.0"
 #define MyAppPublisher "IV300 Converter Contributors"
 #define MyAppExeName "iv300-converter.exe"
 

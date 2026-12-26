@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 pub const APP_NAME: &str = "IV300 Studio";
-pub const APP_VERSION: &str = "2.4.0";
+pub const APP_VERSION: &str = "2.5.0";
 
 pub const VIDEO_EXTENSIONS: &[&str] = &[
     "mkv", "mp4", "avi", "mov", "m2ts", "ts", "webm", "wmv", "flv", "m4v",
@@ -250,6 +250,56 @@ impl ScaleMode {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum TargetFps {
+    #[default]
+    Source,
+    Fps30,
+    Fps60,
+}
+
+impl TargetFps {
+    pub const ALL: [TargetFps; 3] = [Self::Source, Self::Fps30, Self::Fps60];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Source => "Match Source",
+            Self::Fps30 => "30 FPS Cap",
+            Self::Fps60 => "60 FPS Cap",
+        }
+    }
+
+    pub fn cap_value(self) -> Option<u32> {
+        match self {
+            Self::Source => None,
+            Self::Fps30 => Some(30),
+            Self::Fps60 => Some(60),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum QueueFilter {
+    #[default]
+    All,
+    Queued,
+    Done,
+    Failed,
+}
+
+impl QueueFilter {
+    pub const ALL: [QueueFilter; 4] = [Self::All, Self::Queued, Self::Done, Self::Failed];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => "All",
+            Self::Queued => "Queued",
+            Self::Done => "Done",
+            Self::Failed => "Issues",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum AudioMode {
     KeepOriginal,
     #[default]
@@ -347,6 +397,54 @@ impl SubtitleMode {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum UpmixMode {
+    #[default]
+    Off,
+    Cinema51,
+    AmbientWide,
+}
+
+impl UpmixMode {
+    pub const ALL: [UpmixMode; 3] = [Self::Off, Self::Cinema51, Self::AmbientWide];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "Off",
+            Self::Cinema51 => "Cinema 5.1",
+            Self::AmbientWide => "Ambient Wide",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum DialogueBoost {
+    #[default]
+    Off,
+    Medium,
+    High,
+}
+
+impl DialogueBoost {
+    pub const ALL: [DialogueBoost; 3] = [Self::Off, Self::Medium, Self::High];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "Off",
+            Self::Medium => "+3 dB",
+            Self::High => "+6 dB",
+        }
+    }
+
+    pub fn gain_db(self) -> Option<u32> {
+        match self {
+            Self::Off => None,
+            Self::Medium => Some(3),
+            Self::High => Some(6),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ConversionSettings {
@@ -354,7 +452,10 @@ pub struct ConversionSettings {
     pub preset: SpeedPreset,
     pub quality: i32,
     pub scale_mode: ScaleMode,
+    pub target_fps: TargetFps,
     pub tonemap_hdr: bool,
+    pub deinterlace: bool,
+    pub sharpen: bool,
 
     // Desktop-specific PC CPU/GPU & tray behavior
     pub cpu_threads: CpuThreadLimit,
@@ -367,6 +468,12 @@ pub struct ConversionSettings {
     pub audio_format: AudioFormat,
     pub audio_bitrate: AudioBitrate,
     pub upmix_stereo: bool,
+    pub downmix_stereo: bool,
+    pub upmix_mode: UpmixMode,
+    pub dialogue_boost: DialogueBoost,
+    pub night_mode: bool,
+    pub bass_boost: bool,
+    pub audio_delay_ms: i32,
     pub track_mode_overrides: BTreeMap<usize, AudioMode>,
 
     pub subtitle_mode: SubtitleMode,
@@ -376,6 +483,9 @@ pub struct ConversionSettings {
     pub plex_layout: bool,
 
     pub theme: AppTheme,
+    pub accent_index: u8,
+    pub reduce_motion: bool,
+    pub auto_check_updates: bool,
     pub glass_opacity: f32,
     pub specular_intensity: f32,
 }
@@ -387,7 +497,10 @@ impl Default for ConversionSettings {
             preset: SpeedPreset::Balanced,
             quality: 20,
             scale_mode: ScaleMode::Max1080p,
+            target_fps: TargetFps::Source,
             tonemap_hdr: true,
+            deinterlace: false,
+            sharpen: false,
             cpu_threads: CpuThreadLimit::Auto,
             hw_decode: true,
             low_priority: false,
@@ -397,14 +510,45 @@ impl Default for ConversionSettings {
             audio_format: AudioFormat::Ac3,
             audio_bitrate: AudioBitrate::Standard,
             upmix_stereo: false,
+            downmix_stereo: false,
+            upmix_mode: UpmixMode::Off,
+            dialogue_boost: DialogueBoost::Off,
+            night_mode: false,
+            bass_boost: false,
+            audio_delay_ms: 0,
             track_mode_overrides: BTreeMap::new(),
             subtitle_mode: SubtitleMode::KeepExternal,
             burn_source: "auto".to_string(),
             save_to_dir: String::new(),
             plex_layout: true,
             theme: AppTheme::Glass,
+            accent_index: 0,
+            reduce_motion: false,
+            auto_check_updates: false,
             glass_opacity: 0.42,
             specular_intensity: 0.82,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum QueueSort {
+    #[default]
+    Added,
+    Name,
+    Size,
+    Status,
+}
+
+impl QueueSort {
+    pub const ALL: [QueueSort; 4] = [Self::Added, Self::Name, Self::Size, Self::Status];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Added => "Added",
+            Self::Name => "Name",
+            Self::Size => "Size",
+            Self::Status => "Status",
         }
     }
 }

@@ -104,24 +104,24 @@ interface DownloadVersionGroup {
 
 const ACTIONS_RELEASES_URL =
   'https://github.com/ItachiCanCode/IV300-converter-/actions';
-const RELEASES_V24_URL =
-  'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.4.0';
+const RELEASES_V25_URL =
+  'https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0';
 
 const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Android v2.4.0 (APK & AAB)',
+    heading: 'Android v2.5.0 (APK & AAB)',
     items: [
       {
-        name: 'IV300-Converter-v2.4.0-universal.apk',
-        label: 'Universal APK (v2.4.0 Releases)',
-        href: RELEASES_V24_URL,
+        name: 'IV300-Converter-v2.5.0-universal.apk',
+        label: 'Universal APK (v2.5.0 Releases)',
+        href: RELEASES_V25_URL,
         meta: 'ARM64 / ARMv7 / x86 · Android 7–17 · GitHub Releases',
         badge: 'APK',
       },
       {
-        name: 'IV300-Converter-v2.4.0-playstore.aab',
-        label: 'App Bundle (.aab · v2.4.0)',
-        href: RELEASES_V24_URL,
+        name: 'IV300-Converter-v2.5.0-playstore.aab',
+        label: 'App Bundle (.aab · v2.5.0)',
+        href: RELEASES_V25_URL,
         meta: 'Play Store bundle · GitHub Releases',
       },
     ],
@@ -130,17 +130,17 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
     heading: 'Source & Cloud Build',
     items: [
       {
-        name: 'IV300-Android-v2.4.0.zip',
-        label: 'v2.4.0 Source ZIP (Android Studio)',
-        href: './downloads/IV300-Android-v2.4.0.zip',
-        meta: '537 KB · Camcorder icon · Original chimes · Direct launch',
+        name: 'IV300-Android-v2.5.0.zip',
+        label: 'v2.5.0 Source ZIP (Android Studio)',
+        href: './downloads/IV300-Android-v2.5.0.zip',
+        meta: '547 KB · In-app updates · Surround DSP · Shortcuts',
         badge: 'SOURCE',
       },
       {
         name: 'GitHub Actions APK / AAB',
-        label: 'Build fresh v2.4.0 APK on Actions',
+        label: 'Build fresh v2.5.0 APK on Actions',
         href: ACTIONS_RELEASES_URL,
-        meta: 'Free cloud build · Compiles latest Android v2.4.0',
+        meta: 'Free cloud build · Compiles latest Android v2.5.0',
       },
     ],
   },
@@ -148,25 +148,25 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
 
 const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
   {
-    heading: 'Windows v2.4.0 (Installer & Standalone)',
+    heading: 'Windows v2.5.0 (Installer & Standalone)',
     items: [
       {
-        name: 'IV300-Converter-v2.4.0-win-x64-Setup.exe',
+        name: 'IV300-Converter-v2.5.0-win-x64-Setup.exe',
         label: 'Setup Wizard Installer (.exe)',
-        href: RELEASES_V24_URL,
+        href: RELEASES_V25_URL,
         meta: 'Terms · Folder picker · Optional FFmpeg · Uninstaller',
         badge: 'INSTALLER',
       },
       {
-        name: 'IV300-Converter-v2.4.0-win-x64.msi',
+        name: 'IV300-Converter-v2.5.0-win-x64.msi',
         label: 'Windows MSI Installer (.msi)',
-        href: RELEASES_V24_URL,
+        href: RELEASES_V25_URL,
         meta: 'Selectable-feature MSI · Native Rust egui · x64',
       },
       {
-        name: 'IV300-Converter-v2.4.0-win-x64-Standalone.exe',
+        name: 'IV300-Converter-v2.5.0-win-x64-Standalone.exe',
         label: 'Standalone App (.exe)',
-        href: RELEASES_V24_URL,
+        href: RELEASES_V25_URL,
         meta: 'Single-file portable app · No installer or .bat builder',
         badge: 'STANDALONE',
       },
@@ -179,12 +179,12 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Converter.zip',
         label: 'Cross-Platform Source ZIP (Cargo)',
         href: './downloads/IV300-Converter.zip',
-        meta: '197 KB · Native Rust egui · Zero .bat builders',
+        meta: '201 KB · Native Rust · In-app updates · Ctrl+K palette',
         badge: 'SOURCE',
       },
       {
-        name: 'GitHub Actions v2.4.0 Build',
-        label: 'Build fresh v2.4.0 binaries on Actions',
+        name: 'GitHub Actions v2.5.0 Build',
+        label: 'Build fresh v2.5.0 binaries on Actions',
         href: ACTIONS_RELEASES_URL,
         meta: 'Compiles Setup.exe, MSI & Standalone.exe in cloud',
       },
@@ -463,6 +463,8 @@ function loadDesktopConfig(): WorkbenchConfig {
       quality,
       scaleMode: pick(p.scaleMode, ['Max 1080p', 'Always 1080p'] as const, DEFAULT_CONFIG.scaleMode),
       tonemapHdr: typeof p.tonemapHdr === 'boolean' ? p.tonemapHdr : DEFAULT_CONFIG.tonemapHdr,
+      deinterlace: typeof p.deinterlace === 'boolean' ? p.deinterlace : DEFAULT_CONFIG.deinterlace,
+      sharpen: typeof p.sharpen === 'boolean' ? p.sharpen : DEFAULT_CONFIG.sharpen,
       audioMode: pick(
         p.audioMode,
         ['Keep original', 'Convert', 'Convert and keep the original'] as const,
@@ -475,6 +477,14 @@ function loadDesktopConfig(): WorkbenchConfig {
       ),
       audioBitrate: pick(p.audioBitrate, ['Standard', 'Maximum'] as const, DEFAULT_CONFIG.audioBitrate),
       upmixStereo: typeof p.upmixStereo === 'boolean' ? p.upmixStereo : DEFAULT_CONFIG.upmixStereo,
+      upmixMode: pick(p.upmixMode, ['Off', 'Cinema 5.1', 'Ambient Wide'] as const, p.upmixStereo ? 'Cinema 5.1' : DEFAULT_CONFIG.upmixMode),
+      dialogueBoost: pick(p.dialogueBoost, ['Off', '+3 dB', '+6 dB'] as const, DEFAULT_CONFIG.dialogueBoost),
+      nightMode: typeof p.nightMode === 'boolean' ? p.nightMode : DEFAULT_CONFIG.nightMode,
+      bassBoost: typeof p.bassBoost === 'boolean' ? p.bassBoost : DEFAULT_CONFIG.bassBoost,
+      audioDelayMs:
+        typeof p.audioDelayMs === 'number' && Number.isFinite(p.audioDelayMs)
+          ? Math.max(-500, Math.min(500, Math.round(p.audioDelayMs)))
+          : DEFAULT_CONFIG.audioDelayMs,
       subtitleMode: pick(p.subtitleMode, ['Keep + Add external', 'Burn in'] as const, DEFAULT_CONFIG.subtitleMode),
       plexLayout: typeof p.plexLayout === 'boolean' ? p.plexLayout : DEFAULT_CONFIG.plexLayout,
       srcWidth:
@@ -798,9 +808,15 @@ export default function App() {
 
   const audioSummary = useMemo(() => {
     if (cfg.audioMode === 'Keep original') return 'AUDIO PASSTHROUGH';
-    const upmix = cfg.upmixStereo ? ' · UPMIX 5.1' : '';
-    return `${cfg.audioFormat.toUpperCase()} (${cfg.audioBitrate.toUpperCase()})${upmix}`;
-  }, [cfg.audioMode, cfg.audioFormat, cfg.audioBitrate, cfg.upmixStereo]);
+    const tags: string[] = [];
+    if (cfg.upmixMode !== 'Off') tags.push(`UPMIX ${cfg.upmixMode.toUpperCase()}`);
+    else if (cfg.upmixStereo) tags.push('UPMIX 5.1');
+    if (cfg.dialogueBoost !== 'Off') tags.push(`DLG ${cfg.dialogueBoost}`);
+    if (cfg.nightMode) tags.push('DRC');
+    if (cfg.bassBoost) tags.push('BASS');
+    if (cfg.audioDelayMs !== 0) tags.push(`${cfg.audioDelayMs > 0 ? '+' : ''}${cfg.audioDelayMs}MS`);
+    return `${cfg.audioFormat.toUpperCase()} (${cfg.audioBitrate.toUpperCase()})${tags.length ? ` · ${tags.join(' · ')}` : ''}`;
+  }, [cfg.audioMode, cfg.audioFormat, cfg.audioBitrate, cfg.upmixStereo, cfg.upmixMode, cfg.dialogueBoost, cfg.nightMode, cfg.bassBoost, cfg.audioDelayMs]);
 
   const activeMeta = XMB_CATEGORIES.find((c) => c.id === activeTab) ?? XMB_CATEGORIES[0];
 
@@ -949,7 +965,7 @@ export default function App() {
               <div className="flex flex-col items-center gap-6">
                 <KineticLineReveal delay={0.04}>
                   <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF]">
-                    IV300 Converter · v2.4 Rust + Android
+                    IV300 Converter · v2.5 Rust + Android
                   </div>
                 </KineticLineReveal>
 
@@ -1213,7 +1229,7 @@ export default function App() {
                       { big: 'Glass', label: 'Liquid Finish', sub: 'Frosted sapphire translucency' },
                       { big: '0%', label: 'VFD Flicker', sub: 'Damped monotonic progress' },
                       { big: '7–17', label: 'Android OS', sub: 'ARM64 · ARMv7 · x86' },
-                      { big: 'v2.4.0', label: 'Native Rust', sub: 'Win · macOS · Linux · zero HTML' },
+                      { big: 'v2.5.0', label: 'Native Rust', sub: 'Win · macOS · Linux · full parity' },
                     ].map((stat, idx) => (
                       <div
                         key={stat.label}
@@ -1237,30 +1253,30 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="sony-btn-primary-wrap">
                       <a
-                        href={RELEASES_V24_URL}
+                        href={RELEASES_V25_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => void playPs5Sound('select')}
                         className="sony-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                        Android v2.4.0 APK (Releases)
+                        Android v2.5.0 APK (Releases)
                       </a>
                     </span>
                     <a
-                      href="./downloads/IV300-Android-v2.4.0.zip"
-                      download="IV300-Android-v2.4.0.zip"
+                      href="./downloads/IV300-Android-v2.5.0.zip"
+                      download="IV300-Android-v2.5.0.zip"
                       onClick={(e) =>
                         handleVerifiedDownload(
                           e,
-                          './downloads/IV300-Android-v2.4.0.zip',
-                          'IV300-Android-v2.4.0.zip'
+                          './downloads/IV300-Android-v2.5.0.zip',
+                          'IV300-Android-v2.5.0.zip'
                         )
                       }
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-[11px] tracking-[0.1em] uppercase whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5 theme-accent-text" aria-hidden="true" />
-                      Android Source (537 KB)
+                      Android Source (547 KB)
                     </a>
                     <button
                       type="button"
@@ -1310,7 +1326,7 @@ export default function App() {
                           IV300 Studio
                         </div>
                         <div className="font-mono text-[10px] theme-text-muted leading-tight mt-0.5">
-                          HT-IV300 · v2.4.0 Rust
+                          HT-IV300 · v2.5.0 Rust
                         </div>
                       </div>
                     </div>
@@ -1632,6 +1648,30 @@ export default function App() {
                                 />
                                 Tone-map HDR to SDR (zscale + hable)
                               </label>
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.deinterlace}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, deinterlace: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Deinterlace TV / DVD sources (yadif)
+                              </label>
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.sharpen}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, sharpen: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Mild crispness / sharpen (unsharp luma)
+                              </label>
                             </div>
                           </motion.div>
                         )}
@@ -1668,18 +1708,80 @@ export default function App() {
                               value={cfg.audioBitrate}
                               onChange={(audioBitrate) => setCfg((c) => ({ ...c, audioBitrate }))}
                             />
-                            <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer pt-4 border-t theme-border">
-                              <input
-                                type="checkbox"
-                                checked={cfg.upmixStereo}
-                                onChange={(e) => {
-                                  void playPs5Sound('select');
-                                  setCfg((c) => ({ ...c, upmixStereo: e.target.checked }));
-                                }}
-                                className="accent-[var(--accent-color)]"
-                              />
-                              Upmix stereo tracks to 5.1 surround (aresample + surround)
-                            </label>
+                            <Segmented
+                              label="Surround Upmix (Stereo → 5.1)"
+                              options={['Off', 'Cinema 5.1', 'Ambient Wide'] as const}
+                              value={cfg.upmixMode}
+                              onChange={(upmixMode) =>
+                                setCfg((c) => ({ ...c, upmixMode, upmixStereo: upmixMode !== 'Off' }))
+                              }
+                            />
+                            <Segmented
+                              label="Dialogue Boost (Vocal Focus)"
+                              options={['Off', '+3 dB', '+6 dB'] as const}
+                              value={cfg.dialogueBoost}
+                              onChange={(dialogueBoost) => setCfg((c) => ({ ...c, dialogueBoost }))}
+                            />
+                            <div className="pt-4 border-t theme-border space-y-2.5">
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.nightMode}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, nightMode: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Night Mode volume leveler (dynaudnorm DRC)
+                              </label>
+                              <label className="flex items-center gap-2.5 text-xs theme-text-primary cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={cfg.bassBoost}
+                                  onChange={(e) => {
+                                    void playPs5Sound('select');
+                                    setCfg((c) => ({ ...c, bassBoost: e.target.checked }));
+                                  }}
+                                  className="accent-[var(--accent-color)]"
+                                />
+                                Sub / Bass Boost (+3.5 dB @ 90 Hz + limiter)
+                              </label>
+                              <div className="pt-1 space-y-1">
+                                <div className="flex items-center justify-between text-[11px] font-mono">
+                                  <span className="theme-text-secondary uppercase tracking-[0.06em]">
+                                    Audio Sync Offset (Lip-Sync)
+                                  </span>
+                                  <span className="theme-accent-text flex items-center gap-2">
+                                    {cfg.audioDelayMs > 0 ? '+' : ''}
+                                    {cfg.audioDelayMs} ms
+                                    {cfg.audioDelayMs !== 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          void playPs5Sound('select');
+                                          setCfg((c) => ({ ...c, audioDelayMs: 0 }));
+                                        }}
+                                        className="underline cursor-pointer"
+                                      >
+                                        Reset
+                                      </button>
+                                    )}
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-500}
+                                  max={500}
+                                  step={25}
+                                  value={cfg.audioDelayMs}
+                                  onChange={(e) =>
+                                    setCfg((c) => ({ ...c, audioDelayMs: Number(e.target.value) }))
+                                  }
+                                  className="w-full accent-[var(--accent-color)]"
+                                />
+                              </div>
+                            </div>
                           </motion.div>
                         )}
 
@@ -2021,7 +2123,7 @@ export default function App() {
           <div className="border-t border-white/10">
             <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
               <span>HT-IV300 · H.264 High@L4.1 · 1080p</span>
-              <span>v2.4.0 Rust · Android v2.4.0</span>
+              <span>v2.5.0 Rust · Android v2.5.0</span>
             </div>
           </div>
         </footer>

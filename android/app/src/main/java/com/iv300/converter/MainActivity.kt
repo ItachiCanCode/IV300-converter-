@@ -1,6 +1,7 @@
 package com.iv300.converter
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -13,6 +14,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Display
@@ -51,8 +53,10 @@ import com.iv300.converter.engine.MediaCodecTranscoder
 import com.iv300.converter.hardware.HardwareOptimizer
 import com.iv300.converter.model.AppThemeMode
 import com.iv300.converter.model.AudioBitrateTier
+import com.iv300.converter.model.AudioChannelMode
 import com.iv300.converter.model.AudioMode
 import com.iv300.converter.model.ConversionConfig
+import com.iv300.converter.model.DialogueBoostMode
 import com.iv300.converter.model.DeviceHardwareReport
 import com.iv300.converter.model.EncoderMode
 import com.iv300.converter.model.GoogleAccountProfile
@@ -73,6 +77,9 @@ import com.iv300.converter.ui.FluidTouchPhysics
 import com.iv300.converter.ui.QueueAdapter
 import com.iv300.converter.ui.VfdPanelView
 import com.iv300.converter.ui.XmbBarView
+import com.iv300.converter.update.AppUpdateChecker
+import com.iv300.converter.update.AppUpdateResult
+import com.iv300.converter.update.ReleaseUpdateInfo
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -180,11 +187,105 @@ class MainActivity : AppCompatActivity() {
         }
         observeSessionState()
         hydrateAsyncStartup()
+        handleIncomingIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(KEY_ACTIVE_TAB, activeTab.name)
         super.onSaveInstanceState(outState)
+    }
+
+    private fun handleIncomingIntent(inIntent: Intent?) {
+        val i = inIntent ?: return
+        when (i.action) {
+            "com.iv300.converter.ACTION_OPEN_SETTINGS" -> {
+                showSettingsModal()
+            }
+            Intent.ACTION_SEND -> {
+                val uri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    i.getParcelableExtra(Intent.EXTRA_STREAM)
+                }
+                if (uri != null) ingestPickedUris(listOf(uri))
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val list: List<Uri> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+                } else {
+                    @Suppress("DEPRECATION")
+                    i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                }
+                if (list.isNotEmpty()) ingestPickedUris(list)
+            }
+        }
+    }
+
+    private fun currentAppVersionName(): String {
+        return runCatching {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            info.versionName?.removeSuffix("-debug") ?: "2.5.0"
+        }.getOrDefault("2.5.0")
+    }
+
+    private fun showUpdateAvailableDialog(info: ReleaseUpdateInfo) {
+        if (isFinishing || isDestroyed) return
+        val body = buildString {
+            append("Version ${info.versionTag} is available (current v${currentAppVersionName()}).")
+            if (info.notesSummary.isNotBlank()) {
+                append("\n\n")
+                append(info.notesSummary)
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Update Available")
+            .setMessage(body)
+            .setPositiveButton("Download APK") { _, _ ->
+                openSafeExternalUrl(info.downloadUrl)
+            }
+            .setNeutralButton("Release Notes") { _, _ ->
+                openSafeExternalUrl(info.releaseUrl)
+            }
+            .setNegativeButton("Later", null)
+            .show()
+    }
+
+    private fun openSafeExternalUrl(url: String) {
+        if (!AppUpdateChecker.isSafeGitHubUrl(url)) {
+            Toast.makeText(this, "Blocked untrusted update link.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            Toast.makeText(this, "Could not open browser for update link.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showWhatsNewDialog() {
+        val notes = """
+            • In-App Updates: Check GitHub Releases right from Settings with optional startup checks.
+            • Home-Theater Audio DSP: Surround Upmix 5.1, Stereo 2.0 Downmix, Dialogue Boost (+3/+6 dB), Night Mode DRC, and Bass Boost.
+            • Unified Motion & Reduced Motion: 180ms smooth tab transitions honoring Android Animator Scale.
+            • Android Polish: Share-sheet video import, launcher app shortcuts, and one-tap Copy Local Diagnostics.
+        """.trimIndent()
+        AlertDialog.Builder(this)
+            .setTitle("What's New in v${currentAppVersionName()}")
+            .setMessage(notes)
+            .setPositiveButton("Close", null)
+            .show()
     }
 
     override fun onResume() {
@@ -287,6 +388,16 @@ class MainActivity : AppCompatActivity() {
                         "${report.totalRamMb / 1024}GB RAM · ${report.availableStorageGb}GB free · " +
                         "${activeDisplayHz.toInt()}Hz · Recommended: ${recommendedPreset.label}"
                 )
+            }
+
+            if (ConversionSessionStore.config.value.autoCheckUpdates) {
+                when (val res = AppUpdateChecker.checkLatestRelease(currentAppVersionName())) {
+                    is AppUpdateResult.Available -> {
+                        ConversionSessionStore.appendLog("[UPDATE] New release available: ${res.info.versionTag}")
+                        if (!isFinishing && !isDestroyed) showUpdateAvailableDialog(res.info)
+                    }
+                    else -> Unit
+                }
             }
         }
     }
@@ -461,10 +572,46 @@ class MainActivity : AppCompatActivity() {
             sfx.play(Ps5SfxEvent.SELECT)
             updateAndPersistConfig { it.copy(audioBitrate = AudioBitrateTier.MAXIMUM) }
         }
-        findViewById<MaterialSwitch>(R.id.cbDownmixStereo).setOnCheckedChangeListener { _, checked ->
-            if (checked != ConversionSessionStore.config.value.downmixStereo) {
+        findViewById<Button>(R.id.btnChAuto).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(audioChannelMode = AudioChannelMode.AUTO, downmixStereo = false) }
+        }
+        findViewById<Button>(R.id.btnChUpmix).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(audioChannelMode = AudioChannelMode.UPMIX_5_1, downmixStereo = false) }
+        }
+        findViewById<Button>(R.id.btnChStereo).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(audioChannelMode = AudioChannelMode.DOWNMIX_2_0, downmixStereo = true) }
+        }
+        findViewById<Button>(R.id.btnDlgOff).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(dialogueBoost = DialogueBoostMode.OFF) }
+        }
+        findViewById<Button>(R.id.btnDlgMed).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(dialogueBoost = DialogueBoostMode.MEDIUM) }
+        }
+        findViewById<Button>(R.id.btnDlgHigh).setOnClickListener { btn ->
+            pulseTap(btn)
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(dialogueBoost = DialogueBoostMode.HIGH) }
+        }
+        findViewById<MaterialSwitch>(R.id.cbNightModeDrc).setOnCheckedChangeListener { _, checked ->
+            if (checked != ConversionSessionStore.config.value.nightModeDrc) {
                 sfx.play(Ps5SfxEvent.SELECT)
-                updateAndPersistConfig { it.copy(downmixStereo = checked) }
+                updateAndPersistConfig { it.copy(nightModeDrc = checked) }
+            }
+        }
+        findViewById<MaterialSwitch>(R.id.cbBassBoost).setOnCheckedChangeListener { _, checked ->
+            if (checked != ConversionSessionStore.config.value.bassBoost) {
+                sfx.play(Ps5SfxEvent.SELECT)
+                updateAndPersistConfig { it.copy(bassBoost = checked) }
             }
         }
 
@@ -1111,6 +1258,67 @@ class MainActivity : AppCompatActivity() {
             sfx.play(Ps5SfxEvent.SELECT)
             showLegalDialog()
         }
+        view.findViewById<MaterialButton>(R.id.btnCopyDiagnostics).setOnClickListener {
+            sfx.play(Ps5SfxEvent.SELECT)
+            val c = ConversionSessionStore.config.value
+            val qCount = ConversionSessionStore.queue.value.size
+            val reduced = isSystemReducedMotion()
+            val summary = buildString {
+                append("IV300 Converter v${currentAppVersionName()} (Android) | ")
+                append("SDK: ${Build.VERSION.SDK_INT} | ")
+                append("Device: ${Build.MANUFACTURER} ${Build.MODEL} | ")
+                append("ABI: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"} | ")
+                append("Theme: ${c.themeMode.title} | ")
+                append("Perf: ${c.performancePreset.name} | ")
+                append("Encoder: ${c.encoderMode.name} | ")
+                append("Queue: $qCount | ")
+                append("ReducedMotion: $reduced | ")
+                append("AutoUpdate: ${c.autoCheckUpdates}")
+            }
+            val cm = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
+            cm?.setPrimaryClip(ClipData.newPlainText("IV300 Diagnostics", summary))
+            Toast.makeText(this, "Copied local diagnostics summary", Toast.LENGTH_SHORT).show()
+        }
+        val swAutoUpdate = view.findViewById<MaterialSwitch>(R.id.swAutoCheckUpdates)
+        val tvUpdateStatus = view.findViewById<TextView>(R.id.tvUpdateStatus)
+        val btnCheckUpdates = view.findViewById<MaterialButton>(R.id.btnCheckUpdates)
+        val btnWhatsNew = view.findViewById<MaterialButton>(R.id.btnWhatsNew)
+        val curVer = currentAppVersionName()
+        swAutoUpdate.isChecked = cfg.autoCheckUpdates
+        tvUpdateStatus.text = "Current version: v$curVer"
+        swAutoUpdate.setOnCheckedChangeListener { _, isChecked ->
+            sfx.play(Ps5SfxEvent.SELECT)
+            updateAndPersistConfig { it.copy(autoCheckUpdates = isChecked) }
+        }
+        btnCheckUpdates.setOnClickListener {
+            sfx.play(Ps5SfxEvent.SELECT)
+            btnCheckUpdates.isEnabled = false
+            tvUpdateStatus.text = "Checking GitHub Releases..."
+            lifecycleScope.launch {
+                when (val res = AppUpdateChecker.checkLatestRelease(curVer)) {
+                    is AppUpdateResult.Available -> {
+                        if (!dialog.isShowing || isFinishing || isDestroyed) return@launch
+                        tvUpdateStatus.text = "Update available: ${res.info.versionTag}"
+                        showUpdateAvailableDialog(res.info)
+                    }
+                    is AppUpdateResult.UpToDate -> {
+                        if (!dialog.isShowing || isFinishing || isDestroyed) return@launch
+                        tvUpdateStatus.text = "Up to date (${res.latestTag})"
+                    }
+                    is AppUpdateResult.Error -> {
+                        if (!dialog.isShowing || isFinishing || isDestroyed) return@launch
+                        tvUpdateStatus.text = res.message
+                    }
+                }
+                if (dialog.isShowing && !isFinishing && !isDestroyed) {
+                    btnCheckUpdates.isEnabled = true
+                }
+            }
+        }
+        btnWhatsNew.setOnClickListener {
+            sfx.play(Ps5SfxEvent.SELECT)
+            showWhatsNewDialog()
+        }
         view.findViewById<MaterialButton>(R.id.btnSetResetAll).setOnClickListener {
             sfx.play(Ps5SfxEvent.BACK)
             val def = ConversionConfig(ps5SfxEnabled = sfx.enabled)
@@ -1118,6 +1326,7 @@ class MainActivity : AppCompatActivity() {
             sw120.isChecked = def.lock120HzUi
             swHdr.isChecked = def.force8BitSdr
             swPlex.isChecked = def.plexLayout
+            swAutoUpdate.isChecked = def.autoCheckUpdates
             refreshEncButtons(def.encoderMode)
             renderThemeControls(def)
             renderPerfPresetButtons(def)
@@ -1154,18 +1363,25 @@ class MainActivity : AppCompatActivity() {
             XmbTab.OUTPUT to findViewById<View>(R.id.panelOutput)
         )
         val shiftPx = 22f * resources.displayMetrics.density * slideDir
+        val reducedMotion = isSystemReducedMotion()
         for ((t, panel) in panels) {
             panel.animate().cancel()
             if (t == tab) {
-                panel.alpha = 0f
-                panel.translationX = shiftPx
-                panel.visibility = View.VISIBLE
-                panel.animate()
-                    .alpha(1f)
-                    .translationX(0f)
-                    .setDuration(200L)
-                    .setInterpolator(xmbInterpolator)
-                    .start()
+                if (reducedMotion) {
+                    panel.alpha = 1f
+                    panel.translationX = 0f
+                    panel.visibility = View.VISIBLE
+                } else {
+                    panel.alpha = 0f
+                    panel.translationX = shiftPx
+                    panel.visibility = View.VISIBLE
+                    panel.animate()
+                        .alpha(1f)
+                        .translationX(0f)
+                        .setDuration(180L)
+                        .setInterpolator(xmbInterpolator)
+                        .start()
+                }
             } else {
                 panel.visibility = View.GONE
                 panel.alpha = 1f
@@ -1174,7 +1390,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isSystemReducedMotion(): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                !ValueAnimator.areAnimatorsEnabled()
+            } else {
+                Settings.Global.getFloat(
+                    contentResolver,
+                    Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1f
+                ) == 0f
+            }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     private fun pulseTap(view: View) {
+        if (isSystemReducedMotion()) return
         view.animate().cancel()
         view.scaleX = 0.96f
         view.scaleY = 0.96f
@@ -1359,7 +1592,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvCurrentFileStatus).setTextColor(textSecondary)
         findViewById<TextView>(R.id.tvBatchMeta).setTextColor(textPrimary)
         findViewById<TextView>(R.id.tvCqValue).setTextColor(textPrimary)
-        findViewById<MaterialSwitch>(R.id.cbDownmixStereo).setTextColor(textPrimary)
+        findViewById<MaterialSwitch>(R.id.cbNightModeDrc).setTextColor(textPrimary)
+        findViewById<MaterialSwitch>(R.id.cbBassBoost).setTextColor(textPrimary)
         findViewById<View>(R.id.topHeaderDivider).setBackgroundColor(dividerColor)
 
         // Theme all 1dp dividers inside the main layout cards and bottom rails
@@ -1384,6 +1618,8 @@ class MainActivity : AppCompatActivity() {
             R.id.segFpsRow,
             R.id.segAudioModeRow,
             R.id.segAudioBrRow,
+            R.id.segAudioChRow,
+            R.id.segDialogueRow,
             R.id.segSubRow
         ).forEach { id ->
             findViewById<FluidSegmentRow>(id).setLightMode(isLight)
@@ -1668,8 +1904,40 @@ class MainActivity : AppCompatActivity() {
         setSegText(findViewById(R.id.btnAudBrStd), cfg.audioBitrate == AudioBitrateTier.STANDARD)
         setSegText(findViewById(R.id.btnAudBrMax), cfg.audioBitrate == AudioBitrateTier.MAXIMUM)
 
-        val cbDown = findViewById<MaterialSwitch>(R.id.cbDownmixStereo)
-        if (cbDown.isChecked != cfg.downmixStereo) cbDown.isChecked = cfg.downmixStereo
+        val effectiveCh = if (cfg.audioChannelMode != AudioChannelMode.AUTO) {
+            cfg.audioChannelMode
+        } else if (cfg.downmixStereo) {
+            AudioChannelMode.DOWNMIX_2_0
+        } else {
+            AudioChannelMode.AUTO
+        }
+        findViewById<FluidSegmentRow>(R.id.segAudioChRow).setActiveIndex(
+            when (effectiveCh) {
+                AudioChannelMode.AUTO -> 0
+                AudioChannelMode.UPMIX_5_1 -> 1
+                AudioChannelMode.DOWNMIX_2_0 -> 2
+            }
+        )
+        setSegText(findViewById(R.id.btnChAuto), effectiveCh == AudioChannelMode.AUTO)
+        setSegText(findViewById(R.id.btnChUpmix), effectiveCh == AudioChannelMode.UPMIX_5_1)
+        setSegText(findViewById(R.id.btnChStereo), effectiveCh == AudioChannelMode.DOWNMIX_2_0)
+
+        findViewById<FluidSegmentRow>(R.id.segDialogueRow).setActiveIndex(
+            when (cfg.dialogueBoost) {
+                DialogueBoostMode.OFF -> 0
+                DialogueBoostMode.MEDIUM -> 1
+                DialogueBoostMode.HIGH -> 2
+            }
+        )
+        setSegText(findViewById(R.id.btnDlgOff), cfg.dialogueBoost == DialogueBoostMode.OFF)
+        setSegText(findViewById(R.id.btnDlgMed), cfg.dialogueBoost == DialogueBoostMode.MEDIUM)
+        setSegText(findViewById(R.id.btnDlgHigh), cfg.dialogueBoost == DialogueBoostMode.HIGH)
+
+        val cbNight = findViewById<MaterialSwitch>(R.id.cbNightModeDrc)
+        if (cbNight.isChecked != cfg.nightModeDrc) cbNight.isChecked = cfg.nightModeDrc
+
+        val cbBass = findViewById<MaterialSwitch>(R.id.cbBassBoost)
+        if (cbBass.isChecked != cfg.bassBoost) cbBass.isChecked = cfg.bassBoost
 
         findViewById<FluidSegmentRow>(R.id.segSubRow).setActiveIndex(
             if (cfg.subtitleMode == SubtitleMode.KEEP_EXTERNAL) 0 else 1

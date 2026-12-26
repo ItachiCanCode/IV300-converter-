@@ -4,9 +4,9 @@
 
 | Version | Supported |
 | --- | --- |
-| `v2.4.x` | Yes (active source and packages) |
-| `v2.2.x` | Security fixes only (prebuilt Android binary) |
-| `<= v2.1` | No (legacy) |
+| `v2.5.x` | Yes (active source and packages) |
+| `v2.4.x` | Security fixes only |
+| `<= v2.3` | No (legacy) |
 
 ## Reporting a Vulnerability
 

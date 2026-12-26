@@ -1,4 +1,4 @@
-name: Build IV300 Converter v2.4 Releases
+name: Build IV300 Converter v2.5 Releases
 
 on:
   workflow_dispatch:
@@ -8,9 +8,9 @@ on:
         type: boolean
         default: true
       release_tag:
-        description: "Release tag name (e.g. v2.4.0)"
+        description: "Release tag name (e.g. v2.5.0)"
         type: string
-        default: "v2.4.0"
+        default: "v2.5.0"
   push:
     branches:
       - main
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK & AAB (v2.4.0)
+    name: Android APK & AAB (v2.5.0)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -69,11 +69,11 @@ jobs:
         run: |
           gradle --no-daemon testReleaseUnitTest assembleRelease bundleRelease
           mkdir -p "$RUNNER_TEMP/android-out"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-playstore.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-universal.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-playstore.aab"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal.apk"
+            "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-universal.apk"
           fi
 
       - name: Build & test debug APK + unsigned release artifacts
@@ -82,9 +82,9 @@ jobs:
         run: |
           gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
           mkdir -p "$RUNNER_TEMP/android-out"
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal-debug.apk"
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-universal-unsigned.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.4.0-playstore-unsigned.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-universal-debug.apk"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-universal-unsigned.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/android-out/IV300-Converter-v2.5.0-playstore-unsigned.aab"
 
       - name: Generate Android SHA-256 checksums
         run: |
@@ -99,12 +99,12 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iv300-android-v2.4.0
+          name: iv300-android-v2.5.0
           path: ${{ runner.temp }}/android-out/*
           if-no-files-found: error
 
   rust-windows:
-    name: Windows Rust EXE & MSI (v2.4 x64)
+    name: Windows Rust EXE & MSI (v2.5.0 x64)
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -149,16 +149,16 @@ jobs:
             wix build IV300Converter.wxs `
               -ext WixToolset.UI.wixext `
               -arch x64 `
-              -o "dist\IV300-Converter-v2.4-win-x64.msi"
+              -o "dist\IV300-Converter-v2.5.0-win-x64.msi"
             & $iscc installer.iss
           } finally {
             Remove-Item LICENSE, TERMS.md, PRIVACY.md, README.md -ErrorAction SilentlyContinue
           }
-          if (-not (Test-Path "dist\IV300-Converter-v2.4-win-x64.msi")) {
-            throw "Expected dist\IV300-Converter-v2.4-win-x64.msi was not created."
+          if (-not (Test-Path "dist\IV300-Converter-v2.5.0-win-x64.msi")) {
+            throw "Expected dist\IV300-Converter-v2.5.0-win-x64.msi was not created."
           }
-          if (-not (Test-Path "dist\IV300-Converter-v2.4.0-win-x64-Setup.exe")) {
-            throw "Expected dist\IV300-Converter-v2.4.0-win-x64-Setup.exe was not created."
+          if (-not (Test-Path "dist\IV300-Converter-v2.5.0-win-x64-Setup.exe")) {
+            throw "Expected dist\IV300-Converter-v2.5.0-win-x64-Setup.exe was not created."
           }
 
       - name: Collect Windows artifacts
@@ -166,14 +166,14 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP "windows-out"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          Copy-Item "desktop\dist\IV300-Converter-v2.4.0-win-x64-Setup.exe" (Join-Path $out "IV300-Converter-v2.4.0-win-x64-Setup.exe")
-          Copy-Item "desktop\dist\IV300-Converter-v2.4-win-x64.msi" (Join-Path $out "IV300-Converter-v2.4.0-win-x64.msi")
-          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.4.0-win-x64-Standalone.exe")
+          Copy-Item "desktop\dist\IV300-Converter-v2.5.0-win-x64-Setup.exe" (Join-Path $out "IV300-Converter-v2.5.0-win-x64-Setup.exe")
+          Copy-Item "desktop\dist\IV300-Converter-v2.5.0-win-x64.msi" (Join-Path $out "IV300-Converter-v2.5.0-win-x64.msi")
+          Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.5.0-win-x64-Standalone.exe")
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iv300-windows-v2.4-x64
+          name: iv300-windows-v2.5.0-x64
           path: ${{ runner.temp }}/windows-out/*
           if-no-files-found: error
 
@@ -191,13 +191,13 @@ jobs:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
-          name: iv300-android-v2.4.0
+          name: iv300-android-v2.5.0
           path: release-assets
 
       - name: Download Windows artifacts
         uses: actions/download-artifact@v4
         with:
-          name: iv300-windows-v2.4-x64
+          name: iv300-windows-v2.5.0-x64
           path: release-assets
 
       - name: Include legal docs

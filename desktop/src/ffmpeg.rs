@@ -1,7 +1,7 @@
 use crate::models::{
     AudioFormat, AudioMode, AudioStreamInfo, ConversionSettings, EncoderMode,
     ExternalSubtitleInfo, MediaInfo, QueueItem, QueueStatus, ScaleMode, SubtitleMode,
-    SubtitleStreamInfo, SUBTITLE_EXTENSIONS, VIDEO_EXTENSIONS,
+    SubtitleStreamInfo, UpmixMode, SUBTITLE_EXTENSIONS, VIDEO_EXTENSIONS,
 };
 use crate::plex::{compute_output_path, compute_target_dimensions};
 use std::io::{BufRead, BufReader};
@@ -423,6 +423,9 @@ fn build_video_filter(
         info.height.max(2),
         settings.scale_mode,
     );
+    if settings.deinterlace {
+        filters.push("yadif=0:-1:0".to_string());
+    }
     if settings.tonemap_hdr && info.is_hdr {
         filters.push(
             "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv".to_string(),
@@ -430,6 +433,14 @@ fn build_video_filter(
     }
     if needs_scale || settings.scale_mode == ScaleMode::Always1080p {
         filters.push(format!("scale={}:{}:flags=lanczos", tw, th));
+    }
+    if settings.sharpen {
+        filters.push("unsharp=5:5:0.45:5:5:0.0".to_string());
+    }
+    if let Some(fps_cap) = settings.target_fps.cap_value() {
+        if info.fps > (fps_cap as f64 + 0.5) {
+            filters.push(format!("fps={}", fps_cap));
+        }
     }
     let burned = if let Some(sub_filter) = build_burn_in_filter(item, info, settings) {
         filters.push(sub_filter);
@@ -439,6 +450,73 @@ fn build_video_filter(
     };
     filters.push("format=yuv420p".to_string());
     (filters.join(","), burned)
+}
+
+fn build_audio_filter(settings: &ConversionSettings, in_channels: u32) -> (Option<String>, Option<u32>) {
+    let mut filters = Vec::new();
+    let effective_upmix = if settings.downmix_stereo {
+        UpmixMode::Off
+    } else if settings.upmix_mode != UpmixMode::Off {
+        settings.upmix_mode
+    } else if settings.upmix_stereo {
+        UpmixMode::Cinema51
+    } else {
+        UpmixMode::Off
+    };
+
+    let mut force_channels: Option<u32> = None;
+    if settings.downmix_stereo && in_channels > 2 {
+        force_channels = Some(2);
+    } else if in_channels <= 2 {
+        match effective_upmix {
+            UpmixMode::Cinema51 => {
+                filters.push(
+                    "pan=5.1(side)|FL=0.9*FL|FR=0.9*FR|FC=0.5*FL+0.5*FR|LFE=0.35*FL+0.35*FR|SL=0.55*FL-0.4*FR|SR=0.55*FR-0.4*FL".to_string(),
+                );
+                force_channels = Some(6);
+            }
+            UpmixMode::AmbientWide => {
+                filters.push("surround=chl_out=5.1:level_in=1.0:level_out=1.0:lfe_low=120:lfe_high=220".to_string());
+                force_channels = Some(6);
+            }
+            UpmixMode::Off => {}
+        }
+    }
+
+    if let Some(db) = settings.dialogue_boost.gain_db() {
+        // Gentle voice presence boost (1.8 kHz band) so dialogue cuts through music/SFX
+        filters.push(format!("equalizer=f=1800:width_type=o:width=2.0:g={}", db));
+    }
+
+    if settings.bass_boost {
+        // Subtle 90 Hz home-theater sub/low-shelf punch with headroom guard
+        filters.push("bass=g=3.5:f=90:w=0.6".to_string());
+    }
+
+    if settings.night_mode {
+        // Dynamic range leveling: lifts quiet dialogue and tames sudden loud peaks
+        filters.push("dynaudnorm=f=150:g=15:p=0.92:m=6.0".to_string());
+    }
+
+    let delay_ms = settings.audio_delay_ms.clamp(-500, 500);
+    if delay_ms > 0 {
+        filters.push(format!("adelay={}:all=1", delay_ms));
+    } else if delay_ms < 0 {
+        let trim_sec = (-delay_ms as f64) / 1000.0;
+        filters.push(format!("atrim=start={:.3},asetpts=PTS-STARTPTS", trim_sec));
+    }
+
+    // Soft peak safety limiter when any gain/DRC stage is active
+    if settings.dialogue_boost.gain_db().is_some() || settings.bass_boost || settings.night_mode || force_channels.is_some() {
+        filters.push("alimiter=limit=0.95".to_string());
+    }
+
+    let af = if filters.is_empty() {
+        None
+    } else {
+        Some(filters.join(","))
+    };
+    (af, force_channels)
 }
 
 fn encoder_chain(pair: &FfmpegPair, settings: &ConversionSettings) -> Vec<(&'static str, Vec<String>)> {
@@ -708,8 +786,12 @@ pub fn run_batch(
                                 format!("-b:a:{}", out_a),
                                 ab.to_string(),
                             ]);
-                            if settings.upmix_stereo && a.channels <= 2 {
-                                cmd.args([format!("-ac:a:{}", out_a), "6".to_string()]);
+                            let (af_opt, force_ch) = build_audio_filter(&settings, a.channels);
+                            if let Some(af) = af_opt {
+                                cmd.args([format!("-filter:a:{}", out_a), af]);
+                            }
+                            if let Some(ch) = force_ch {
+                                cmd.args([format!("-ac:a:{}", out_a), ch.to_string()]);
                             }
                             out_a += 1;
                         }
@@ -721,8 +803,12 @@ pub fn run_batch(
                                 format!("-b:a:{}", out_a),
                                 ab.to_string(),
                             ]);
-                            if settings.upmix_stereo && a.channels <= 2 {
-                                cmd.args([format!("-ac:a:{}", out_a), "6".to_string()]);
+                            let (af_opt, force_ch) = build_audio_filter(&settings, a.channels);
+                            if let Some(af) = af_opt {
+                                cmd.args([format!("-filter:a:{}", out_a), af]);
+                            }
+                            if let Some(ch) = force_ch {
+                                cmd.args([format!("-ac:a:{}", out_a), ch.to_string()]);
                             }
                             out_a += 1;
                             cmd.args(["-map", &src_spec]);

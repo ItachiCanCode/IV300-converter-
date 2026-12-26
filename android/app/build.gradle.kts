@@ -51,8 +51,8 @@ android {
         applicationId = "com.iv300.converter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "2.4.0"
+        versionCode = 8
+        versionName = "2.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resValue("string", "google_web_client_id", googleWebClientId.replace("\"", "\\\""))

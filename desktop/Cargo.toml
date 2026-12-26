@@ -1,6 +1,6 @@
 [package]
 name = "iv300-converter"
-version = "2.4.0"
+version = "2.5.0"
 edition = "2021"
 authors = ["IV300 Converter Contributors"]
 description = "Native Rust desktop converter for H.265/HEVC videos to HT-IV300 USB-compatible H.264/MKV"

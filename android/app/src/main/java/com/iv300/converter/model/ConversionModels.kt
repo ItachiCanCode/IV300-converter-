@@ -78,6 +78,18 @@ enum class AudioBitrateTier(val label: String, val stereoKbps: Int, val surround
     MAXIMUM("Maximum", 320, 512)
 }
 
+enum class AudioChannelMode(val label: String) {
+    AUTO("Auto / Keep"),
+    UPMIX_5_1("Upmix 5.1"),
+    DOWNMIX_2_0("Stereo 2.0")
+}
+
+enum class DialogueBoostMode(val label: String, val gainFactor: Float) {
+    OFF("Off", 1.0f),
+    MEDIUM("+3 dB", 1.41f),
+    HIGH("+6 dB", 2.0f)
+}
+
 enum class SubtitleMode(val label: String) {
     KEEP_EXTERNAL("Keep + External"),
     STRIP_NONE("Video + Audio Only")
@@ -99,6 +111,10 @@ data class ConversionConfig(
     val audioMode: AudioMode = AudioMode.AUTO_COMPATIBLE,
     val audioBitrate: AudioBitrateTier = AudioBitrateTier.STANDARD,
     val downmixStereo: Boolean = false,
+    val audioChannelMode: AudioChannelMode = AudioChannelMode.AUTO,
+    val dialogueBoost: DialogueBoostMode = DialogueBoostMode.OFF,
+    val nightModeDrc: Boolean = false,
+    val bassBoost: Boolean = false,
     val subtitleMode: SubtitleMode = SubtitleMode.KEEP_EXTERNAL,
     val plexLayout: Boolean = true,
     val outputTreeUri: String? = null,
@@ -131,7 +147,8 @@ data class ConversionConfig(
     val darkAccentIndex: Int = 0, // 0=Silver, 1=Emerald, 2=Crimson, 3=Indigo
     val lightWarmth: Int = 30, // 0..100
     val lightHighBorder: Boolean = false,
-    val lightAccentIndex: Int = 0 // 0=Sky, 1=Coral, 2=Sage, 3=Graphite
+    val lightAccentIndex: Int = 0, // 0=Sky, 1=Coral, 2=Sage, 3=Graphite
+    val autoCheckUpdates: Boolean = false
 )
 
 data class DeviceHardwareReport(
