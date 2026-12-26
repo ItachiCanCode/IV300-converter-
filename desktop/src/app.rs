@@ -205,7 +205,7 @@ impl Iv300App {
             None => (None, None),
         };
 
-        Self {
+        let mut app = Self {
             settings,
             active_tab: StudioTab::Queue,
             queue: Vec::new(),
@@ -1224,9 +1224,10 @@ impl Iv300App {
 
         if let Some(idx) = retry_idx {
             if let Some(it) = self.queue.get_mut(idx) {
+                let name = it.file_name();
                 it.status = QueueStatus::Queued;
                 it.progress_pct = 0.0;
-                self.show_toast(ctx, format!("Re-queued {}", it.file_name()));
+                self.show_toast(ctx, format!("Re-queued {}", name));
             }
         }
         if open_out_requested {
