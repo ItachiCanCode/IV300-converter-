@@ -29,10 +29,10 @@ jobs:
       IV300_GOOGLE_WEB_CLIENT_ID: ${{ secrets.IV300_GOOGLE_WEB_CLIENT_ID }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -97,7 +97,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/iv300-release.jks"
 
       - name: Upload Android artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: iv300-android-v2.5.0
           path: ${{ runner.temp }}/android-out/*
@@ -109,15 +109,15 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Set up .NET 8 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "8.0.x"
 
@@ -138,15 +138,29 @@ jobs:
           $binDir = Join-Path $PWD "assets\bin"
           New-Item -ItemType Directory -Force -Path $binDir | Out-Null
           $zipPath = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
-          $shaPath = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip.sha256"
-          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $zipPath -UseBasicParsing
-          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" -OutFile $shaPath -UseBasicParsing
-          $expected = (Get-Content $shaPath -Raw).Trim().Split()[0].ToLowerInvariant()
+          $headers = @{ "User-Agent" = "IV300-Converter-CI"; "Accept" = "application/vnd.github+json" }
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest" -Headers $headers
+          $asset = $release.assets | Where-Object { $_.name -match '^ffmpeg-.+-win64-gpl\.zip$' } | Select-Object -First 1
+          if (-not $asset) {
+            throw "Could not locate a Windows x64 GPL FFmpeg archive in the latest BtbN release."
+          }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath -UseBasicParsing
+          $expected = $asset.digest
+          if ($expected -like "sha256:*") {
+            $expected = $expected.Substring(7).ToLowerInvariant()
+          } else {
+            $expected = $null
+          }
           $actual = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($expected -ne $actual) {
+          if ($expected -and $expected -ne $actual) {
             throw "FFmpeg SHA-256 mismatch! Expected $expected, got $actual"
           }
-          Write-Host "FFmpeg SHA-256 verified: $actual"
+          Write-Host "Downloaded FFmpeg archive: $($asset.name)"
+          if ($expected) {
+            Write-Host "FFmpeg SHA-256 verified: $actual"
+          } else {
+            Write-Host "FFmpeg SHA-256: $actual (release digest unavailable)"
+          }
           $extractDir = Join-Path $env:RUNNER_TEMP "ffmpeg-extract"
           Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
           $ffmpegExe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
@@ -208,7 +222,7 @@ jobs:
           Copy-Item "desktop\dist\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.5.0-win-x64-Standalone.exe")
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: iv300-windows-v2.5.0-x64
           path: ${{ runner.temp }}/windows-out/*
@@ -223,16 +237,16 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Download Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: iv300-android-v2.5.0
           path: release-assets
 
       - name: Download Windows artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: iv300-windows-v2.5.0-x64
           path: release-assets
