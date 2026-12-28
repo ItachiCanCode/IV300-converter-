@@ -3,6 +3,9 @@
   "private": true,
   "version": "2.6.0",
   "type": "module",
+  "description": "IV300 Converter flagship desktop application",
+  "author": "IV300 Converter Contributors",
+  "main": "electron/dist/main.js",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
@@ -31,6 +34,8 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "@types/express": "^4.17.21",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
   }
 }
