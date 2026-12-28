@@ -657,3 +657,148 @@ def export_queue_payload(settings: ConversionSettings, items: List[QueueItem]) -
         "settings": settings.to_dict(),
         "items": [str(item.path) for item in items],
     }
+
+
+PROFILE_SCHEMA_ID = "iv300-ffmpeg-profile/v1"
+
+CINEMA_PRESETS: List[dict] = [
+    {
+        "id": "fast-usb",
+        "label": "Fast USB",
+        "description": "Quick 1080p NVENC · AC-3 5.1",
+        "patch": {
+            "encoder": EncoderMode.HARDWARE_AUTO,
+            "preset": SpeedPreset.FAST,
+            "quality": 22,
+            "scale_mode": ScaleMode.MAX_1080P,
+            "audio_mode": AudioMode.CONVERT,
+            "audio_format": AudioFormat.AC3,
+            "audio_bitrate": AudioBitrate.STANDARD,
+            "night_mode": False,
+            "dialogue_boost": DialogueBoost.OFF,
+        },
+    },
+    {
+        "id": "hdr-archival",
+        "label": "HDR Archival",
+        "description": "Tone-mapped 1080p · Best CQ 17",
+        "patch": {
+            "encoder": EncoderMode.HARDWARE_AUTO,
+            "preset": SpeedPreset.QUALITY,
+            "quality": 17,
+            "tonemap_hdr": True,
+            "sharpen": False,
+            "audio_mode": AudioMode.CONVERT,
+            "audio_format": AudioFormat.EAC3,
+            "audio_bitrate": AudioBitrate.MAXIMUM,
+        },
+    },
+    {
+        "id": "late-night",
+        "label": "Late Night",
+        "description": "Night Mode DRC · +6 dB Dialogue",
+        "patch": {
+            "audio_mode": AudioMode.CONVERT,
+            "audio_format": AudioFormat.AC3,
+            "audio_bitrate": AudioBitrate.STANDARD,
+            "night_mode": True,
+            "dialogue_boost": DialogueBoost.HIGH,
+            "bass_boost": False,
+            "upmix_mode": UpmixMode.CINEMA_51,
+        },
+    },
+    {
+        "id": "dts-cinema",
+        "label": "DTS Cinema",
+        "description": "DTS 5.1 Max · Cinema Upmix",
+        "patch": {
+            "encoder": EncoderMode.HARDWARE_AUTO,
+            "preset": SpeedPreset.QUALITY,
+            "quality": 18,
+            "audio_mode": AudioMode.CONVERT,
+            "audio_format": AudioFormat.DTS,
+            "audio_bitrate": AudioBitrate.MAXIMUM,
+            "upmix_mode": UpmixMode.CINEMA_51,
+            "bass_boost": True,
+            "night_mode": False,
+        },
+    },
+    {
+        "id": "cpu-safe",
+        "label": "CPU Safe",
+        "description": "Universal x264 · Max compatibility",
+        "patch": {
+            "encoder": EncoderMode.CPU_X264,
+            "preset": SpeedPreset.BALANCED,
+            "quality": 20,
+            "scale_mode": ScaleMode.MAX_1080P,
+            "audio_mode": AudioMode.CONVERT,
+            "audio_format": AudioFormat.AC3,
+            "audio_bitrate": AudioBitrate.STANDARD,
+        },
+    },
+]
+
+
+def apply_cinema_preset(settings: ConversionSettings, preset_id: str) -> ConversionSettings:
+    """Return a copy of settings with the matching Cinema Preset applied."""
+    for preset in CINEMA_PRESETS:
+        if preset["id"] == preset_id:
+            data = settings.to_dict()
+            for key, val in preset["patch"].items():
+                data[key] = val.value if isinstance(val, Enum) else val
+            return ConversionSettings.from_dict(data)
+    return settings
+
+
+def export_profile_template(
+    settings: ConversionSettings,
+    name: str = "IV300 Desktop Profile",
+    description: str = "",
+) -> dict:
+    """Export conversion settings in the cross-app iv300-ffmpeg-profile/v1 JSON schema."""
+    return {
+        "schema": PROFILE_SCHEMA_ID,
+        "appVersion": APP_VERSION,
+        "name": name,
+        "description": description or settings.audio_summary(),
+        "target": {
+            "container": "matroska",
+            "videoCodec": "libx264" if settings.encoder == EncoderMode.CPU_X264 else "h264_nvenc",
+            "videoProfile": "High@L4.2" if settings.target_fps == TargetFps.FPS_60 else "High@L4.1",
+            "audioSummary": settings.audio_summary(),
+        },
+        "config": settings.to_dict(),
+    }
+
+
+def import_profile_template(raw_json: str) -> Tuple[ConversionSettings, str]:
+    """Parse an iv300-ffmpeg-profile/v1 JSON payload (or raw settings object)."""
+    data = json.loads(raw_json)
+    if not isinstance(data, dict):
+        raise ValueError("Profile must be a JSON object.")
+    cfg = data.get("config") if isinstance(data.get("config"), dict) else data
+    if not any(k in cfg for k in ("encoder", "quality", "audio_format", "audioFormat", "scale_mode", "scaleMode")):
+        raise ValueError("Missing IV300 conversion settings in JSON.")
+    # Normalize common camelCase keys from web/Electron profile exports
+    mapped = dict(cfg)
+    key_map = {
+        "scaleMode": "scale_mode",
+        "tonemapHdr": "tonemap_hdr",
+        "audioMode": "audio_mode",
+        "audioFormat": "audio_format",
+        "audioBitrate": "audio_bitrate",
+        "upmixStereo": "upmix_stereo",
+        "upmixMode": "upmix_mode",
+        "dialogueBoost": "dialogue_boost",
+        "nightMode": "night_mode",
+        "bassBoost": "bass_boost",
+        "audioDelayMs": "audio_delay_ms",
+        "subtitleMode": "subtitle_mode",
+        "plexLayout": "plex_layout",
+    }
+    for src_k, dst_k in key_map.items():
+        if src_k in mapped and dst_k not in mapped:
+            mapped[dst_k] = mapped[src_k]
+    name = str(data.get("name") or "Imported Profile").strip() or "Imported Profile"
+    return ConversionSettings.from_dict(mapped), name

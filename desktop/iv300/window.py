@@ -79,16 +79,26 @@ from .models import (
     SubtitleMode,
     TargetFps,
     UpmixMode,
+    CINEMA_PRESETS,
+    apply_cinema_preset,
+    export_profile_template,
     export_queue_payload,
+    import_profile_template,
     load_prefs,
     save_prefs,
 )
 from .plex import (
+    batch_usb_summary,
+    build_auto_fixed_srt,
+    build_batch_ffmpeg_script,
+    build_plex_rename_script,
     compute_output_path,
     compute_target_dimensions,
     estimate_output_size_bytes,
+    exceeds_fat32_limit,
     format_byte_size,
     format_eta,
+    validate_subtitle_text,
 )
 from .sound import play_ui_sound
 from .theme import ACCENT_PRESETS, ThemePalette, build_palette, build_stylesheet
@@ -315,8 +325,23 @@ class _CommandPalette(QDialog):
             ("Tab: Pipeline", lambda: parent.select_tab(StudioTab.PIPELINE)),
             ("Toggle Engine Log Drawer", parent.toggle_log_drawer),
             ("Open Settings & Themes", parent.open_settings_dialog),
-            ("What's New in v2.5.0", parent.show_whats_new),
+            ("What's New in v2.6.0", parent.show_whats_new),
             ("Check for Updates", lambda: parent.trigger_update_check(interactive=True)),
+            ("Export FFmpeg JSON Profile (.iv300.json)", parent.export_profile_json),
+            ("Import FFmpeg JSON Profile (.iv300.json)", parent.import_profile_json),
+            ("Export Plex Rename Script (.sh)", parent.export_plex_rename_script),
+            ("Export Batch FFmpeg Script (.sh)", parent.export_batch_ffmpeg_script),
+            ("Check Total Batch USB Size (FAT32 / exFAT)", parent.show_usb_summary),
+            ("Validate SRT / VTT Subtitle File", parent.validate_subtitle_file),
+            ("Auto-Fix & Export Shifted SRT Copy", parent.export_fixed_subtitle_file),
+            ("Copy Selected Item FFmpeg Check", parent.inspect_selected_item),
+            *[
+                (
+                    f"Preset: {p['label']} — {p['description']}",
+                    (lambda pid=p["id"]: parent.apply_preset_by_id(pid)),
+                )
+                for p in CINEMA_PRESETS
+            ],
             ("Copy Local Diagnostics", parent.copy_diagnostics),
             ("Retry Failed Items", parent.retry_failed_items),
             ("Clear Completed Items", parent.clear_done_items),
@@ -360,7 +385,7 @@ class _CommandPalette(QDialog):
 
 
 class MainWindow(QMainWindow):
-    """IV300 Converter v2.5.0 desktop studio (Python / PySide6)."""
+    """IV300 Converter v2.6.0 desktop studio (Python / PySide6)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -1811,16 +1836,184 @@ class MainWindow(QMainWindow):
         dlg.setStyleSheet(build_stylesheet(self.palette_data))
         dlg.exec()
 
+    def apply_preset_by_id(self, preset_id: str) -> None:
+        self.settings = apply_cinema_preset(self.settings, preset_id)
+        self.persist_settings()
+        self._refresh_all()
+        self._toast_lbl.setText(f"Applied preset: {preset_id}")
+        self._toast_frame.setVisible(True)
+        self._append_log(f"[preset] Applied Cinema Preset '{preset_id}'")
+
+    def export_profile_json(self) -> None:
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export FFmpeg JSON Profile",
+            "iv300-profile.iv300.json",
+            "IV300 Profile (*.json)",
+        )
+        if not path:
+            return
+        try:
+            payload = export_profile_template(self.settings)
+            Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            self._append_log(f"[profile] Exported iv300-ffmpeg-profile/v1 to {path}")
+            self._toast_lbl.setText("Exported JSON profile template")
+            self._toast_frame.setVisible(True)
+        except OSError as exc:
+            QMessageBox.warning(self, "Export Failed", str(exc))
+
+    def export_plex_rename_script(self) -> None:
+        if not self.queue:
+            QMessageBox.information(self, "Queue Empty", "Add video files first to generate a Plex rename script.")
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export Plex Rename Script",
+            "iv300-organize-library.sh",
+            "Shell Script (*.sh)",
+        )
+        if not path:
+            return
+        try:
+            script = build_plex_rename_script([item.file_name for item in self.queue])
+            Path(path).write_text(script, encoding="utf-8")
+            self._append_log(f"[plex] Exported rename script for {len(self.queue)} item(s) to {path}")
+        except OSError as exc:
+            QMessageBox.warning(self, "Export Failed", str(exc))
+
+    def inspect_selected_item(self) -> None:
+        if not (0 <= self.selected_index < len(self.queue)):
+            QMessageBox.information(self, "No Selection", "Select a queued video item first.")
+            return
+        item = self.queue[self.selected_index]
+        est_bytes = estimate_output_size_bytes(item.info, self.settings)
+        out_path = compute_output_path(item.path, self.settings.save_to_dir, self.settings.plex_layout)
+        fat32_note = "WARNING: Exceeds 4 GB FAT32 USB limit — use exFAT or NTFS." if exceeds_fat32_limit(est_bytes) else "FAT32 safe (<= 4 GB)."
+        summary = (
+            f"File: {item.file_name}\n"
+            f"Pipeline: {pipeline_primary_name(self.settings, self.ffmpeg_pair)}\n"
+            f"Output: {out_path}\n"
+            f"Estimated Size: {format_byte_size(est_bytes)} · {fat32_note}"
+        )
+        QApplication.clipboard().setText(summary)
+        self._toast_lbl.setText("Copied item path & FAT32 check")
+        self._toast_frame.setVisible(True)
+        self._append_log(f"[inspect] {summary.replace(chr(10), ' | ')}")
+
+    def import_profile_json(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import FFmpeg JSON Profile", "", "IV300 Profile (*.json)"
+        )
+        if not path:
+            return
+        try:
+            raw = Path(path).read_text(encoding="utf-8")
+            settings, name = import_profile_template(raw)
+            self.settings = settings
+            self.persist_settings()
+            self._refresh_all()
+            self._toast_lbl.setText(f"Imported profile: {name}")
+            self._toast_frame.setVisible(True)
+            self._append_log(f"[profile] Imported '{name}' from {path}")
+        except Exception as exc:
+            QMessageBox.warning(self, "Import Failed", str(exc))
+
+    def export_batch_ffmpeg_script(self) -> None:
+        if not self.queue:
+            QMessageBox.information(self, "Queue Empty", "Add video files first to export a batch FFmpeg script.")
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export Batch FFmpeg Script",
+            "iv300-batch-convert.sh",
+            "Shell Script (*.sh)",
+        )
+        if not path:
+            return
+        try:
+            codec = "libx264" if self.settings.encoder == EncoderMode.CPU_X264 else "h264_nvenc"
+            jobs = []
+            for item in self.queue:
+                out_path = str(compute_output_path(item.path, self.settings.save_to_dir, self.settings.plex_layout))
+                cmd_body = f'ffmpeg -i "input.mkv" -c:v {codec} -cq {self.settings.quality} -c:a {self.settings.audio_format.ffmpeg_codec()} "output.mkv"'
+                jobs.append((item.file_name, out_path, cmd_body))
+            Path(path).write_text(build_batch_ffmpeg_script(jobs), encoding="utf-8")
+            self._append_log(f"[batch] Exported FFmpeg script for {len(jobs)} item(s) to {path}")
+        except OSError as exc:
+            QMessageBox.warning(self, "Export Failed", str(exc))
+
+    def show_usb_summary(self) -> None:
+        sizes = [estimate_output_size_bytes(item.info, self.settings) for item in self.queue]
+        summary = batch_usb_summary(sizes)
+        QMessageBox.information(
+            self,
+            "Batch USB Storage Summary",
+            f"Queued Items: {len(self.queue)}\n"
+            f"Estimated Total Output: {format_byte_size(summary['total_bytes'])}\n"
+            f"Files > 4 GB (FAT32 Limit): {summary['overflow_count']}\n"
+            f"Recommended Filesystem: {summary['recommended_fs']}",
+        )
+
+    def validate_subtitle_file(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Validate SRT / VTT Subtitle", "", "Subtitles (*.srt *.vtt *.txt)"
+        )
+        if not path:
+            return
+        try:
+            raw = Path(path).read_text(encoding="utf-8", errors="replace")
+            res = validate_subtitle_text(raw)
+            issues_txt = "\n• ".join(res["issues"][:8]) if res["issues"] else "None — UTF-8 clean and timing verified."
+            QMessageBox.information(
+                self,
+                "Subtitle Validation",
+                f"File: {Path(path).name}\n"
+                f"Format: {res['format'].upper()} · Cues: {res['cue_count']} · Max Line: {res['max_line_chars']} chars\n\n"
+                f"Issues:\n• {issues_txt}",
+            )
+        except OSError as exc:
+            QMessageBox.warning(self, "Read Failed", str(exc))
+
+    def export_fixed_subtitle_file(self) -> None:
+        src, _ = QFileDialog.getOpenFileName(
+            self, "Select SRT / VTT to Auto-Fix (Non-Destructive)", "", "Subtitles (*.srt *.vtt *.txt)"
+        )
+        if not src:
+            return
+        from PySide6.QtWidgets import QInputDialog
+        shift_ms, ok = QInputDialog.getInt(
+            self, "Subtitle Time Shift (ms)", "Shift timing (-5000 to +5000 ms):", 0, -5000, 5000, 100
+        )
+        if not ok:
+            return
+        try:
+            raw = Path(src).read_text(encoding="utf-8", errors="replace")
+            fixed = build_auto_fixed_srt(raw, shift_ms=shift_ms, fix_overlaps=True, wrap_lines=True)
+            if not fixed["srt"]:
+                QMessageBox.warning(self, "No Cues Found", "Could not find valid SRT/VTT cues to export.")
+                return
+            suggested = str(Path(src).with_name(Path(src).stem + ".fixed.srt"))
+            dst, _ = QFileDialog.getSaveFileName(self, "Save Fixed SRT Copy", suggested, "SRT (*.srt)")
+            if not dst:
+                return
+            Path(dst).write_text(fixed["srt"], encoding="utf-8")
+            note = ", ".join(fixed["changes"]) if fixed["changes"] else "Normalized formatting"
+            self._append_log(f"[subtitle] Saved fixed copy to {dst} ({note})")
+            self._toast_lbl.setText("Exported fixed SRT (original kept intact)")
+            self._toast_frame.setVisible(True)
+        except OSError as exc:
+            QMessageBox.warning(self, "Export Failed", str(exc))
+
     def show_whats_new(self) -> None:
         QMessageBox.information(
             self,
             f"What's New in v{APP_VERSION}",
             f"{APP_NAME} v{APP_VERSION} (Python / Qt 6)\n\n"
-            "• Switched desktop UI back to Python with crisp Qt 6 vector rendering\n"
-            "• 1:1 Obsidian Chrome & Monochrome Glass design matching the web & Android apps\n"
-            "• Gliding XMB category ring, phosphor VFD display, and 60fps smooth transitions\n"
-            "• Full H.264 High@L4.1, HDR→SDR tone mapping, 5.1 surround DSP, and subtitles\n"
-            "• Live queue search, filter, sort, undo delete, system tray, and Ctrl+K palette",
+            "• Import & export iv300-ffmpeg-profile/v1 JSON presets + queue session backup/restore\n"
+            "• Cinema Presets in Ctrl+K: Fast USB, HDR Archival, Late Night, DTS Cinema, CPU Safe\n"
+            "• Batch USB summary (FAT32 vs exFAT/NTFS), full-queue FFmpeg .sh & Plex rename scripts\n"
+            "• SRT/VTT validator with non-destructive ±5s time-shift & Auto-Fix export copy\n"
+            "• Live queue search, filter, sort, undo delete, system tray, and in-app updater",
         )
 
     def copy_diagnostics(self) -> None:

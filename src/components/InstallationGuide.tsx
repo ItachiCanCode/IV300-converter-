@@ -45,24 +45,20 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     label: 'Android',
     shortLabel: 'Android',
     subtitle: 'Phones, tablets, foldables & Chromebooks',
-    compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86',
-    caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
-    badge: 'v2.5.0 · APK',
+    compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86 · 16KB-aligned',
+    caption: 'Bundled full-GPL FFmpegKit 16KB runtime + Noto Sans CJK subtitle burn-in fonts.',
+    badge: 'v2.6.0 · APK',
     download: {
-      label: 'Download APK v2.5.0 (8.38 MB)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk',
-      filename: 'IV300-Converter-v2.5.0-universal-debug.apk',
+      label: 'Download APK v2.6.0 (230.4 MB)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk',
+      filename: 'IV300-Converter-v2.6.0-universal-debug.apk',
       external: true,
-      secondaryLabel: 'Source ZIP (548 KB)',
-      secondaryHref: './downloads/IV300-Android-v2.5.0.zip',
-      secondaryFilename: 'IV300-Android-v2.5.0.zip',
-      secondaryExternal: false,
     },
     steps: [
       {
         num: '01',
-        title: 'Download Android v2.5.0 APK',
-        detail: 'Grab the ready-to-install universal debug APK (8.38 MB) directly from GitHub Releases, or download the verified source ZIP.',
+        title: 'Download Android v2.6.0 APK',
+        detail: 'Grab the ready-to-install universal APK (230.43 MB) with bundled full-GPL FFmpeg 16KB and Noto Sans CJK subtitle burn-in fonts.',
       },
       {
         num: '02',
@@ -75,7 +71,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Share videos straight from any app, use launcher shortcuts, and check for future updates in Settings.',
       },
     ],
-    note: 'GitHub v2.5.0 also includes the unsigned release APK (3.00 MB) and unsigned Play Store AAB (4.12 MB) with SHA256SUMS.txt.',
+    note: 'Ready to install on Android 7.0–17. All conversions run 100% locally on your device.',
   },
   {
     id: 'windows',
@@ -86,11 +82,11 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Full desktop installer (Setup.exe & MSI) from the latest v2.6.0 GitHub Release.',
     badge: 'v2.6.0 · WIN',
     download: {
-      label: 'Download Setup.exe v2.6.0 (99.8 MB)',
+      label: 'Download Setup.exe v2.6.0 (99.9 MB)',
       href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe',
       filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
       external: true,
-      secondaryLabel: 'Windows MSI (110.1 MB)',
+      secondaryLabel: 'Windows MSI (110.3 MB)',
       secondaryHref:
         'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi',
       secondaryFilename: 'IV300.Converter-2.6.0-win-x64.msi',
@@ -100,7 +96,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '01',
         title: 'Download Setup.exe or MSI',
-        detail: 'Install IV300 Converter v2.6.0 using Setup.exe (99.75 MB) or the enterprise MSI installer (110.12 MB) from GitHub Releases.',
+        detail: 'Install IV300 Converter v2.6.0 using Setup.exe (99.92 MB) or the enterprise MSI installer (110.29 MB) from GitHub Releases.',
       },
       {
         num: '02',
@@ -156,14 +152,14 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Linux',
     subtitle: 'Ubuntu, Debian, Fedora, Arch & Steam Deck',
     compatibility: '64-bit Linux (x86_64) · v2.6.0 Electron',
-    caption: 'Ready-to-run AppImage (133.44 MB) and Debian/Ubuntu .deb package (89.77 MB) from GitHub Releases.',
+    caption: 'Ready-to-run AppImage (133.72 MB) and Debian/Ubuntu .deb package (89.88 MB) from GitHub Releases.',
     badge: 'v2.6.0 · LINUX',
     download: {
-      label: 'Download AppImage v2.6.0 (133.4 MB)',
+      label: 'Download AppImage v2.6.0 (133.7 MB)',
       href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage',
       filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
       external: true,
-      secondaryLabel: 'Debian / Ubuntu .deb (89.8 MB)',
+      secondaryLabel: 'Debian / Ubuntu .deb (89.9 MB)',
       secondaryHref:
         'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb',
       secondaryFilename: 'IV300.Converter-2.6.0-linux-amd64.deb',
@@ -173,7 +169,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '01',
         title: 'Download AppImage or .deb',
-        detail: 'Grab the universal x86_64 AppImage (133.44 MB) or the amd64 .deb package (89.77 MB) from GitHub Release v2.6.0.',
+        detail: 'Grab the universal x86_64 AppImage (133.72 MB) or the amd64 .deb package (89.88 MB) from GitHub Release v2.6.0.',
       },
       {
         num: '02',
@@ -600,7 +596,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Direct GitHub release installers for Desktop v2.6.0 (Windows & Linux), Android v2.5.0 APK, and macOS source setup."
+        subtitle="Direct GitHub release installers for v2.6.0 — Android (Full FFmpeg APK), Windows, Linux, and macOS source setup."
         right={
           githubUrl ? (
             <a

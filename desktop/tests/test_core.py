@@ -14,18 +14,30 @@ from iv300.models import (
     AudioFormat,
     ConversionSettings,
     DialogueBoost,
+    EncoderMode,
     MediaInfo,
     QueueItem,
     ScaleMode,
     SubtitleMode,
     UpmixMode,
+    apply_cinema_preset,
+    export_profile_template,
+    import_profile_template,
 )
 from iv300.plex import (
+    FAT32_LIMIT_BYTES,
+    batch_parse_plex_names,
+    batch_usb_summary,
+    build_auto_fixed_srt,
+    build_batch_ffmpeg_script,
+    build_plex_rename_script,
     compute_target_dimensions,
     estimate_output_size_bytes,
+    exceeds_fat32_limit,
     format_byte_size,
     format_eta,
     parse_plex_media_name,
+    validate_subtitle_text,
 )
 from iv300.updater import is_newer_version, is_safe_github_url
 
@@ -140,6 +152,61 @@ class TestSettingsRoundtrip(unittest.TestCase):
         self.assertEqual(restored.audio_bitrate, AudioBitrate.MAXIMUM)
         self.assertEqual(restored.upmix_mode, UpmixMode.AMBIENT_WIDE)
         self.assertTrue(restored.reduce_motion)
+
+
+class TestV26Parity(unittest.TestCase):
+    def test_presets_profile_fat32_and_batch_script(self) -> None:
+        base = ConversionSettings()
+        dts = apply_cinema_preset(base, "dts-cinema")
+        self.assertEqual(dts.audio_format, AudioFormat.DTS)
+        self.assertEqual(dts.audio_bitrate, AudioBitrate.MAXIMUM)
+        self.assertEqual(dts.upmix_mode, UpmixMode.CINEMA_51)
+
+        cpu = apply_cinema_preset(base, "cpu-safe")
+        self.assertEqual(cpu.encoder, EncoderMode.CPU_X264)
+
+        tpl = export_profile_template(dts, name="Cinema")
+        self.assertEqual(tpl["schema"], "iv300-ffmpeg-profile/v1")
+        self.assertEqual(tpl["appVersion"], "2.6.0")
+        self.assertEqual(tpl["target"]["videoCodec"], "h264_nvenc")
+
+        self.assertFalse(exceeds_fat32_limit(FAT32_LIMIT_BYTES))
+        self.assertTrue(exceeds_fat32_limit(FAT32_LIMIT_BYTES + 1))
+
+        rows = batch_parse_plex_names(["Inception.2010.2160p.mkv", "  ", "Lost.S01E01.mkv"])
+        self.assertEqual(len(rows), 2)
+        script = build_plex_rename_script(["It's.A.Test.2020.mkv"])
+        self.assertIn("set -euo pipefail", script)
+        self.assertIn("mv -n --", script)
+        self.assertIn("'It'\\''s.A.Test.2020.mkv'", script)
+
+        import json as _json
+        imported, name = import_profile_template(_json.dumps(tpl))
+        self.assertEqual(name, "Cinema")
+        self.assertEqual(imported.audio_format, AudioFormat.DTS)
+
+        usb = batch_usb_summary([1024, FAT32_LIMIT_BYTES + 10])
+        self.assertEqual(usb["overflow_count"], 1)
+        self.assertEqual(usb["recommended_fs"], "exFAT / NTFS")
+
+        bscript = build_batch_ffmpeg_script([("a.mkv", "A/a.mkv", 'ffmpeg -i "input.mkv" "output.mkv"')])
+        self.assertIn("'a.mkv'", bscript)
+        self.assertIn("'A/a.mkv'", bscript)
+
+        sub = validate_subtitle_text("\ufeff1\n00:00:01,000 --> 00:00:03,000\nHello world\n")
+        self.assertEqual(sub["format"], "srt")
+        self.assertEqual(sub["cue_count"], 1)
+        self.assertTrue(sub["has_bom"])
+
+        fixed = build_auto_fixed_srt(
+            "\ufeff1\n00:00:01,000 --> 00:00:04,000\nThis subtitle line is definitely way too long to stay on a single 1080p line.\n\n"
+            "2\n00:00:03,000 --> 00:00:03,000\nOverlap\n",
+            shift_ms=1500,
+        )
+        self.assertEqual(fixed["cue_count"], 2)
+        self.assertIn("00:00:02,500", fixed["srt"])
+        self.assertTrue(any("BOM" in c for c in fixed["changes"]))
+        self.assertTrue(any("overlap" in c.lower() for c in fixed["changes"]))
 
 
 if __name__ == "__main__":

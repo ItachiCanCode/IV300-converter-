@@ -112,7 +112,12 @@ class QueueAdapter(
                 cq = 20,
                 preset = QualityPreset.BALANCED
             )
-            if (estBytes > 0L) " · Est. ~${PlexMediaParser.formatByteSize(estBytes)}" else ""
+            if (estBytes > 0L) {
+                val fat32Tag = if (PlexMediaParser.exceedsFat32Limit(estBytes)) " · >4GB FAT32" else ""
+                " · Est. ~${PlexMediaParser.formatByteSize(estBytes)}$fat32Tag"
+            } else {
+                ""
+            }
         } else {
             ""
         }

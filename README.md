@@ -23,23 +23,20 @@
 ### Desktop v2.6.0 (Live on GitHub Releases)
 | Platform | Asset | Size |
 | --- | --- | --- |
-| Windows Setup (`.exe`) | [`IV300.Converter-2.6.0-win-x64-Setup.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe) | 99.75 MB |
-| Windows Installer (`.msi`) | [`IV300.Converter-2.6.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi) | 110.12 MB |
-| Linux AppImage (`.AppImage`) | [`IV300.Converter-2.6.0-linux-x86_64.AppImage`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage) | 133.44 MB |
-| Linux Debian/Ubuntu (`.deb`) | [`IV300.Converter-2.6.0-linux-amd64.deb`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb) | 89.77 MB |
+| Windows Setup (`.exe`) | [`IV300.Converter-2.6.0-win-x64-Setup.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe) | 99.92 MB |
+| Windows Installer (`.msi`) | [`IV300.Converter-2.6.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi) | 110.29 MB |
+| Linux AppImage (`.AppImage`) | [`IV300.Converter-2.6.0-linux-x86_64.AppImage`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage) | 133.72 MB |
+| Linux Debian/Ubuntu (`.deb`) | [`IV300.Converter-2.6.0-linux-amd64.deb`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb) | 89.88 MB |
 | Checksums | [`SHA256SUMS-electron.txt`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/SHA256SUMS-electron.txt) | SHA-256 |
 
-### Android (Live v2.5.0 · Ready-to-Build v2.6.0 Full FFmpeg Workflow)
+### Android v2.6.0 (Live on GitHub Releases · Full FFmpeg 16KB)
 | Variant | Asset | Notes |
 | --- | --- | --- |
-| Android APK (Debug, installable) | [`IV300-Converter-v2.5.0-universal-debug.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk) | 8.38 MB · live on v2.5.0 |
-| Android APK (Unsigned release) | [`IV300-Converter-v2.5.0-universal-unsigned.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-unsigned.apk) | 3.00 MB · ARM64 / ARMv7 / x86 |
-| Android Source ZIP | [`IV300-Android-v2.5.0.zip`](public/downloads/IV300-Android-v2.5.0.zip) | 548 KB · SHA-256 verified |
-| Android v2.6.0 (Full FFmpeg 16KB) | Run **Actions → Build & Release IV300 Android (v2.6.0 Full FFmpeg)** | Bundles `ffmpeg-kit-main-full-gpl-16kb:6.1.4` + `NotoSansCJK` subtitle fonts (~225–230 MB universal APK, zero fake padding) |
+| Android APK (Universal) | [`IV300-Converter-v2.6.0-universal-debug.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk) | 230.43 MB · `ffmpeg-kit-main-full-gpl-16kb:6.1.4` + `NotoSansCJK` fonts |
 
 ### Legacy Source (macOS / Python Qt 6 v2.5.0)
 - [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) (`382 KB`, SHA-256 in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt))
-- Older v2.5.0 Windows Python/Qt 6 installers remain on the [v2.5.0 release](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0).
+- Older v2.5.0 installers remain on the [v2.5.0 release](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0).
 
 ---
 

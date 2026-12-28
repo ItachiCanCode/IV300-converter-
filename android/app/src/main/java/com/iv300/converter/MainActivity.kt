@@ -276,10 +276,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun showWhatsNewDialog() {
         val notes = """
-            • In-App Updates: Check GitHub Releases right from Settings with optional startup checks.
-            • Home-Theater Audio DSP: Surround Upmix 5.1, Stereo 2.0 Downmix, Dialogue Boost (+3/+6 dB), Night Mode DRC, and Bass Boost.
-            • Unified Motion & Reduced Motion: 180ms smooth tab transitions honoring Android Animator Scale.
-            • Android Polish: Share-sheet video import, launcher app shortcuts, and one-tap Copy Local Diagnostics.
+            • Full-GPL FFmpeg 16KB (v2.6.0): Universal 4-ABI native FFmpegKit with 16KB page-size alignment and Noto Sans CJK subtitle burn-in fonts.
+            • Subtitle Validator & Auto-Fix: SRT/VTT checks plus non-destructive ±5s time-shift, BOM stripping, overlap repair, and 2-line wrapping.
+            • Queue & USB Preflight: Total batch USB size summary (FAT32 vs exFAT/NTFS), >4GB warnings, and batch FFmpeg / Plex .sh script builders.
+            • Audio DSP & Updater: Surround 5.1 upmix, Dialogue Boost, Night Mode DRC, GitHub Releases update checker, and Copy Local Diagnostics.
         """.trimIndent()
         AlertDialog.Builder(this)
             .setTitle("What's New in v${currentAppVersionName()}")

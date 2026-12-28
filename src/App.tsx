@@ -1,9 +1,10 @@
-import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ChangeEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   Check,
   ChevronDown,
+  Command,
   Copy,
   Download,
   ExternalLink,
@@ -14,13 +15,25 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
+  Sparkles,
+  Upload,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { AndroidApkPreview } from './components/AndroidApkPreview';
+import { BatchPlexParser } from './components/BatchPlexParser';
+import {
+  type BatchQueueItem,
+  BatchQueueTable,
+  getEncoderThroughputBytesPerSec,
+  INITIAL_QUEUE,
+} from './components/BatchQueueTable';
+import { CommandPalette, type PaletteCommand } from './components/CommandPalette';
 import { CrystalBackdrop } from './components/CrystalBackdrop';
+import { HardwareCapabilityPanel } from './components/HardwareCapabilityPanel';
 import { InstallationGuide } from './components/InstallationGuide';
+import { WhatsNewModal } from './components/WhatsNewModal';
 import {
   AERO_EASE,
   AERO_SHEET_SPRING,
@@ -36,8 +49,16 @@ import {
   VelocityTicker,
 } from './components/KineticMotion';
 import { type LegalTab, LegalModal } from './components/LegalModal';
+import { ProfileTemplateCard } from './components/ProfileTemplateCard';
 import { SmoothQualitySlider } from './components/SmoothQualitySlider';
+import { SubtitleValidatorPanel } from './components/SubtitleValidatorPanel';
+import { SurroundMeterPanel } from './components/SurroundMeterPanel';
 import { ThemePerformanceSettings } from './components/ThemePerformanceSettings';
+import {
+  buildProfileTemplate,
+  downloadProfileTemplate,
+  parseProfileTemplateJson,
+} from './utils/profileTemplate';
 import { VfdPanel } from './components/VfdPanel';
 import {
   XmbAudioIcon,
@@ -56,9 +77,14 @@ import {
   buildPipelinePreview,
   computeTargetDimensions,
   DEFAULT_CONFIG,
-  parsePlexMediaName,
   type WorkbenchConfig,
 } from './utils/iv300Logic';
+import {
+  loadBatchQueue,
+  loadDesktopConfig,
+  saveBatchQueue,
+  saveDesktopConfig,
+} from './utils/localPrefs';
 import {
   isPs5SfxEnabled,
   playPs5Sound,
@@ -69,7 +95,7 @@ import {
 const GITHUB_REPO_URL = 'https://github.com/ItachiCanCode/IV300-converter-';
 const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
 
-type XmbTab = 'Video' | 'Audio' | 'Subtitles' | 'Output' | 'Pipeline';
+type XmbTab = 'Video' | 'Audio' | 'Subtitles' | 'Output' | 'Queue' | 'Pipeline';
 type PreviewMode = 'android' | 'desktop';
 
 interface DownloadDropdownItem {
@@ -80,61 +106,33 @@ interface DownloadDropdownItem {
   external?: boolean;
 }
 
-const ANDROID_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
-  {
-    label: 'Android APK v2.5.0 (Debug)',
-    meta: '8.38 MB · GitHub Release · Installable APK',
-    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk`,
-    filename: 'IV300-Converter-v2.5.0-universal-debug.apk',
-    external: true,
-  },
-  {
-    label: 'Android APK v2.5.0 (Unsigned)',
-    meta: '3.00 MB · GitHub Release · ARM64 / ARMv7 / x86',
-    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-universal-unsigned.apk`,
-    filename: 'IV300-Converter-v2.5.0-universal-unsigned.apk',
-    external: true,
-  },
-  {
-    label: 'Android v2.5.0 Source ZIP',
-    meta: '548 KB · Local SHA-256 verified',
-    href: './downloads/IV300-Android-v2.5.0.zip',
-    filename: 'IV300-Android-v2.5.0.zip',
-  },
-  {
-    label: 'All Android Releases',
-    meta: 'Open GitHub Releases (v2.5.0)',
-    href: `${GITHUB_RELEASES_URL}/tag/v2.5.0`,
-    filename: '',
-    external: true,
-  },
-];
+const ANDROID_APK_URL = `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk`;
 
 const DESKTOP_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
   {
     label: 'Windows Setup (.exe) — v2.6.0',
-    meta: '99.75 MB · GitHub Release · x64 Installer',
+    meta: '99.92 MB · GitHub Release · x64 Installer',
     href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe`,
     filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
     external: true,
   },
   {
     label: 'Windows MSI (.msi) — v2.6.0',
-    meta: '110.12 MB · GitHub Release · x64 Enterprise',
+    meta: '110.29 MB · GitHub Release · x64 Enterprise',
     href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi`,
     filename: 'IV300.Converter-2.6.0-win-x64.msi',
     external: true,
   },
   {
     label: 'Linux AppImage — v2.6.0',
-    meta: '133.44 MB · GitHub Release · x86_64',
+    meta: '133.72 MB · GitHub Release · x86_64',
     href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage`,
     filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
     external: true,
   },
   {
     label: 'Linux Debian (.deb) — v2.6.0',
-    meta: '89.77 MB · GitHub Release · amd64',
+    meta: '89.88 MB · GitHub Release · amd64',
     href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb`,
     filename: 'IV300.Converter-2.6.0-linux-amd64.deb',
     external: true,
@@ -156,7 +154,90 @@ const XMB_TABS: readonly {
   { id: 'Audio', label: 'Audio', Icon: XmbAudioIcon },
   { id: 'Subtitles', label: 'Subtitles', Icon: XmbSubtitlesIcon },
   { id: 'Output', label: 'Output', Icon: XmbOutputIcon },
+  { id: 'Queue', label: 'Queue', Icon: XmbOptionSatelliteIcon },
   { id: 'Pipeline', label: 'Pipeline', Icon: XmbFolderIcon },
+];
+
+const CINEMA_PRESETS: readonly {
+  id: string;
+  label: string;
+  description: string;
+  patch: Partial<WorkbenchConfig>;
+}[] = [
+  {
+    id: 'fast-usb',
+    label: 'Fast USB',
+    description: 'NVENC Fast · CQ 22 · AC-3 448k',
+    patch: {
+      encoder: 'NVIDIA NVENC',
+      preset: 'Fast',
+      quality: 22,
+      tonemapHdr: false,
+      deinterlace: false,
+      sharpen: false,
+      audioMode: 'Convert',
+      audioFormat: 'Dolby Digital',
+      audioBitrate: 'Standard',
+      nightMode: false,
+      bassBoost: false,
+      dialogueBoost: 'Off',
+      subtitleMode: 'Keep + Add external',
+    },
+  },
+  {
+    id: 'hdr-archival',
+    label: 'HDR Archival',
+    description: 'NVENC Best · CQ 18 · HDR→SDR',
+    patch: {
+      encoder: 'NVIDIA NVENC',
+      preset: 'Best',
+      quality: 18,
+      tonemapHdr: true,
+      sharpen: true,
+      audioMode: 'Convert and keep the original',
+      audioFormat: 'Dolby Digital Plus',
+      audioBitrate: 'Maximum',
+      subtitleMode: 'Keep + Add external',
+    },
+  },
+  {
+    id: 'late-night',
+    label: 'Late Night',
+    description: 'Night DRC · Dialogue +6 dB',
+    patch: {
+      audioMode: 'Convert',
+      audioFormat: 'Dolby Digital',
+      dialogueBoost: '+6 dB',
+      nightMode: true,
+      bassBoost: false,
+    },
+  },
+  {
+    id: 'dts-cinema',
+    label: 'DTS Cinema',
+    description: 'DTS 1536k · Cinema 5.1 · Bass',
+    patch: {
+      audioMode: 'Convert',
+      audioFormat: 'DTS',
+      audioBitrate: 'Maximum',
+      upmixMode: 'Cinema 5.1',
+      bassBoost: true,
+      nightMode: false,
+      dialogueBoost: 'Off',
+    },
+  },
+  {
+    id: 'cpu-safe',
+    label: 'CPU Safe',
+    description: 'x264 Balanced · CRF 20',
+    patch: {
+      encoder: 'CPU x264',
+      preset: 'Balanced',
+      quality: 20,
+      tonemapHdr: true,
+      subtitleMode: 'Keep + Add external',
+    },
+  },
 ];
 
 const SAMPLE_FILENAMES: readonly { label: string; value: string }[] = [
@@ -194,14 +275,6 @@ const VERIFIED_ARCHIVES = [
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
     sha256: '10687a8141fb7b89…',
-  },
-  {
-    title: 'IV300-Android-v2.5.0.zip',
-    badge: '548 KB · v2.5.0',
-    desc: 'Native Kotlin / Jetpack Compose Android source package with SAF, MediaStore, and theme engine.',
-    href: './downloads/IV300-Android-v2.5.0.zip',
-    filename: 'IV300-Android-v2.5.0.zip',
-    sha256: 'f77aca181fc55c37…',
   },
   {
     title: 'SHA256SUMS.txt',
@@ -451,6 +524,9 @@ export default function App() {
   const { watchdogToast, dismissWatchdogToast } = useThemePerf();
   const [sfxEnabled, setSfxEnabled] = useState(() => isPs5SfxEnabled());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<{ open: boolean; tab: LegalTab }>({
     open: false,
     tab: 'license',
@@ -460,13 +536,24 @@ export default function App() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
   const [xmbTab, setXmbTab] = useState<XmbTab>('Video');
-  const [config, setConfig] = useState<WorkbenchConfig>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<WorkbenchConfig>(() => loadDesktopConfig(DEFAULT_CONFIG));
+  const [queueItems, setQueueItems] = useState<BatchQueueItem[]>(() =>
+    loadBatchQueue(INITIAL_QUEUE)
+  );
   const [isSimulating, setIsSimulating] = useState(true);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const profileFileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    saveDesktopConfig(config);
+  }, [config]);
+
+  useEffect(() => {
+    saveBatchQueue(queueItems);
+  }, [queueItems]);
 
   // Plex / Library naming parser
   const [sampleInput, setSampleInput] = useState(SAMPLE_FILENAMES[0].value);
-  const [copiedPlexPath, setCopiedPlexPath] = useState(false);
 
   // Download feedback bar
   const [downloadState, setDownloadState] = useState<DownloadState>({
@@ -479,10 +566,25 @@ export default function App() {
     return preloadPs5Audio();
   }, []);
 
-  // Keyboard shortcuts: Esc closes overlays; 1-5 switch XMB tabs inside Desktop Studio
+  // Keyboard shortcuts: Ctrl/Cmd+K opens Command Palette; Esc closes overlays; 1-6 switch XMB tabs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        void playPs5Sound('select');
+        setPaletteOpen((v) => !v);
+        return;
+      }
+
       if (e.key === 'Escape') {
+        if (paletteOpen) {
+          setPaletteOpen(false);
+          return;
+        }
+        if (whatsNewOpen) {
+          setWhatsNewOpen(false);
+          return;
+        }
         if (settingsOpen) {
           setSettingsOpen(false);
           return;
@@ -498,7 +600,7 @@ export default function App() {
         return;
       }
 
-      if (!previewOpen || previewMode !== 'desktop' || settingsOpen || legalModal.open) return;
+      if (!previewOpen || previewMode !== 'desktop' || settingsOpen || legalModal.open || paletteOpen || whatsNewOpen) return;
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
@@ -516,7 +618,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [previewOpen, previewMode, settingsOpen, legalModal.open]);
+  }, [previewOpen, previewMode, settingsOpen, legalModal.open, paletteOpen, whatsNewOpen]);
 
   // Lock body scroll when any modal is open
   useEffect(() => {
@@ -589,7 +691,6 @@ export default function App() {
     () => computeTargetDimensions(config.srcWidth, config.srcHeight, config.scaleMode),
     [config.srcWidth, config.srcHeight, config.scaleMode]
   );
-  const parsedPlex = useMemo(() => parsePlexMediaName(sampleInput), [sampleInput]);
 
   const audioSummary = useMemo(() => {
     if (config.audioMode === 'Keep original') return 'Audio Copy';
@@ -603,8 +704,228 @@ export default function App() {
   }, [config.audioMode, config.audioFormat, config.audioBitrate]);
 
   const patchConfig = useCallback(<K extends keyof WorkbenchConfig>(key: K, value: WorkbenchConfig[K]) => {
+    setActivePresetId(null);
     setConfig((prev) => ({ ...prev, [key]: value }));
   }, []);
+
+  const applyCinemaPreset = useCallback((presetId: string, patch: Partial<WorkbenchConfig>) => {
+    void playPs5Sound('select');
+    setActivePresetId(presetId);
+    setConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleImportProfileFile = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const res = parseProfileTemplateJson(text);
+      if (res.ok) {
+        void playPs5Sound('complete');
+        setActivePresetId(null);
+        setConfig(res.config);
+        setDownloadState({
+          status: 'ready',
+          filename: file.name,
+          message: `Imported profile "${res.name}" from ${file.name}`,
+        });
+      } else {
+        void playPs5Sound('error');
+        setDownloadState({
+          status: 'error',
+          filename: file.name,
+          message: res.error,
+        });
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }, []);
+
+  const paletteCommands = useMemo<PaletteCommand[]>(() => {
+    const jump = (id: string) => {
+      setPreviewOpen(false);
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    };
+    return [
+      ...XMB_TABS.map(({ id, label }, i) => ({
+        id: `tab-${id}`,
+        group: 'Desktop Studio Tab',
+        label: `Open ${label} tab`,
+        hint: String(i + 1),
+        run: () => {
+          setPreviewMode('desktop');
+          setPreviewOpen(true);
+          setXmbTab(id);
+        },
+      })),
+      ...CINEMA_PRESETS.map((p) => ({
+        id: `preset-${p.id}`,
+        group: 'Cinema Preset',
+        label: `Apply ${p.label} preset`,
+        hint: p.description,
+        run: () => {
+          setPreviewMode('desktop');
+          setPreviewOpen(true);
+          applyCinemaPreset(p.id, p.patch);
+        },
+      })),
+      {
+        id: 'action-export-json',
+        group: 'Actions',
+        label: 'Export FFmpeg JSON Profile',
+        hint: '.iv300.json',
+        run: () => {
+          const filename = downloadProfileTemplate(buildProfileTemplate(config));
+          setDownloadState({
+            status: 'ready',
+            filename,
+            message: `Exported JSON profile template: ${filename}`,
+          });
+        },
+      },
+      {
+        id: 'action-import-json',
+        group: 'Actions',
+        label: 'Import FFmpeg JSON Profile',
+        hint: 'Load .iv300.json',
+        run: () => profileFileInputRef.current?.click(),
+      },
+      {
+        id: 'action-toggle-sim',
+        group: 'Actions',
+        label: isSimulating ? 'Pause VFD & Queue Simulation' : 'Resume VFD & Queue Simulation',
+        run: () => setIsSimulating((v) => !v),
+      },
+      {
+        id: 'action-whats-new',
+        group: 'Release',
+        label: "Open What's New in v2.6.0",
+        hint: 'Changelog',
+        run: () => setWhatsNewOpen(true),
+      },
+      {
+        id: 'action-android',
+        group: 'Preview',
+        label: 'Open Android Preview',
+        run: () => {
+          setPreviewMode('android');
+          setPreviewOpen(true);
+        },
+      },
+      {
+        id: 'action-settings',
+        group: 'Preferences',
+        label: 'Open Appearance & Performance Settings',
+        run: () => setSettingsOpen(true),
+      },
+      { id: 'nav-plex', group: 'Navigate', label: 'Jump to Batch Library Parser', run: () => jump('plex') },
+      { id: 'nav-diag', group: 'Navigate', label: 'Jump to Compatibility Diagnostics', run: () => jump('diagnostics') },
+      { id: 'nav-files', group: 'Navigate', label: 'Jump to Downloads & Install Guides', run: () => jump('files') },
+    ];
+  }, [applyCinemaPreset, config, isSimulating]);
+
+  const hasConvertingQueueItem = queueItems.some((it) => it.status === 'converting');
+  const throughputBps = useMemo(
+    () => getEncoderThroughputBytesPerSec(config, primaryPipeline.name),
+    [config, primaryPipeline.name]
+  );
+
+  // Advance active batch queue item across all Desktop Studio tabs
+  useEffect(() => {
+    if (!previewOpen || previewMode !== 'desktop' || !isSimulating || !hasConvertingQueueItem) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setQueueItems((prev) => {
+        const idx = prev.findIndex((it) => it.status === 'converting');
+        if (idx === -1) return prev;
+        const active = prev[idx];
+        const mb = 1024 * 1024;
+        const deltaPct = Math.min(
+          4.5,
+          Math.max(0.45, ((throughputBps * 1.65) / Math.max(250 * mb, active.sizeBytes)) * 100)
+        );
+        const nextPct = active.progress + deltaPct;
+        if (nextPct >= 100) {
+          const updated = prev.map((it, i) =>
+            i === idx ? { ...it, progress: 100, status: 'completed' as const } : it
+          );
+          const nextQueuedIdx = updated.findIndex((it) => it.status === 'queued');
+          if (nextQueuedIdx !== -1) {
+            updated[nextQueuedIdx] = { ...updated[nextQueuedIdx], status: 'converting' };
+          } else {
+            void playPs5Sound('complete');
+          }
+          return updated;
+        }
+        return prev.map((it, i) => (i === idx ? { ...it, progress: nextPct } : it));
+      });
+    }, 260);
+    return () => window.clearInterval(timer);
+  }, [previewOpen, previewMode, isSimulating, hasConvertingQueueItem, throughputBps]);
+
+  // Electron native menu actions & tray status sync
+  useEffect(() => {
+    const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+    if (!bridge?.isElectron) return;
+    return bridge.onMenuAction((action) => {
+      if (action === 'open-command-palette') {
+        void playPs5Sound('select');
+        setPaletteOpen(true);
+      } else if (action === 'export-snapshot') {
+        const tpl = buildProfileTemplate(config);
+        void bridge
+          .exportFile({
+            suggestedName: `iv300-${tpl.target.videoCodec}-profile.iv300.json`,
+            content: JSON.stringify(tpl, null, 2),
+            extension: '.json',
+          })
+          .then((res) => {
+            if (!res.canceled && res.savedPath) {
+              setDownloadState({
+                status: 'ready',
+                filename: res.savedPath,
+                message: `Saved profile template to ${res.savedPath}`,
+              });
+            }
+          });
+      } else if (action === 'open-downloads') {
+        setPreviewOpen(false);
+        document.getElementById('files')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (action === 'show-shortcuts') {
+        setWhatsNewOpen(true);
+      } else if (action === 'cycle-theme') {
+        setSettingsOpen(true);
+      } else if (action === 'new-batch') {
+        setPreviewMode('desktop');
+        setPreviewOpen(true);
+        setXmbTab('Queue');
+      } else if (action === 'focus-input') {
+        setPreviewOpen(false);
+        document.getElementById('plex')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }, [config]);
+
+  useEffect(() => {
+    const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+    if (!bridge?.isElectron) return;
+    void bridge.setTrayState(hasConvertingQueueItem && isSimulating ? 'computing' : 'idle');
+  }, [hasConvertingQueueItem, isSimulating]);
+
+  const queueStatusLabel = useMemo(() => {
+    if (queueItems.length === 0) return 'QUEUE EMPTY · READY';
+    const activeIdx = queueItems.findIndex((it) => it.status === 'converting');
+    if (activeIdx !== -1) {
+      return `FILE ${activeIdx + 1} OF ${queueItems.length} · ${queueItems[activeIdx].progress.toFixed(0)}%`;
+    }
+    const doneCount = queueItems.filter((it) => it.status === 'completed').length;
+    if (doneCount === queueItems.length) return `ALL ${queueItems.length} FILES COMPLETE`;
+    return `${doneCount}/${queueItems.length} DONE · ${queueItems.length - doneCount} WAITING`;
+  }, [queueItems]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -635,6 +956,9 @@ export default function App() {
               <a href="#plex" className="nav-aero-link">
                 Parser
               </a>
+              <a href="#diagnostics" className="nav-aero-link">
+                Compatibility
+              </a>
               <a href="#files" className="nav-aero-link">
                 Downloads
               </a>
@@ -664,15 +988,17 @@ export default function App() {
                 )}
               </button>
 
-              <div className="hidden sm:inline-flex">
-                <VersionDownloadDropdown
-                  label="Download"
-                  items={ANDROID_DOWNLOAD_ITEMS}
-                  variant="primary"
-                  onDownload={handleVerifiedDownload}
-                  icon="smartphone"
-                />
-              </div>
+              <a
+                href={ANDROID_APK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => void playPs5Sound('select')}
+                className="inline-flex sony-btn-primary items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] whitespace-nowrap"
+              >
+                <Smartphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <span className="sm:hidden">APK v2.6</span>
+                <span className="hidden sm:inline">Download APK</span>
+              </a>
 
               <div className="hidden xl:inline-flex">
                 <VersionDownloadDropdown
@@ -698,40 +1024,80 @@ export default function App() {
               </button>
             </div>
           </div>
+
+          {/* Mobile Quick-Jump Navigation Strip */}
+          <nav
+            aria-label="Mobile sections"
+            className="md:hidden border-t border-white/[0.08] bg-black/50 overflow-x-auto no-scrollbar"
+          >
+            <div className="safe-x h-9 flex items-center justify-between gap-4 min-w-max text-[11.5px] font-medium text-[#BFC8D4]">
+              <a href="#xmb" className="hover:text-white whitespace-nowrap py-1">
+                Preview
+              </a>
+              <a href="#plex" className="hover:text-white whitespace-nowrap py-1">
+                Parser
+              </a>
+              <a href="#diagnostics" className="hover:text-white whitespace-nowrap py-1">
+                Compatibility
+              </a>
+              <a href="#files" className="hover:text-white whitespace-nowrap py-1">
+                Downloads
+              </a>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white whitespace-nowrap py-1 inline-flex items-center gap-1"
+              >
+                GitHub
+                <ExternalLink className="w-2.5 h-2.5 opacity-70" aria-hidden="true" />
+              </a>
+            </div>
+          </nav>
+
           <ScrollTelemetryRail />
         </header>
 
         <main id="top" className="relative z-10">
           {/* Centered Apple Keynote Hero */}
-          <section className="relative w-full pt-16 pb-16 sm:pt-24 sm:pb-24 lg:pt-28 lg:pb-28 bg-transparent">
-            <div className="max-w-4xl mx-auto safe-x flex flex-col items-center text-center gap-6 sm:gap-7">
+          <section className="relative w-full pt-12 pb-12 sm:pt-24 sm:pb-24 lg:pt-28 lg:pb-28 bg-transparent">
+            <div className="max-w-4xl mx-auto safe-x flex flex-col items-center text-center gap-5 sm:gap-7">
               <KineticLineReveal delay={0.02}>
-                <span className="inline-flex items-center gap-2 text-[12px] sm:text-[13px] font-medium tracking-[-0.01em] theme-text-secondary">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/90" aria-hidden="true" />
-                  IV300 Converter · v2.6.0 Desktop &amp; v2.5.0 Android
-                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void playPs5Sound('select');
+                    setWhatsNewOpen(true);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] px-3 py-1 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] theme-text-secondary hover:theme-text-primary transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3 theme-accent-text" aria-hidden="true" />
+                  <span>IV300 Converter · v2.6.0 What&apos;s New</span>
+                </button>
               </KineticLineReveal>
 
               <KineticHeroTitle />
 
               <KineticLineReveal delay={0.14}>
-                <p className="text-[16px] sm:text-[19px] leading-[1.45] tracking-[-0.012em] theme-text-secondary max-w-2xl">
+                <p className="text-[15px] sm:text-[19px] leading-[1.48] tracking-[-0.012em] theme-text-secondary max-w-2xl">
                   Convert 4K HDR HEVC movies into crystal-clear 1080p H.264 High@L4.1 with AC-3,
                   E-AC-3, or DTS 5.1 surround — tuned for HT-IV300 USB playback.
                 </p>
               </KineticLineReveal>
 
               <KineticLineReveal delay={0.22}>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <div className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-1">
                   <MagneticWrap>
-                    <VersionDownloadDropdown
-                      label="Download Android"
-                      items={ANDROID_DOWNLOAD_ITEMS}
-                      variant="primary"
-                      align="left"
-                      onDownload={handleVerifiedDownload}
-                      icon="smartphone"
-                    />
+                    <a
+                      href={ANDROID_APK_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => void playPs5Sound('select')}
+                      className="sony-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-[12.5px] sm:text-[12px] whitespace-nowrap"
+                    >
+                      <Smartphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                      <span>Download Android APK v2.6</span>
+                    </a>
                   </MagneticWrap>
                   <MagneticWrap>
                     <VersionDownloadDropdown
@@ -745,7 +1111,7 @@ export default function App() {
                   </MagneticWrap>
                   <a
                     href="#xmb"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium theme-accent-text hover:underline whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium theme-accent-text hover:underline whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     Live Preview
@@ -812,30 +1178,30 @@ export default function App() {
             )}
           </AnimatePresence>
 
-          <div className="max-w-5xl mx-auto safe-x py-16 sm:py-24 space-y-20 sm:space-y-28">
+          <div className="max-w-5xl mx-auto safe-x py-12 sm:py-24 space-y-16 sm:space-y-28">
             {/* Section 1: Interactive Live Preview (Android APK + Desktop Studio) */}
             <AeroClipReveal>
-              <section id="xmb" className="space-y-8 sm:space-y-10">
+              <section id="xmb" className="space-y-7 sm:space-y-10">
                 <SectionHeaderEditorial
                   eyebrow="Interactive Preview"
                   title="Test both apps right here."
-                  subtitle="Launch the full Android APK interface or the Python / Qt 6 Desktop Studio with live HT-IV300 VFD telemetry and FFmpeg command output."
+                  subtitle="Launch the Android v2.6 APK preview or the Electron v2.6 Desktop Studio with real-audio VFD feedback, 6-channel surround metering, batch queueing, and FFmpeg command output."
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <button
                     type="button"
                     onClick={() => openPreview('android')}
-                    className="apple-glass-card group text-left p-6 sm:p-8 flex flex-col justify-between gap-6 cursor-pointer"
+                    className="apple-glass-card group text-left p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6 cursor-pointer"
                   >
                     <div className="space-y-3">
                       <div className="w-11 h-11 rounded-[14px] border border-white/15 bg-white/[0.06] inline-flex items-center justify-center">
                         <Smartphone className="w-5 h-5 theme-text-primary" strokeWidth={1.75} aria-hidden="true" />
                       </div>
-                      <h3 className="font-display text-[22px] font-semibold tracking-[-0.025em] theme-text-primary">
+                      <h3 className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.025em] theme-text-primary">
                         Android Preview
                       </h3>
-                      <p className="text-[14px] leading-relaxed theme-text-secondary">
+                      <p className="text-[13.5px] sm:text-[14px] leading-relaxed theme-text-secondary">
                         Explore the native Jetpack Compose phone and tablet interface with live
                         queue simulation, audio DSP settings, and library naming.
                       </p>
@@ -849,18 +1215,19 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openPreview('desktop')}
-                    className="apple-glass-card group text-left p-6 sm:p-8 flex flex-col justify-between gap-6 cursor-pointer"
+                    className="apple-glass-card group text-left p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6 cursor-pointer"
                   >
                     <div className="space-y-3">
                       <div className="w-11 h-11 rounded-[14px] border border-white/15 bg-white/[0.06] inline-flex items-center justify-center">
                         <Laptop className="w-5 h-5 theme-text-primary" strokeWidth={1.75} aria-hidden="true" />
                       </div>
-                      <h3 className="font-display text-[22px] font-semibold tracking-[-0.025em] theme-text-primary">
+                      <h3 className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.025em] theme-text-primary">
                         Desktop Studio
                       </h3>
-                      <p className="text-[14px] leading-relaxed theme-text-secondary">
-                        Tune NVENC / x264 quality, HDR tone-mapping, 5.1 surround DSP, and inspect
-                        exact FFmpeg commands with live VFD display feedback.
+                      <p className="text-[13.5px] sm:text-[14px] leading-relaxed theme-text-secondary">
+                        Tune NVENC / x264 quality, test real audio on the VFD equalizer, meter
+                        6-channel surround output, drop videos into the batch queue, and export
+                        reusable JSON profiles.
                       </p>
                     </div>
                     <span className="sony-btn-secondary self-start inline-flex items-center gap-2 px-4 py-2 text-[12px]">
@@ -880,97 +1247,27 @@ export default function App() {
                 <SectionHeaderEditorial
                   eyebrow="Library Parser"
                   title="Clean folders, automatically."
-                  subtitle="Paste any messy release filename to preview the exact Plex & HT-IV300 USB folder path produced by IV300 Converter."
+                  subtitle="Paste one or dozens of release filenames to preview exact Plex & HT-IV300 USB folder paths, check path safety, or export CSV and shell rename scripts."
                 />
 
-                <div className="sony-panel p-5 sm:p-7 space-y-5">
-                  <div className="flex flex-wrap gap-2">
-                    {SAMPLE_FILENAMES.map((sample) => {
-                      const active = sampleInput === sample.value;
-                      return (
-                        <button
-                          key={sample.label}
-                          type="button"
-                          onClick={() => {
-                            void playPs5Sound('nav');
-                            setSampleInput(sample.value);
-                          }}
-                          className={`px-3 py-1.5 rounded-[10px] text-[12px] font-medium border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-white text-[#040507] border-white font-semibold'
-                              : 'bg-white/[0.04] theme-text-secondary border-white/12 hover:bg-white/[0.08] hover:theme-text-primary'
-                          }`}
-                        >
-                          {sample.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="plex-sample-input"
-                      className="block text-[12px] font-medium theme-text-secondary"
-                    >
-                      Source filename
-                    </label>
-                    <input
-                      id="plex-sample-input"
-                      type="text"
-                      value={sampleInput}
-                      onChange={(e) => setSampleInput(e.target.value)}
-                      placeholder="Movie.Name.2024.2160p.UHD.BluRay.x265.HDR.mkv"
-                      className="w-full rounded-[12px] border border-white/14 bg-black/50 px-4 py-3 font-mono text-[12px] sm:text-[13px] theme-text-primary focus:outline-none focus:border-white/40 transition-colors"
-                    />
-                  </div>
-
-                  <div className="apple-glass-subtle rounded-[16px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.08em] theme-text-muted">
-                        <span>{parsedPlex.kind === 'tv' ? 'TV Episode' : 'Movie'}</span>
-                        {parsedPlex.year && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{parsedPlex.year}</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="font-mono text-[12px] sm:text-[13px] theme-text-primary break-all">
-                        {parsedPlex.relativePath}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(parsedPlex.relativePath, () => {
-                          void playPs5Sound('select');
-                          setCopiedPlexPath(true);
-                          window.setTimeout(() => setCopiedPlexPath(false), 1600);
-                        })
-                      }
-                      className="sony-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[12px] shrink-0 cursor-pointer"
-                    >
-                      {copiedPlexPath ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          Copy Path
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
+                <BatchPlexParser
+                  samples={SAMPLE_FILENAMES}
+                  sampleInput={sampleInput}
+                  onSampleInputChange={setSampleInput}
+                />
               </section>
             </AeroClipReveal>
 
             <ContourTrackDivider variant="b" />
 
-            {/* Section 3: Installation Guide (#files) */}
+            {/* Section 3: Hardware Capability Detection (NVENC + 16KB FFmpeg) */}
+            <AeroClipReveal>
+              <HardwareCapabilityPanel />
+            </AeroClipReveal>
+
+            <ContourTrackDivider variant="a" />
+
+            {/* Section 4: Installation Guide (#files) */}
             <AeroClipReveal>
               <InstallationGuide
                 onDownload={handleVerifiedDownload}
@@ -989,7 +1286,7 @@ export default function App() {
                   subtitle="Every direct archive served here is verified in-browser against SHA256SUMS.txt before saving."
                 />
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {VERIFIED_ARCHIVES.map((file) => (
                     <div
                       key={file.title}
@@ -1029,7 +1326,7 @@ export default function App() {
 
                 <div className="apple-glass-subtle rounded-[18px] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-[12.5px] theme-text-secondary">
-                    Latest GitHub releases: Desktop v2.6.0 (Windows &amp; Linux) and Android v2.5.0 (APK &amp; AAB).
+                    Latest GitHub release: v2.6.0 for Windows, Linux, and Android (Full FFmpeg 16KB).
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <a
@@ -1038,7 +1335,7 @@ export default function App() {
                       rel="noopener noreferrer"
                       className="sony-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
                     >
-                      v2.6.0 Desktop Release
+                      v2.6.0 All Releases
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                     <a
@@ -1047,16 +1344,7 @@ export default function App() {
                       rel="noopener noreferrer"
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
                     >
-                      v2.6.0 SHA-256
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                    <a
-                      href={`${GITHUB_RELEASES_URL}/tag/v2.5.0`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sony-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
-                    >
-                      v2.5.0 Android &amp; Python
+                      Desktop SHA-256
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                   </div>
@@ -1200,17 +1488,67 @@ export default function App() {
 
                       <div className="flex items-center gap-2">
                         {previewMode === 'desktop' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              void playPs5Sound('back');
-                              setConfig(DEFAULT_CONFIG);
-                            }}
-                            className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] cursor-pointer"
-                          >
-                            <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                            Reset
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void playPs5Sound('select');
+                                setPaletteOpen(true);
+                              }}
+                              aria-label="Open command palette (Ctrl or Cmd + K)"
+                              title="Command Palette (Ctrl/Cmd+K)"
+                              className="sony-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] cursor-pointer"
+                            >
+                              <Command className="w-3 h-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">⌘K</span>
+                            </button>
+                            <input
+                              ref={profileFileInputRef}
+                              type="file"
+                              accept=".json,application/json"
+                              onChange={handleImportProfileFile}
+                              className="sr-only"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void playPs5Sound('select');
+                                profileFileInputRef.current?.click();
+                              }}
+                              className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] cursor-pointer"
+                            >
+                              <Upload className="w-3 h-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">Import JSON</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void playPs5Sound('complete');
+                                const filename = downloadProfileTemplate(buildProfileTemplate(config));
+                                setDownloadState({
+                                  status: 'ready',
+                                  filename,
+                                  message: `Exported JSON profile template: ${filename}`,
+                                });
+                              }}
+                              className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] cursor-pointer"
+                            >
+                              <Download className="w-3 h-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">Export JSON</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void playPs5Sound('back');
+                                setActivePresetId(null);
+                                setConfig(DEFAULT_CONFIG);
+                              }}
+                              className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">Reset</span>
+                            </button>
+                          </>
                         )}
                         <button
                           type="button"
@@ -1231,7 +1569,33 @@ export default function App() {
                       {previewMode === 'android' ? (
                         <AndroidApkPreview />
                       ) : (
-                        <div className="space-y-5">
+                        <div className="space-y-4">
+                          {/* One-Click Cinema Preset Bar */}
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] theme-text-muted mr-1">
+                              Presets
+                            </span>
+                            {CINEMA_PRESETS.map((preset) => {
+                              const active = activePresetId === preset.id;
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  aria-pressed={active}
+                                  title={preset.description}
+                                  onClick={() => applyCinemaPreset(preset.id, preset.patch)}
+                                  className={`px-2.5 py-1 rounded-[8px] border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                                    active
+                                      ? 'bg-white text-[#040507] border-white font-semibold'
+                                      : 'bg-white/[0.03] theme-text-secondary border-white/12 hover:bg-white/[0.08] hover:theme-text-primary'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+
                           <VfdPanel
                             pipeline={primaryPipeline.name}
                             isSimulating={isSimulating}
@@ -1241,13 +1605,14 @@ export default function App() {
                             }}
                             targetResolution={`${targetDims.width}×${targetDims.height}`}
                             audioSummary={audioSummary}
+                            queueStatusLabel={queueStatusLabel}
                           />
 
-                          {/* XMB Category Tabs */}
+                          {/* XMB Category Tabs (scrollable on narrow phones) */}
                           <div
                             role="tablist"
                             aria-label="Desktop Studio categories"
-                            className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3"
+                            className="flex items-center gap-1.5 sm:gap-2 border-b border-white/10 pb-3 overflow-x-auto no-scrollbar"
                           >
                             {XMB_TABS.map(({ id, label, Icon }) => {
                               const active = xmbTab === id;
@@ -1261,7 +1626,7 @@ export default function App() {
                                     void playPs5Sound('nav');
                                     setXmbTab(id);
                                   }}
-                                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] text-[12px] font-medium cursor-pointer transition-colors ${
+                                  className={`relative inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-[12px] text-[12px] font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                                     active
                                       ? 'text-[#040507] font-semibold'
                                       : 'theme-text-secondary hover:theme-text-primary'
@@ -1277,6 +1642,17 @@ export default function App() {
                                   )}
                                   <Icon className="relative z-10 w-4 h-4" />
                                   <span className="relative z-10">{label}</span>
+                                  {id === 'Queue' && queueItems.length > 0 && (
+                                    <span
+                                      className={`relative z-10 font-mono text-[10px] tabular-nums px-1.5 py-0.2 rounded-[4px] ${
+                                        active
+                                          ? 'bg-[#040507]/12 text-[#040507]'
+                                          : 'bg-white/12 text-[#E8EEF5]'
+                                      }`}
+                                    >
+                                      {queueItems.length}
+                                    </span>
+                                  )}
                                 </button>
                               );
                             })}
@@ -1354,78 +1730,92 @@ export default function App() {
                               )}
 
                               {xmbTab === 'Audio' && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div className="apple-glass-subtle rounded-[18px] p-4 space-y-4">
-                                    <SegmentedChoice
-                                      label="Audio Handling"
-                                      value={config.audioMode}
-                                      options={[
-                                        'Keep original',
-                                        'Convert',
-                                        'Convert and keep the original',
-                                      ] as const}
-                                      onChange={(v) => patchConfig('audioMode', v)}
-                                    />
-                                    <SegmentedChoice
-                                      label="Surround Format"
-                                      value={config.audioFormat}
-                                      options={[
-                                        'Dolby Digital',
-                                        'Dolby Digital Plus',
-                                        'DTS',
-                                      ] as const}
-                                      onChange={(v) => patchConfig('audioFormat', v)}
-                                    />
-                                    <SegmentedChoice
-                                      label="Bitrate Tier"
-                                      value={config.audioBitrate}
-                                      options={['Standard', 'Maximum'] as const}
-                                      onChange={(v) => patchConfig('audioBitrate', v)}
-                                    />
+                                <div className="space-y-4">
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="apple-glass-subtle rounded-[18px] p-4 space-y-4">
+                                      <SegmentedChoice
+                                        label="Audio Handling"
+                                        value={config.audioMode}
+                                        options={[
+                                          'Keep original',
+                                          'Convert',
+                                          'Convert and keep the original',
+                                        ] as const}
+                                        onChange={(v) => patchConfig('audioMode', v)}
+                                      />
+                                      <SegmentedChoice
+                                        label="Surround Format"
+                                        value={config.audioFormat}
+                                        options={[
+                                          'Dolby Digital',
+                                          'Dolby Digital Plus',
+                                          'DTS',
+                                        ] as const}
+                                        onChange={(v) => patchConfig('audioFormat', v)}
+                                      />
+                                      <SegmentedChoice
+                                        label="Bitrate Tier"
+                                        value={config.audioBitrate}
+                                        options={['Standard', 'Maximum'] as const}
+                                        onChange={(v) => patchConfig('audioBitrate', v)}
+                                      />
+                                    </div>
+
+                                    <div className="apple-glass-subtle rounded-[18px] p-4 space-y-3">
+                                      <SegmentedChoice
+                                        label="Stereo Upmix"
+                                        value={config.upmixMode}
+                                        options={['Off', 'Cinema 5.1', 'Ambient Wide'] as const}
+                                        onChange={(v) => patchConfig('upmixMode', v)}
+                                      />
+                                      <SegmentedChoice
+                                        label="Dialogue Boost"
+                                        value={config.dialogueBoost}
+                                        options={['Off', '+3 dB', '+6 dB'] as const}
+                                        onChange={(v) => patchConfig('dialogueBoost', v)}
+                                      />
+                                      <ToggleRow
+                                        label="Night Mode Compression"
+                                        description="Dynamic range leveling for late-night viewing."
+                                        checked={config.nightMode}
+                                        onChange={(v) => patchConfig('nightMode', v)}
+                                      />
+                                      <ToggleRow
+                                        label="Subwoofer Bass Boost"
+                                        description="Adds +3.5 dB warmth at 90 Hz."
+                                        checked={config.bassBoost}
+                                        onChange={(v) => patchConfig('bassBoost', v)}
+                                      />
+                                    </div>
                                   </div>
 
-                                  <div className="apple-glass-subtle rounded-[18px] p-4 space-y-3">
-                                    <SegmentedChoice
-                                      label="Stereo Upmix"
-                                      value={config.upmixMode}
-                                      options={['Off', 'Cinema 5.1', 'Ambient Wide'] as const}
-                                      onChange={(v) => patchConfig('upmixMode', v)}
-                                    />
-                                    <SegmentedChoice
-                                      label="Dialogue Boost"
-                                      value={config.dialogueBoost}
-                                      options={['Off', '+3 dB', '+6 dB'] as const}
-                                      onChange={(v) => patchConfig('dialogueBoost', v)}
-                                    />
-                                    <ToggleRow
-                                      label="Night Mode Compression"
-                                      description="Dynamic range leveling for late-night viewing."
-                                      checked={config.nightMode}
-                                      onChange={(v) => patchConfig('nightMode', v)}
-                                    />
-                                    <ToggleRow
-                                      label="Subwoofer Bass Boost"
-                                      description="Adds +3.5 dB warmth at 90 Hz."
-                                      checked={config.bassBoost}
-                                      onChange={(v) => patchConfig('bassBoost', v)}
-                                    />
-                                  </div>
+                                  <SurroundMeterPanel
+                                    config={config}
+                                    isSimulating={isSimulating}
+                                    onToggleSim={() => {
+                                      void playPs5Sound('select');
+                                      setIsSimulating((v) => !v);
+                                    }}
+                                  />
                                 </div>
                               )}
 
                               {xmbTab === 'Subtitles' && (
-                                <div className="apple-glass-subtle rounded-[18px] p-5 space-y-4">
-                                  <SegmentedChoice
-                                    label="Subtitle Strategy"
-                                    value={config.subtitleMode}
-                                    options={['Keep + Add external', 'Burn in'] as const}
-                                    onChange={(v) => patchConfig('subtitleMode', v)}
-                                  />
-                                  <p className="text-[12.5px] theme-text-secondary leading-relaxed">
-                                    Keeping subtitles as separate tracks preserves hardware CUDA
-                                    fast-path encoding. Burn-in renders ASS/SRT graphics directly
-                                    onto video frames for guaranteed compatibility.
-                                  </p>
+                                <div className="space-y-4">
+                                  <div className="apple-glass-subtle rounded-[18px] p-5 space-y-4">
+                                    <SegmentedChoice
+                                      label="Subtitle Strategy"
+                                      value={config.subtitleMode}
+                                      options={['Keep + Add external', 'Burn in'] as const}
+                                      onChange={(v) => patchConfig('subtitleMode', v)}
+                                    />
+                                    <p className="text-[12.5px] theme-text-secondary leading-relaxed">
+                                      Keeping subtitles as separate tracks preserves hardware CUDA
+                                      fast-path encoding. Burn-in renders ASS/SRT graphics directly
+                                      onto video frames for guaranteed compatibility.
+                                    </p>
+                                  </div>
+                                  <SubtitleValidatorPanel />
                                 </div>
                               )}
 
@@ -1458,62 +1848,81 @@ export default function App() {
                                 </div>
                               )}
 
+                              {xmbTab === 'Queue' && (
+                                <BatchQueueTable
+                                  items={queueItems}
+                                  setItems={setQueueItems}
+                                  config={config}
+                                  pipelineName={primaryPipeline.name}
+                                  targetResolution={`${targetDims.width}×${targetDims.height}`}
+                                  audioSummary={audioSummary}
+                                  isSimulating={isSimulating}
+                                  onSyncSimulating={(active) => setIsSimulating(active)}
+                                />
+                              )}
+
                               {xmbTab === 'Pipeline' && (
-                                <div className="space-y-3">
-                                  {pipelines.map((p) => (
-                                    <div
-                                      key={p.name}
-                                      className={`apple-glass-subtle rounded-[16px] p-4 space-y-2 border ${
-                                        p.available ? 'border-white/12' : 'border-white/5 opacity-60'
-                                      }`}
-                                    >
-                                      <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2">
-                                          <XmbOptionSatelliteIcon className="w-4 h-4 theme-accent-text" />
-                                          <span className="font-mono text-[12px] font-semibold theme-text-primary">
-                                            {p.name}
-                                          </span>
-                                          {!p.available && p.reason && (
-                                            <span className="text-[11px] theme-text-muted">
-                                              — {p.reason}
+                                <div className="space-y-4">
+                                  <ProfileTemplateCard
+                                    config={config}
+                                    onImportConfig={(nextCfg) => setConfig(nextCfg)}
+                                  />
+                                  <div className="space-y-3">
+                                    {pipelines.map((p) => (
+                                      <div
+                                        key={p.name}
+                                        className={`apple-glass-subtle rounded-[16px] p-4 space-y-2 border ${
+                                          p.available ? 'border-white/12' : 'border-white/5 opacity-60'
+                                        }`}
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <div className="flex items-center gap-2">
+                                            <XmbOptionSatelliteIcon className="w-4 h-4 theme-accent-text" />
+                                            <span className="font-mono text-[12px] font-semibold theme-text-primary">
+                                              {p.name}
                                             </span>
-                                          )}
+                                            {!p.available && p.reason && (
+                                              <span className="text-[11px] theme-text-muted">
+                                                — {p.reason}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              copyText(p.command, () => {
+                                                void playPs5Sound('select');
+                                                setCopiedCmd(p.name);
+                                                window.setTimeout(
+                                                  () =>
+                                                    setCopiedCmd((cur) =>
+                                                      cur === p.name ? null : cur
+                                                    ),
+                                                  1600
+                                                );
+                                              })
+                                            }
+                                            className="sony-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[10.5px] cursor-pointer"
+                                          >
+                                            {copiedCmd === p.name ? (
+                                              <>
+                                                <Check className="w-3 h-3" aria-hidden="true" />
+                                                Copied
+                                              </>
+                                            ) : (
+                                              <>
+                                                <Copy className="w-3 h-3" aria-hidden="true" />
+                                                Copy
+                                              </>
+                                            )}
+                                          </button>
                                         </div>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            copyText(p.command, () => {
-                                              void playPs5Sound('select');
-                                              setCopiedCmd(p.name);
-                                              window.setTimeout(
-                                                () =>
-                                                  setCopiedCmd((cur) =>
-                                                    cur === p.name ? null : cur
-                                                  ),
-                                                1600
-                                              );
-                                            })
-                                          }
-                                          className="sony-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[10.5px] cursor-pointer"
-                                        >
-                                          {copiedCmd === p.name ? (
-                                            <>
-                                              <Check className="w-3 h-3" aria-hidden="true" />
-                                              Copied
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Copy className="w-3 h-3" aria-hidden="true" />
-                                              Copy
-                                            </>
-                                          )}
-                                        </button>
+                                        <pre className="overflow-x-auto rounded-[10px] bg-black/60 border border-white/10 p-3 font-mono text-[11px] theme-text-secondary whitespace-pre-wrap break-all">
+                                          {p.command}
+                                        </pre>
                                       </div>
-                                      <pre className="overflow-x-auto rounded-[10px] bg-black/60 border border-white/10 p-3 font-mono text-[11px] theme-text-secondary whitespace-pre-wrap break-all">
-                                        {p.command}
-                                      </pre>
-                                    </div>
-                                  ))}
+                                    ))}
+                                  </div>
                                 </div>
                               )}
                             </motion.div>
@@ -1586,6 +1995,20 @@ export default function App() {
           open={legalModal.open}
           initialTab={legalModal.tab}
           onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+        />
+
+        {/* What's New in v2.6.0 Dialog */}
+        <WhatsNewModal
+          open={whatsNewOpen}
+          onClose={() => setWhatsNewOpen(false)}
+          releasesUrl={GITHUB_RELEASES_URL}
+        />
+
+        {/* Command Palette (Ctrl/Cmd + K) */}
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          commands={paletteCommands}
         />
 
         {/* Thermal / Frame-Drop Watchdog Toast */}

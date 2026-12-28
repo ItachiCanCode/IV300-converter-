@@ -1617,6 +1617,13 @@ export function AndroidApkPreview({
                 <p className="text-[10.5px] leading-relaxed theme-text-secondary">
                   External .srt/.ass sidecars remain matched to the library output name; Video + Audio Only produces pure single-stream MP4 for HT-IV300 USB.
                 </p>
+                <div
+                  className="p-2 border theme-border rounded-[6px] font-mono text-[9.5px] text-emerald-300 flex items-center justify-between gap-2"
+                  style={{ backgroundColor: 'var(--app-surface-raised)' }}
+                >
+                  <span>v2.6.0 · SRT/VTT Validator Ready</span>
+                  <span className="theme-text-muted">BOM · Overlap · ±5s</span>
+                </div>
               </motion.div>
             )}
 
@@ -1629,8 +1636,13 @@ export function AndroidApkPreview({
                 transition={IOS_SPRING}
                 className="space-y-2"
               >
-                <div className="text-[9.5px] tracking-[0.08em] uppercase theme-text-secondary">
-                  LIBRARY FILENAME PARSER PREVIEW
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[9.5px] tracking-[0.08em] uppercase theme-text-secondary">
+                    LIBRARY FILENAME PARSER PREVIEW
+                  </div>
+                  <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[4px] border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
+                    FAT32 4 GB Check
+                  </span>
                 </div>
                 <input
                   type="text"

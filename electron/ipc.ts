@@ -42,7 +42,7 @@ export type IpcEventChannel =
   | typeof IPC_CHANNELS.EVENT_FILES_DROPPED;
 
 export const ALLOWED_BATCH_EXTENSIONS = ['.csv', '.json', '.txt'] as const;
-export const ALLOWED_EXPORT_EXTENSIONS = ['.csv', '.json', '.md', '.txt'] as const;
+export const ALLOWED_EXPORT_EXTENSIONS = ['.csv', '.json', '.md', '.sh', '.txt'] as const;
 export const ALLOWED_MEDIA_EXTENSIONS = [
   '.mkv',
   '.mp4',

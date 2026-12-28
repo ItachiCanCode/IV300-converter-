@@ -23,8 +23,8 @@ python3 IV300Converter.pyw
 - **Shortcuts:** `1–5` switch tabs (`Pipeline` on `5`), `Ctrl/Cmd+K` opens Command Palette, `Ctrl/Cmd+O` adds files, `Esc` closes drawers.
 - **Tests:** `python3 -m unittest discover -s tests -v`
 
-### Android (Native Kotlin)
-Open `android/` (`IV300-Android-v2.5.0.zip`) in Android Studio with JDK 17, or install a compiled APK from GitHub Releases. Launches straight into the converter, requests media & notification permissions once on startup, and keeps Google sign-in optional inside **Settings**.
+### Android (v2.6.0 · Full FFmpeg 16KB)
+Install the universal APK (`IV300-Converter-v2.6.0-universal-debug.apk`, 230.43 MB) from GitHub Releases `v2.6.0`, or open `android/` from the repository in Android Studio with JDK 17. Launches straight into the converter with bundled `ffmpeg-kit-main-full-gpl-16kb:6.1.4` and Noto Sans CJK subtitle fonts.
 
 ## Highlights
 
