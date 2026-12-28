@@ -110,7 +110,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Open IV300 Converter, drag in any H.265/HEVC video or batch CSV/JSON/TXT, and press Start.',
       },
     ],
-    note: 'Prefer the lightweight Python / Qt 6 build? v2.5.0 Setup.exe (4.57 MB), Standalone.exe (7.01 MB), and MSI (3.19 MB) remain available under All releases.',
+    note: 'Prefer running from source? Download the Python / Qt 6 v2.6.0 source archive from the Downloads section.',
   },
   {
     id: 'macos',
@@ -119,9 +119,9 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Desktops & laptops running macOS',
     compatibility: 'macOS 12+ · ARM64 (M1–M4) & x64',
     caption: 'No macOS installer is published on GitHub yet — run the Python / Qt 6 app from source with VideoToolbox.',
-    badge: 'SOURCE · v2.5.0',
+    badge: 'SOURCE · v2.6.0',
     download: {
-      label: 'Download Source ZIP (382 KB)',
+      label: 'Download Source ZIP (407 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

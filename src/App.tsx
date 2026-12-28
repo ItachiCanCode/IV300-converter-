@@ -138,8 +138,8 @@ const DESKTOP_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
     external: true,
   },
   {
-    label: 'Desktop Source ZIP (v2.5.0)',
-    meta: '382 KB · Python / Qt 6 · macOS / Source',
+    label: 'Desktop Source ZIP (v2.6.0)',
+    meta: '407 KB · Python / Qt 6 · macOS / Source',
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
   },
@@ -270,11 +270,11 @@ const SAMPLE_FILENAMES: readonly { label: string; value: string }[] = [
 const VERIFIED_ARCHIVES = [
   {
     title: 'IV300-Converter.zip',
-    badge: '382 KB · v2.5.0',
+    badge: '407 KB · v2.6.0',
     desc: 'Python / Qt 6 Desktop source bundle with FFmpeg pipeline engine, tests, and build scripts.',
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
-    sha256: '10687a8141fb7b89…',
+    sha256: '3022a49bcd051d2b…',
   },
   {
     title: 'SHA256SUMS.txt',

@@ -4,9 +4,7 @@
 
 | Version | Supported |
 | --- | --- |
-| `v2.5.x` | Yes (active source and packages) |
-| `v2.4.x` | Security fixes only |
-| `<= v2.3` | No (legacy) |
+| `v2.6.x` | Yes (active release and source) |
 
 ## Reporting a Vulnerability
 

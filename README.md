@@ -34,9 +34,8 @@
 | --- | --- | --- |
 | Android APK (Universal) | [`IV300-Converter-v2.6.0-universal-debug.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk) | 230.43 MB · `ffmpeg-kit-main-full-gpl-16kb:6.1.4` + `NotoSansCJK` fonts |
 
-### Source Archive & Prior Releases
-- [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) (`382 KB`, SHA-256 in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt))
-- Older v2.5.0 installers remain on the [v2.5.0 release](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0).
+### Source Archive
+- [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) (Python / Qt 6 `v2.6.0` source, SHA-256 in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt))
 
 ---
 
@@ -84,10 +83,10 @@ Open `android/` in Android Studio (JDK 17, `minSdk = 24`, `targetSdk = 36`, `ver
 ---
 
 ## CI/CD Workflows
-- **`.github/workflows/build-electron.yml`** — Builds, tests, prints per-layer size telemetry, and publishes Windows, macOS (using `public/icon-512.png`), and Linux installers.
-- **`.github/workflows/build-android.yml`** — Builds, tests, bundles Noto Sans CJK subtitle fonts, prints per-ABI FFmpeg size telemetry, and attaches Android v2.6.0 APKs/AAB to the `v2.6.0` release.
-- **`.github/workflows/build-release.yml`** — Legacy Windows PyInstaller/WiX/Inno Setup release pipeline (fixed action versions).
-- **`.github/workflows/deploy-pages.yml`** — Builds and deploys the web app to GitHub Pages (fixed action versions).
+- **`.github/workflows/ci.yml`** — Fast PR/push CI checking version alignment (`2.6.0`), Web/Electron build & tests, Python/Qt 6 tests & headless offscreen smoke test, and Android unit tests.
+- **`.github/workflows/build-electron.yml`** — Builds, tests, prints per-layer size telemetry, and publishes Windows and Linux Electron installers.
+- **`.github/workflows/build-android.yml`** — Builds, tests, bundles Noto Sans CJK subtitle fonts, prints per-ABI FFmpeg size telemetry, and attaches Android `v2.6.0` APKs/AAB to the `v2.6.0` release.
+- **`.github/workflows/deploy-pages.yml`** — Builds and deploys the web app to GitHub Pages.
 
 ---
 
