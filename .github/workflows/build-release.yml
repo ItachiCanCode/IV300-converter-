@@ -29,16 +29,16 @@ jobs:
       IV300_GOOGLE_WEB_CLIENT_ID: ${{ secrets.IV300_GOOGLE_WEB_CLIENT_ID }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle 8.11.1
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.11.1"
 
@@ -97,7 +97,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/iv300-release.jks"
 
       - name: Upload Android artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iv300-android-v2.5.0
           path: ${{ runner.temp }}/android-out/*
@@ -109,13 +109,13 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Set up .NET 8 SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
 
@@ -171,7 +171,7 @@ jobs:
           Copy-Item "desktop\target\release\iv300-converter.exe" (Join-Path $out "IV300-Converter-v2.5.0-win-x64-Standalone.exe")
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iv300-windows-v2.5.0-x64
           path: ${{ runner.temp }}/windows-out/*
@@ -186,16 +186,16 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download Android artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: iv300-android-v2.5.0
           path: release-assets
 
       - name: Download Windows artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: iv300-windows-v2.5.0-x64
           path: release-assets
