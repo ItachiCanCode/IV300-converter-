@@ -68,7 +68,7 @@ jobs:
           npm run build
 
       - name: Run unit & IPC contract tests
-        run: npx tsx --test src/utils/iv300Logic.test.ts src/utils/iv300Engine.test.ts
+        run: npx tsx --test src/utils/iv300Logic.test.ts src/utils/iv300Engine.test.ts src/utils/subtitleValidator.test.ts
 
       - name: Install Electron dependencies & compile main/preload
         working-directory: electron
@@ -127,7 +127,8 @@ jobs:
           cp LICENSE TERMS.md PRIVACY.md release-assets/
           cd release-assets
           rm -f SHA256SUMS-electron.txt
-          find . -maxdepth 1 -type f -exec sha256sum {} + > SHA256SUMS-electron.txt
+          find . -maxdepth 1 -type f -exec sha256sum {} + > "$RUNNER_TEMP/SHA256SUMS-electron.txt"
+          mv "$RUNNER_TEMP/SHA256SUMS-electron.txt" SHA256SUMS-electron.txt
           cat SHA256SUMS-electron.txt
 
       - name: Create or update GitHub Release

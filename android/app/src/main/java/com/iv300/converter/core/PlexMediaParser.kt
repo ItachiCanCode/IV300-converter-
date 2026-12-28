@@ -88,8 +88,8 @@ object PlexMediaParser {
 
         val tvMatch = tvPattern.find(stem)
         if (tvMatch != null) {
-            var season = 1
-            var ep = 1
+            val season: Int
+            val ep: Int
             var epEnd: Int? = null
             if (tvMatch.groupValues[1].isNotEmpty()) {
                 season = tvMatch.groupValues[1].toInt()
@@ -400,12 +400,11 @@ object PlexMediaParser {
     )
 
     private fun formatSrtTimestamp(totalSec: Double): String {
-        val clamped = max(0.0, totalSec)
-        val whole = clamped.toLong()
-        val h = whole / 3600L
-        val m = (whole % 3600L) / 60L
-        val s = whole % 60L
-        val ms = ((clamped - whole) * 1000.0).roundToInt() % 1000
+        val totalMs = (max(0.0, totalSec) * 1000.0).roundToLong()
+        val h = totalMs / 3_600_000L
+        val m = (totalMs % 3_600_000L) / 60_000L
+        val s = (totalMs % 60_000L) / 1000L
+        val ms = totalMs % 1000L
         return String.format(java.util.Locale.US, "%02d:%02d:%02d,%03d", h, m, s, ms)
     }
 

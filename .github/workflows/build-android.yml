@@ -112,7 +112,8 @@ jobs:
       - name: Generate Android SHA-256 checksums
         run: |
           cd "$RUNNER_TEMP/android-out"
-          sha256sum * > SHA256SUMS-android-v2.6.0.txt
+          sha256sum * > "$RUNNER_TEMP/SHA256SUMS-android-v2.6.0.txt"
+          mv "$RUNNER_TEMP/SHA256SUMS-android-v2.6.0.txt" SHA256SUMS-android-v2.6.0.txt
           cat SHA256SUMS-android-v2.6.0.txt
 
       - name: Remove temporary keystore

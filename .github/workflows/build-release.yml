@@ -89,7 +89,8 @@ jobs:
       - name: Generate Android SHA-256 checksums
         run: |
           cd "$RUNNER_TEMP/android-out"
-          sha256sum * > SHA256SUMS-android.txt
+          sha256sum * > "$RUNNER_TEMP/SHA256SUMS-android.txt"
+          mv "$RUNNER_TEMP/SHA256SUMS-android.txt" SHA256SUMS-android.txt
           cat SHA256SUMS-android.txt
 
       - name: Remove temporary keystore
@@ -264,7 +265,8 @@ jobs:
         working-directory: release-assets
         run: |
           rm -f SHA256SUMS-android.txt SHA256SUMS.txt
-          sha256sum * > SHA256SUMS.txt
+          sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt"
+          mv "$RUNNER_TEMP/SHA256SUMS.txt" SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create or update GitHub Release

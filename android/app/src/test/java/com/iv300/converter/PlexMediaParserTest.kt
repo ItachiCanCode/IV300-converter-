@@ -1,5 +1,6 @@
-package com.iv300.converter.core
+package com.iv300.converter
 
+import com.iv300.converter.core.PlexMediaParser
 import com.iv300.converter.model.QualityPreset
 import com.iv300.converter.model.ScaleMode
 import org.junit.Assert.assertEquals
@@ -19,6 +20,7 @@ class PlexMediaParserTest {
         assertEquals(2, rows.size)
         assertEquals("Inception", rows[0].second.title)
         assertEquals("2010", rows[0].second.year)
+        assertEquals("IV300 Library/Inception (2010)/Inception (2010).mp4", rows[0].second.relativePath)
         assertEquals("Breaking Bad", rows[1].second.title)
     }
 
