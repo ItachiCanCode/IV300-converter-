@@ -85,8 +85,8 @@ function probeBrowserVideoMeta(file: File): Promise<string> {
   });
 }
 
-const IOS_SPRING = { type: 'spring' as const, stiffness: 420, damping: 30, mass: 0.75 };
-const DOCK_SPRING = { type: 'spring' as const, stiffness: 460, damping: 28, mass: 0.65 };
+const IOS_SPRING = { type: 'spring' as const, stiffness: 390, damping: 36, mass: 0.82 };
+const DOCK_SPRING = { type: 'spring' as const, stiffness: 430, damping: 34, mass: 0.72 };
 const VU_SEGMENTS = Array.from({ length: 28 }, (_, i) => i);
 const APK_PREVIEW_STORAGE_KEY = 'iv300_apk_preview_v2';
 
@@ -368,7 +368,13 @@ const ApkVfdDisplay = memo(function ApkVfdDisplay({
             : isRunning || vfdStatus === 'COMPLETE'
             ? '#EEF4FC'
             : 'rgba(212,220,230,0.48)';
-          return <span key={i} className="h-[4.5px] block" style={{ backgroundColor: bg }} />;
+          return (
+            <span
+              key={i}
+              className="h-[4.5px] block transition-[background-color,opacity] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ backgroundColor: bg }}
+            />
+          );
         })}
       </div>
     </div>

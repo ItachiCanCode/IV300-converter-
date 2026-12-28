@@ -213,7 +213,7 @@ function SegmentedRow<T extends string>({
                 void playPs5Sound('select');
                 onChange(opt.id);
               }}
-              className="px-2.5 py-1.5 rounded-[8px] border text-[10px] font-medium cursor-pointer transition-colors"
+              className="px-2.5 py-1.5 rounded-[8px] border text-[10px] font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-[200ms] ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96]"
               style={{
                 borderColor: active ? 'var(--accent-color)' : 'var(--app-border)',
                 backgroundColor: active ? 'var(--accent-color)' : 'var(--app-surface-raised)',
@@ -627,7 +627,7 @@ export const ThemePerformanceSettings = memo(function ThemePerformanceSettings({
                   void playPs5Sound('select');
                   setPreset(key);
                 }}
-                className="text-left rounded-[8px] border px-2 py-1.5 transition-colors cursor-pointer"
+                className="text-left rounded-[8px] border px-2 py-1.5 cursor-pointer transition-[background-color,border-color,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97]"
                 style={{
                   borderColor: active ? 'var(--accent-color)' : 'var(--app-border)',
                   backgroundColor: active ? 'rgba(var(--accent-rgb), 0.14)' : 'var(--app-surface-raised)',

@@ -58,12 +58,21 @@ class QueueAdapter(
         holder.btnRemove.setTextColor(if (lightMode) Color.rgb(71, 85, 105) else Color.rgb(154, 163, 174))
         holder.piProgress.setIndicatorColor(if (lightMode) Color.rgb(15, 23, 42) else Color.WHITE)
         holder.piProgress.trackColor = if (lightMode) Color.argb(46, 15, 23, 42) else Color.argb(36, 255, 255, 255)
-        holder.itemView.alpha = 0.88f
-        holder.itemView.animate()
-            .alpha(1f)
-            .setDuration(180L)
-            .setInterpolator(FluidTouchPhysics.iosFluidInterpolator)
-            .start()
+        holder.itemView.animate().cancel()
+        if (FluidTouchPhysics.isReducedMotion(holder.itemView)) {
+            holder.itemView.alpha = 1f
+            holder.itemView.translationY = 0f
+        } else {
+            holder.itemView.alpha = 0.86f
+            holder.itemView.translationY = 8f * holder.itemView.resources.displayMetrics.density
+            holder.itemView.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(240L)
+                .setInterpolator(FluidTouchPhysics.iosDecelInterpolator)
+                .withLayer()
+                .start()
+        }
         bindStatusAndProgress(holder, item)
         holder.btnRemove.setOnClickListener {
             val pos = holder.bindingAdapterPosition

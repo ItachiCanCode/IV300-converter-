@@ -1,12 +1,12 @@
 {
   "files": {
     "IV300-Android-v2.5.0.zip": {
-      "sha256": "d7f9aba2270e146ef041eb81058011b4171cb57f7aae5b7d38df7d974c3be4b8",
-      "bytes": 560350
+      "sha256": "f77aca181fc55c3735c9451c52671fdde57fec61058b0fed85ce1f0cad965ed2",
+      "bytes": 561070
     },
     "IV300-Converter.zip": {
-      "sha256": "1b84261b525650484f38ccc43ad7cd72c41d716ebc9f5a424d9df02d0923476f",
-      "bytes": 212643
+      "sha256": "9271fd5ca95f8396a4d3f813a6aa03238cafd01d7ad0bc807f2d37b8bfc6e153",
+      "bytes": 213377
     }
   }
 }

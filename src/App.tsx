@@ -57,8 +57,6 @@ const LegalModal = lazy(() =>
 const InstallationGuide = lazy(() =>
   import('./components/InstallationGuide').then((m) => ({ default: m.InstallationGuide }))
 );
-import heroStageImg from './assets/images/iv300_hero_stage_1797662173343.jpg';
-import cinemaFrameImg from './assets/images/iv300_cinema_frame_1797662174169.jpg';
 import {
   AERO_EASE,
   AERO_SPRING,
@@ -115,7 +113,7 @@ const ANDROID_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
         name: 'IV300-Android-v2.5.0.zip',
         label: 'Android v2.5.0 Source ZIP',
         href: './downloads/IV300-Android-v2.5.0.zip',
-        meta: '547 KB · Direct SHA-256 verified download · Android Studio',
+        meta: '548 KB · Direct SHA-256 verified download · Android Studio',
         badge: 'DIRECT',
       },
     ],
@@ -335,10 +333,10 @@ function VersionDownloadDropdown({
               <motion.div
                 ref={menuRef}
                 role="menu"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.14, ease: AERO_EASE }}
+                initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                transition={{ duration: 0.22, ease: AERO_EASE }}
                 className="fixed z-[90] overflow-y-auto overscroll-contain rounded-[18px] border p-2.5"
                 style={{
                   top: menuPos.top,
@@ -939,35 +937,27 @@ export default function App() {
           {/* CENTERED APPLE KEYNOTE HERO */}
           <section
             className="hero-on-dark relative z-20 w-full min-h-[78svh] sm:min-h-[86svh] flex flex-col justify-between overflow-hidden"
-            style={{ backgroundColor: '#050814' }}
+            style={{ backgroundColor: '#000000' }}
           >
-            {/* Studio Hardware Photography softened behind midnight glass scrim */}
-            <img
-              src={heroStageImg}
-              alt="Matte-black HT-IV300 style receiver and slim soundbar with cool sapphire light"
-              referrerPolicy="no-referrer"
-              fetchPriority="high"
-              decoding="async"
-              className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
-            />
+            {/* Pure Obsidian Crystal-Black Hardware Backdrop (no AI imagery) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(5,8,20,0.48) 0%, rgba(5,8,20,0.78) 65%, rgba(5,8,20,0.95) 100%)',
+                  'radial-gradient(60% 55% at 50% 0%, rgba(120, 155, 220, 0.12) 0%, rgba(0, 0, 0, 0) 75%)',
               }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060916] via-[#060916]/60 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#000000] via-[#000000]/65 to-transparent"
             />
 
             {/* Main Centered Hero Content */}
             <div className="relative z-10 flex-1 max-w-5xl w-full mx-auto safe-x flex flex-col items-center justify-center text-center pt-16 pb-12 sm:pt-24 sm:pb-16">
               <div className="flex flex-col items-center gap-6">
                 <KineticLineReveal delay={0.04}>
-                  <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF]">
+                  <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#D4DCE6]">
                     IV300 Converter · v2.5 Rust + Android
                   </div>
                 </KineticLineReveal>
@@ -1007,7 +997,7 @@ export default function App() {
                     </MagneticWrap>
                     <a
                       href="#xmb"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-medium tracking-[-0.01em] text-[#9AD0FF] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-medium tracking-[-0.01em] text-[#D4DCE6] hover:text-white transition-colors"
                     >
                       Live Preview
                       <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
@@ -1113,22 +1103,22 @@ export default function App() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.16 }}
+                    transition={{ duration: 0.22, ease: AERO_EASE }}
                     onClick={() => {
                       void playPs5Sound('back');
                       setPreviewOpen(false);
                     }}
-                    className="fixed inset-0 z-[100] bg-[#050814]/80 backdrop-blur-md flex items-center justify-center p-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-6"
+                    className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-6"
                   >
                     <motion.div
                       role="dialog"
                       aria-modal="true"
                       aria-label="Interactive Live Preview"
                       data-testid="live-preview-modal"
-                      initial={{ opacity: 0, scale: 0.985 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.985 }}
-                      transition={{ duration: 0.18, ease: AERO_EASE }}
+                      initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                      transition={AERO_SPRING}
                       onClick={(e) => e.stopPropagation()}
                       className="sony-panel w-full max-w-6xl max-h-[92svh] flex flex-col overflow-hidden"
                     >
@@ -1189,10 +1179,10 @@ export default function App() {
             {previewMode === 'android' ? (
               <motion.div
                 key="mode-android"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18, ease: AERO_EASE }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: AERO_EASE }}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
               >
                 <div className="lg:col-span-6 flex justify-center relative">
@@ -1268,7 +1258,7 @@ export default function App() {
                         className="sony-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[11px] tracking-[0.11em] uppercase whitespace-nowrap"
                       >
                         <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                        Download Android v2.5.0 (547 KB)
+                        Download Android v2.5.0 (548 KB)
                       </a>
                     </span>
                     <a
@@ -1512,7 +1502,7 @@ export default function App() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14, ease: AERO_EASE }}
+                              transition={{ duration: 0.22, ease: AERO_EASE }}
                               className="space-y-4"
                             >
                               <Segmented
@@ -1618,7 +1608,7 @@ export default function App() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14, ease: AERO_EASE }}
+                              transition={{ duration: 0.22, ease: AERO_EASE }}
                               className="space-y-4"
                             >
                               <Segmented
@@ -1727,7 +1717,7 @@ export default function App() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14, ease: AERO_EASE }}
+                              transition={{ duration: 0.22, ease: AERO_EASE }}
                               className="space-y-4"
                             >
                               <Segmented
@@ -1748,7 +1738,7 @@ export default function App() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14, ease: AERO_EASE }}
+                              transition={{ duration: 0.22, ease: AERO_EASE }}
                               className="space-y-4"
                             >
                               <label className="flex items-center gap-2.5 text-xs text-[#d4dce6] cursor-pointer">
@@ -1805,7 +1795,7 @@ export default function App() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14, ease: AERO_EASE }}
+                              transition={{ duration: 0.22, ease: AERO_EASE }}
                               className="space-y-2.5"
                             >
                               <div className="flex items-center justify-between text-[11px] font-mono text-[#9aa3ae]">
@@ -2075,14 +2065,11 @@ export default function App() {
               document.body
             )}
 
-          {/* FULL-BLEED APPLE SCROLL-PARALLAX CINEMA INTERLUDE */}
-          <AppleParallaxFrame
-            src={cinemaFrameImg}
-            alt="Minimalist architectural home theater bathed in cool sapphire ambient light"
-          >
+          {/* FULL-BLEED OBSIDIAN INTERLUDE */}
+          <AppleParallaxFrame>
             <div className="relative z-10 h-full max-w-5xl mx-auto safe-x flex flex-col items-center justify-center text-center">
               <AeroClipReveal className="space-y-3">
-                <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#9AD0FF]">
+                <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#D4DCE6]">
                   Home Theater Standard
                 </div>
                 <div
@@ -2336,22 +2323,22 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: 0.22, ease: AERO_EASE }}
               onClick={() => {
                 void playPs5Sound('back');
                 setWebSettingsOpen(false);
               }}
-              className="fixed inset-0 z-50 bg-[#050814]/70 backdrop-blur-md flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
             >
               <motion.div
                 role="dialog"
                 aria-modal="true"
                 aria-label="Liquid Glass and Performance Settings"
                 data-testid="web-settings-modal"
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.985 }}
-                transition={{ duration: 0.18, ease: AERO_EASE }}
+                initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                transition={AERO_SPRING}
                 onClick={(e) => e.stopPropagation()}
                 className="sony-panel w-full max-w-xl max-h-[88vh] overflow-y-auto overscroll-contain p-5 space-y-4"
               >
@@ -2450,10 +2437,10 @@ export default function App() {
             <motion.div
               role="status"
               aria-live="polite"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16, ease: AERO_EASE }}
+              initial={{ opacity: 0, y: 14, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={AERO_SPRING}
               className={`fixed left-4 right-4 sm:right-auto z-50 max-w-md sony-panel p-3.5 flex items-start gap-3 ${
                 downloadState ? 'bottom-44 sm:bottom-4' : 'bottom-4'
               }`}

@@ -67,7 +67,7 @@ export const DEFAULT_THEME_CONFIGS: AllThemeConfigs = {
     cardElevation: 'elevated',
   },
   apple: {
-    glassOpacity: 42,
+    glassOpacity: 94,
     specularIntensity: 82,
     tintMode: 'clear',
   },
@@ -254,13 +254,13 @@ export function applyThemeVarsToRoot(
   root.style.setProperty('--glass-opacity', glassOp.toFixed(2));
   root.style.setProperty(
     '--glass-surface-rgb',
-    isFrosted ? '32, 42, 62' : '18, 22, 34'
+    isFrosted ? '12, 16, 24' : '7, 9, 13'
   );
   root.style.setProperty('--glass-blur', `${effectiveBlur}px`);
   root.style.setProperty('--glass-saturate', `${effectiveSat}%`);
   root.style.setProperty('--specular-intensity', specInt.toFixed(2));
-  root.style.setProperty('--specular-rim-top', (0.14 + specInt * 0.34).toFixed(2));
-  root.style.setProperty('--specular-rim-bottom', (0.04 + specInt * 0.12).toFixed(2));
+  root.style.setProperty('--specular-rim-top', (0.08 + specInt * 0.08).toFixed(2));
+  root.style.setProperty('--specular-rim-bottom', (0.05 + specInt * 0.05).toFixed(2));
   root.style.setProperty(
     '--glass-backdrop-filter',
     spec.disableBackdropFilter ? 'none' : `blur(${effectiveBlur}px) saturate(${effectiveSat}%)`
@@ -295,8 +295,8 @@ export function applyThemeVarsToRoot(
   );
   root.style.setProperty('--daylight-warmth', warmth.toFixed(2));
 
-  // Active semantic theme accent (permanently Apple Liquid Glass)
-  const activeAccent = { color: '#2997FF', rgb: '41, 151, 255' };
+  // Active semantic theme accent (matches IV300 app Ice White)
+  const activeAccent = { color: '#FFFFFF', rgb: '255, 255, 255' };
 
   root.style.setProperty('--accent-color', activeAccent.color);
   root.style.setProperty('--accent-rgb', activeAccent.rgb);

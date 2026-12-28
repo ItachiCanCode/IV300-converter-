@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ShieldCheck, X } from 'lucide-react';
 import { playPs5Sound } from '../utils/ps5Audio';
+import { AERO_EASE, AERO_SHEET_SPRING, AERO_SNAPPY_SPRING } from './KineticMotion';
 
 export type LegalTab = 'license' | 'terms' | 'privacy';
 
@@ -96,7 +97,8 @@ export function LegalModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050814]/70 backdrop-blur-md"
+          transition={{ duration: 0.22, ease: AERO_EASE }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               void playPs5Sound('back');
@@ -105,10 +107,11 @@ export function LegalModal({
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            className="sony-panel w-full max-w-2xl max-h-[84vh] flex flex-col overflow-hidden"
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={AERO_SHEET_SPRING}
+            className="sony-panel w-full max-w-2xl max-h-[84vh] flex flex-col overflow-hidden will-change-transform"
           >
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/12">
               <div className="flex items-center gap-2">
@@ -117,9 +120,12 @@ export function LegalModal({
                   License, Terms &amp; Privacy
                 </h2>
               </div>
-              <button
+              <motion.button
                 type="button"
                 aria-label="Close legal modal"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
+                transition={AERO_SNAPPY_SPRING}
                 onClick={() => {
                   void playPs5Sound('back');
                   onClose();
@@ -127,7 +133,7 @@ export function LegalModal({
                 className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center theme-text-secondary hover:theme-text-primary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
 
             <div className="flex items-center gap-2 px-5 pt-3.5 pb-3 border-b border-white/12">
@@ -137,61 +143,94 @@ export function LegalModal({
                   { id: 'terms', label: 'Terms of Use' },
                   { id: 'privacy', label: 'Privacy Policy' },
                 ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    void playPs5Sound('select');
-                    setTab(t.id);
-                  }}
-                  className={
-                    tab === t.id
-                      ? 'sony-btn-primary px-3.5 py-1.5 text-[12px] whitespace-nowrap cursor-pointer'
-                      : 'sony-btn-secondary px-3.5 py-1.5 text-[12px] whitespace-nowrap cursor-pointer'
-                  }
-                >
-                  {t.label}
-                </button>
-              ))}
+              ).map((t) => {
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      if (tab === t.id) return;
+                      void playPs5Sound('select');
+                      setTab(t.id);
+                    }}
+                    className={`relative px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap cursor-pointer rounded-[10px] transition-colors duration-200 ${
+                      active ? 'text-[#040507]' : 'theme-text-secondary hover:theme-text-primary'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="legal-active-tab"
+                        transition={AERO_SNAPPY_SPRING}
+                        className="absolute inset-0 rounded-[10px] bg-white shadow-[0_4px_14px_rgba(255,255,255,0.16)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="p-5 overflow-y-auto flex-1 space-y-3 text-[13px] leading-relaxed">
-              {tab === 'license' && (
-                <pre className="apple-glass-subtle whitespace-pre-wrap font-mono text-[11px] theme-text-primary p-4 rounded-[16px]">
-                  {MIT_LICENSE_TEXT}
-                </pre>
-              )}
-              {tab === 'terms' && (
-                <div className="space-y-3">
-                  <p className="text-[12px] theme-text-muted">
-                    Last updated December 18, 2026
-                  </p>
-                  {TERMS_POINTS.map((p, i) => (
-                    <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
-                      <div className="font-semibold theme-text-primary mb-1">
-                        {i + 1}. {p.title}
+              <AnimatePresence mode="wait" initial={false}>
+                {tab === 'license' && (
+                  <motion.pre
+                    key="license"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: AERO_EASE }}
+                    className="apple-glass-subtle whitespace-pre-wrap font-mono text-[11px] theme-text-primary p-4 rounded-[16px]"
+                  >
+                    {MIT_LICENSE_TEXT}
+                  </motion.pre>
+                )}
+                {tab === 'terms' && (
+                  <motion.div
+                    key="terms"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: AERO_EASE }}
+                    className="space-y-3"
+                  >
+                    <p className="text-[12px] theme-text-muted">
+                      Last updated December 18, 2026
+                    </p>
+                    {TERMS_POINTS.map((p, i) => (
+                      <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
+                        <div className="font-semibold theme-text-primary mb-1">
+                          {i + 1}. {p.title}
+                        </div>
+                        <p className="theme-text-secondary">{p.body}</p>
                       </div>
-                      <p className="theme-text-secondary">{p.body}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {tab === 'privacy' && (
-                <div className="space-y-3">
-                  <p className="text-[12px] theme-text-muted">
-                    Last updated December 18, 2026
-                  </p>
-                  {PRIVACY_POINTS.map((p, i) => (
-                    <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
-                      <div className="font-semibold theme-text-primary mb-1">
-                        {i + 1}. {p.title}
+                    ))}
+                  </motion.div>
+                )}
+                {tab === 'privacy' && (
+                  <motion.div
+                    key="privacy"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: AERO_EASE }}
+                    className="space-y-3"
+                  >
+                    <p className="text-[12px] theme-text-muted">
+                      Last updated December 18, 2026
+                    </p>
+                    {PRIVACY_POINTS.map((p, i) => (
+                      <div key={p.title} className="apple-glass-subtle p-4 rounded-[16px]">
+                        <div className="font-semibold theme-text-primary mb-1">
+                          {i + 1}. {p.title}
+                        </div>
+                        <p className="theme-text-secondary">{p.body}</p>
                       </div>
-                      <p className="theme-text-secondary">{p.body}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-white/12">
@@ -202,8 +241,11 @@ export function LegalModal({
               >
                 Download SHA256SUMS.txt
               </a>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                transition={AERO_SNAPPY_SPRING}
                 onClick={() => {
                   void playPs5Sound('back');
                   onClose();
@@ -211,7 +253,7 @@ export function LegalModal({
                 className="sony-btn-primary px-5 py-2 text-[12px] cursor-pointer"
               >
                 Done
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </motion.div>

@@ -837,11 +837,15 @@ impl Iv300App {
             let rate = if self.is_running { 2.4 } else { 1.1 };
             (now as f32 * rate) % (std::f32::consts::TAU * 100.0)
         };
-        let smooth_pct = ctx.animate_value_with_time(
-            egui::Id::new("vfd_smooth_pct"),
-            self.current_pct.clamp(0.0, 100.0),
-            0.22,
-        );
+        let smooth_pct = if self.settings.reduce_motion {
+            self.current_pct.clamp(0.0, 100.0)
+        } else {
+            ctx.animate_value_with_time(
+                egui::Id::new("vfd_smooth_pct"),
+                self.current_pct.clamp(0.0, 100.0),
+                0.28,
+            )
+        };
         let led_blocks = 32usize;
         let lit_blocks = if self.is_running {
             ((smooth_pct / 100.0) * led_blocks as f32)
@@ -853,8 +857,15 @@ impl Iv300App {
             0
         };
         let tick = ((now * 3.0) as usize) % 6;
-        if self.is_running && !self.settings.reduce_motion {
-            ctx.request_repaint_after(Duration::from_millis(33));
+        if !self.settings.reduce_motion {
+            if self.is_running {
+                // Smooth 60Hz VFD phosphor & silk-wave animation while encoding
+                ctx.request_repaint_after(Duration::from_millis(16));
+            } else if (smooth_pct - self.current_pct.clamp(0.0, 100.0)).abs() > 0.05 {
+                ctx.request_repaint();
+            } else if self.settings.theme == AppTheme::Glass {
+                ctx.request_repaint_after(Duration::from_millis(33));
+            }
         }
 
         let ch_label = if self.settings.downmix_stereo {
@@ -1085,7 +1096,7 @@ impl Iv300App {
                     Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 24)),
                 );
 
-                // Row of 6 surround channel lamps (40x24px, matching VfdPanel.tsx)
+                // Row of 6 surround channel lamps with smooth phosphor glow decay
                 let channels = ["L", "C", "R", "LS", "LFE", "RS"];
                 let mut cx = left_x;
                 let cy = rect.top() + 68.0;
@@ -1096,42 +1107,49 @@ impl Iv300App {
                         && (i == tick
                             || i == (tick + 1) % 6
                             || ((i <= 2) && tick % 2 == 0));
+                    let glow = if self.settings.reduce_motion {
+                        if lit { 1.0 } else { 0.0 }
+                    } else {
+                        ctx.animate_value_with_time(
+                            egui::Id::new(("vfd_ch_glow", i)),
+                            if lit { 1.0 } else { 0.0 },
+                            0.26,
+                        )
+                    };
                     let box_rect =
                         egui::Rect::from_min_size(egui::pos2(cx, cy), Vec2::new(40.0, 23.0));
-                    if lit {
-                        p.rect_filled(box_rect, Rounding::same(1.0), Color32::from_rgb(22, 27, 36));
+                    let bg_r = (7.0 + glow * 15.0) as u8;
+                    let bg_g = (8.0 + glow * 19.0) as u8;
+                    let bg_b = (11.0 + glow * 25.0) as u8;
+                    p.rect_filled(box_rect, Rounding::same(1.0), Color32::from_rgb(bg_r, bg_g, bg_b));
+                    if glow > 0.04 {
                         p.rect_stroke(
                             box_rect.expand(1.5),
                             Rounding::same(1.5),
-                            Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 52)),
-                        );
-                        p.rect_stroke(
-                            box_rect,
-                            Rounding::same(1.0),
-                            Stroke::new(1.0_f32, Color32::WHITE),
-                        );
-                        p.text(
-                            box_rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            *ch,
-                            egui::FontId::monospace(10.0),
-                            Color32::WHITE,
-                        );
-                    } else {
-                        p.rect_filled(box_rect, Rounding::same(1.0), Color32::from_rgb(7, 8, 11));
-                        p.rect_stroke(
-                            box_rect,
-                            Rounding::same(1.0),
-                            Stroke::new(1.0_f32, Color32::from_rgb(24, 28, 36)),
-                        );
-                        p.text(
-                            box_rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            *ch,
-                            egui::FontId::monospace(10.0),
-                            Color32::from_rgb(74, 82, 92),
+                            Stroke::new(
+                                1.0_f32,
+                                Color32::from_rgba_unmultiplied(255, 255, 255, (56.0 * glow) as u8),
+                            ),
                         );
                     }
+                    let br_r = (24.0 + glow * 231.0) as u8;
+                    let br_g = (28.0 + glow * 227.0) as u8;
+                    let br_b = (36.0 + glow * 219.0) as u8;
+                    p.rect_stroke(
+                        box_rect,
+                        Rounding::same(1.0),
+                        Stroke::new(1.0_f32, Color32::from_rgb(br_r, br_g, br_b)),
+                    );
+                    let tx_r = (74.0 + glow * 181.0) as u8;
+                    let tx_g = (82.0 + glow * 173.0) as u8;
+                    let tx_b = (92.0 + glow * 163.0) as u8;
+                    p.text(
+                        box_rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        *ch,
+                        egui::FontId::monospace(10.0),
+                        Color32::from_rgb(tx_r, tx_g, tx_b),
+                    );
                     cx += 48.0;
                 }
 
@@ -1331,6 +1349,31 @@ impl Iv300App {
         } else {
             self.active_tab
         };
+        let active_idx = tabs.iter().position(|t| *t == effective_tab).unwrap_or(0);
+        // Smoothly gliding active indicator position across the XMB axis
+        let slide_idx = if self.settings.reduce_motion {
+            active_idx as f32
+        } else {
+            ctx.animate_value_with_time(
+                egui::Id::new("xmb_active_slide"),
+                active_idx as f32,
+                0.26,
+            )
+        };
+        let slide_cx = rect.left() + col_w * (slide_idx + 0.5);
+        let aura_ctr = egui::pos2(slide_cx, axis_y - 2.0);
+        // Gliding specular aura ring & bottom chrome filament underline
+        p.circle_filled(aura_ctr, 24.0, c.accent.linear_multiply(0.10));
+        p.circle_stroke(aura_ctr, 24.0, Stroke::new(1.0_f32, c.accent.linear_multiply(0.58)));
+        let line_half = (col_w * 0.24).min(28.0);
+        p.line_segment(
+            [
+                egui::pos2(slide_cx - line_half, rect.bottom() - 2.0),
+                egui::pos2(slide_cx + line_half, rect.bottom() - 2.0),
+            ],
+            Stroke::new(2.0_f32, c.accent),
+        );
+
         let mut clicked_tab: Option<StudioTab> = None;
 
         for (i, tab) in tabs.iter().enumerate() {
@@ -1355,33 +1398,26 @@ impl Iv300App {
             } else {
                 0.0
             };
-            let scale = (if active { 1.12 } else { 0.94 }) + 0.24 * dock_boost;
-            let lift = (if active { -2.0 } else { 0.0 }) - 5.0 * dock_boost;
+            let target_scale = (if active { 1.12 } else { 0.94 }) + 0.24 * dock_boost;
+            let target_lift = (if active { -2.0 } else { 0.0 }) - 5.0 * dock_boost;
+            let target_hover = if !active && item_resp.hovered() { 1.0 } else { 0.0 };
+            let (scale, lift, hover_alpha) = if self.settings.reduce_motion {
+                (target_scale, target_lift, target_hover)
+            } else {
+                (
+                    ctx.animate_value_with_time(egui::Id::new(("xmb_sc", i)), target_scale, 0.16),
+                    ctx.animate_value_with_time(egui::Id::new(("xmb_lf", i)), target_lift, 0.16),
+                    ctx.animate_value_with_time(egui::Id::new(("xmb_hv", i)), target_hover, 0.16),
+                )
+            };
             let icon_ctr = egui::pos2(col_rect.center().x, axis_y + lift);
 
-            if active {
-                // Glowing white aura ring around active XMB icon (48px diameter matching website preview)
+            if hover_alpha > 0.03 {
                 p.circle_filled(
                     icon_ctr,
-                    24.0 * scale.min(1.16),
-                    c.accent.linear_multiply(0.10),
+                    22.0 * (0.94 + 0.06 * hover_alpha),
+                    c.text_primary.linear_multiply(0.06 * hover_alpha),
                 );
-                p.circle_stroke(
-                    icon_ctr,
-                    24.0 * scale.min(1.16),
-                    Stroke::new(1.0_f32, c.accent.linear_multiply(0.60)),
-                );
-                // Bottom active filament underline (56px wide matching website preview)
-                let line_half = (col_w * 0.24).min(28.0);
-                p.line_segment(
-                    [
-                        egui::pos2(col_rect.center().x - line_half, rect.bottom() - 2.0),
-                        egui::pos2(col_rect.center().x + line_half, rect.bottom() - 2.0),
-                    ],
-                    Stroke::new(2.0_f32, c.accent),
-                );
-            } else if item_resp.hovered() {
-                p.circle_filled(icon_ctr, 22.0, c.text_primary.linear_multiply(0.06));
             }
 
             let icon_col = if active {
@@ -1820,22 +1856,32 @@ impl Iv300App {
                                 });
                             });
                             ui.add_space(4.0);
-                            // pbCurrentFile (4px ice white)
+                            // pbCurrentFile (4px ice white, smoothly interpolated)
                             let (c_bar, _) =
                                 ui.allocate_exact_size(Vec2::new(ui.available_width(), 4.0), egui::Sense::hover());
                             ui.painter().rect_filled(c_bar, Rounding::same(2.0), c.border);
-                            let cur_frac = (self.current_pct / 100.0).clamp(0.0, 1.0);
+                            let raw_cur = (self.current_pct / 100.0).clamp(0.0, 1.0);
+                            let cur_frac = if self.settings.reduce_motion {
+                                raw_cur
+                            } else {
+                                ctx.animate_value_with_time(egui::Id::new("pb_cur_smooth"), raw_cur, 0.26)
+                            };
                             if cur_frac > 0.005 {
                                 let mut f = c_bar;
                                 f.set_width((c_bar.width() * cur_frac).max(3.0));
                                 ui.painter().rect_filled(f, Rounding::same(2.0), c.accent);
                             }
                             ui.add_space(3.0);
-                            // pbOverallBatch (3px chrome text)
+                            // pbOverallBatch (3px chrome text, smoothly interpolated)
                             let (o_bar, _) =
                                 ui.allocate_exact_size(Vec2::new(ui.available_width(), 3.0), egui::Sense::hover());
                             ui.painter().rect_filled(o_bar, Rounding::same(2.0), c.border);
-                            let all_frac = (self.overall_pct / 100.0).clamp(0.0, 1.0);
+                            let raw_all = (self.overall_pct / 100.0).clamp(0.0, 1.0);
+                            let all_frac = if self.settings.reduce_motion {
+                                raw_all
+                            } else {
+                                ctx.animate_value_with_time(egui::Id::new("pb_all_smooth"), raw_all, 0.26)
+                            };
                             if all_frac > 0.005 {
                                 let mut f = o_bar;
                                 f.set_width((o_bar.width() * all_frac).max(3.0));
@@ -2865,11 +2911,11 @@ impl eframe::App for Iv300App {
         let motion_t = if self.settings.reduce_motion {
             1.0_f32
         } else {
-            let elapsed = ((now - self.tab_switch_time) as f32 / 0.18).clamp(0.0, 1.0);
+            let elapsed = ((now - self.tab_switch_time) as f32 / 0.26).clamp(0.0, 1.0);
             if elapsed < 1.0 {
                 ctx.request_repaint();
             }
-            1.0 - (1.0 - elapsed).powi(3)
+            1.0 - (1.0 - elapsed).powi(4)
         };
 
         egui::CentralPanel::default()
@@ -3026,6 +3072,7 @@ impl eframe::App for Iv300App {
                                         );
                                         ui.add_space(10.0);
 
+                                        ui.set_opacity(motion_t.clamp(0.15, 1.0));
                                         match shown_tab {
                                             StudioTab::Video | StudioTab::Queue => self.render_video_tab(ui, &colors),
                                             StudioTab::Performance => self.render_performance_tab(ui, &colors),
@@ -3046,13 +3093,29 @@ impl eframe::App for Iv300App {
 
         self.render_modals(ctx, &colors);
 
-        // Toast notification (floats cleanly above bottom transport rail)
+        // Toast notification (smoothly slides & fades above bottom transport rail)
+        let toast_active = self
+            .toast
+            .as_ref()
+            .map(|(_, expires)| ctx.input(|i| i.time) < *expires)
+            .unwrap_or(false);
+        let toast_alpha = if self.settings.reduce_motion {
+            if toast_active { 1.0 } else { 0.0 }
+        } else {
+            ctx.animate_value_with_time(
+                egui::Id::new("iv300_toast_alpha"),
+                if toast_active { 1.0 } else { 0.0 },
+                0.22,
+            )
+        };
         if let Some((msg, expires)) = self.toast.clone() {
-            if ctx.input(|i| i.time) < expires {
+            if ctx.input(|i| i.time) < expires || toast_alpha > 0.02 {
+                let y_offset = -112.0 + (1.0 - toast_alpha) * 14.0;
                 egui::Area::new(egui::Id::new("iv300_toast"))
                     .order(egui::Order::Tooltip)
-                    .anchor(egui::Align2::CENTER_BOTTOM, Vec2::new(0.0, -112.0))
+                    .anchor(egui::Align2::CENTER_BOTTOM, Vec2::new(0.0, y_offset))
                     .show(ctx, |ui| {
+                        ui.set_opacity(toast_alpha);
                         egui::Frame::none()
                             .fill(colors.raised)
                             .stroke(Stroke::new(1.0_f32, colors.border_strong))
@@ -3079,6 +3142,10 @@ impl eframe::App for Iv300App {
                                 });
                             });
                     });
+                if !toast_active && toast_alpha <= 0.02 {
+                    self.toast = None;
+                    self.last_removed = None;
+                }
             } else {
                 self.toast = None;
                 self.last_removed = None;

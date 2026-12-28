@@ -1378,8 +1378,9 @@ class MainActivity : AppCompatActivity() {
                     panel.animate()
                         .alpha(1f)
                         .translationX(0f)
-                        .setDuration(180L)
-                        .setInterpolator(xmbInterpolator)
+                        .setDuration(260L)
+                        .setInterpolator(FluidTouchPhysics.iosDecelInterpolator)
+                        .withLayer()
                         .start()
                 }
             } else {
@@ -1409,13 +1410,14 @@ class MainActivity : AppCompatActivity() {
     private fun pulseTap(view: View) {
         if (isSystemReducedMotion()) return
         view.animate().cancel()
-        view.scaleX = 0.96f
-        view.scaleY = 0.96f
+        view.scaleX = 0.965f
+        view.scaleY = 0.965f
         view.animate()
             .scaleX(1f)
             .scaleY(1f)
-            .setDuration(130L)
-            .setInterpolator(xmbInterpolator)
+            .setDuration(200L)
+            .setInterpolator(FluidTouchPhysics.iosDecelInterpolator)
+            .withLayer()
             .start()
     }
 

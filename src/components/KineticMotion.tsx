@@ -1,20 +1,39 @@
 import { type ReactNode, useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useThemePerf } from '../context/ThemePerfContext';
 
-/** Signature Apple deceleration curve: swift start, ultra-smooth glass settle. */
+/** Signature smooth deceleration curve: instant start, silky zero-bounce glass settle. */
 export const AERO_EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Signature Apple spring physics for segmented tabs, modals, and interactive reveals. */
+/** Ultra-soft expo-out deceleration curve for modals, drawers, and scroll reveals. */
+export const AERO_SOFT_EASE = [0.16, 1, 0.3, 1] as const;
+
+/** Calibrated critically-damped spring for segmented controls, tabs, and hover lifts. */
 export const AERO_SPRING = {
   type: 'spring' as const,
-  stiffness: 360,
-  damping: 32,
-  mass: 0.9,
+  stiffness: 380,
+  damping: 36,
+  mass: 0.85,
+};
+
+/** Snappy zero-overshoot spring for tactile buttons, toggles, and active indicators. */
+export const AERO_SNAPPY_SPRING = {
+  type: 'spring' as const,
+  stiffness: 460,
+  damping: 38,
+  mass: 0.72,
+};
+
+/** Calm, weighted spring for dialogs, bottom sheets, and large card transitions. */
+export const AERO_SHEET_SPRING = {
+  type: 'spring' as const,
+  stiffness: 320,
+  damping: 34,
+  mass: 0.95,
 };
 
 /**
- * Enable smooth Apple motion whenever the user has not requested OS reduced motion
+ * Enable smooth motion whenever the user has not requested OS reduced motion
  * and has not manually picked the "Low" preset.
  */
 export function useCanAnimateRich(): boolean {
@@ -24,11 +43,17 @@ export function useCanAnimateRich(): boolean {
 }
 
 /**
- * Subtle hairline reading-progress bar along the frosted navigation bar edge.
+ * Silky spring-smoothed hairline reading-progress bar along the top rail edge.
  */
 export function ScrollTelemetryRail() {
   const canAnimate = useCanAnimateRich();
   const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 34,
+    mass: 0.4,
+    restDelta: 0.0005,
+  });
 
   if (!canAnimate) return null;
 
@@ -38,11 +63,11 @@ export function ScrollTelemetryRail() {
       className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
     >
       <motion.div
-        className="h-full origin-left"
+        className="h-full origin-left will-change-transform"
         style={{
-          scaleX: scrollYProgress,
+          scaleX: smoothProgress,
           background:
-            'linear-gradient(90deg, rgba(41,151,255,0.2) 0%, rgba(154,208,255,0.85) 100%)',
+            'linear-gradient(90deg, rgba(255,255,255,0.18) 0%, rgba(232,238,245,0.72) 65%, rgba(255,255,255,0.95) 100%)',
         }}
       />
     </div>
@@ -204,8 +229,8 @@ export function AppleParallaxFrame({
   alt,
   children,
 }: {
-  src: string;
-  alt: string;
+  src?: string;
+  alt?: string;
   children: ReactNode;
 }) {
   const canAnimate = useCanAnimateRich();
@@ -220,20 +245,31 @@ export function AppleParallaxFrame({
   return (
     <section
       ref={ref}
-      className="hero-on-dark relative w-full h-[46svh] sm:h-[58svh] min-h-[340px] max-h-[620px] overflow-hidden bg-[#050814]"
+      className="hero-on-dark relative w-full h-[38svh] sm:h-[46svh] min-h-[280px] max-h-[500px] overflow-hidden bg-[#000000] border-y border-white/10"
     >
-      <motion.img
-        src={src}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading="lazy"
-        decoding="async"
-        style={canAnimate ? { scale, y } : undefined}
-        className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
-      />
+      {src ? (
+        <motion.img
+          src={src}
+          alt={alt ?? ''}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
+          style={canAnimate ? { scale, y } : undefined}
+          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 65% at 50% 50%, rgba(120, 155, 220, 0.09) 0%, rgba(7, 9, 13, 0.92) 60%, #000000 100%)',
+          }}
+        />
+      )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/35 to-[#050814]/55"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/30 to-[#000000]/50"
       />
       {children}
     </section>

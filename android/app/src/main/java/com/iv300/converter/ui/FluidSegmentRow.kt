@@ -47,8 +47,8 @@ class FluidSegmentRow @JvmOverloads constructor(
         color = Color.argb(24, 255, 255, 255)
     }
 
-    private val leftSpring = Spring1D(0f, stiffness = 460f, dampingRatio = 0.78f)
-    private val rightSpring = Spring1D(0f, stiffness = 460f, dampingRatio = 0.78f)
+    private val leftSpring = Spring1D(0f, stiffness = 440f, dampingRatio = 0.87f)
+    private val rightSpring = Spring1D(0f, stiffness = 440f, dampingRatio = 0.87f)
     private val pillRect = RectF()
     private val trackRect = RectF()
 
@@ -96,7 +96,7 @@ class FluidSegmentRow @JvmOverloads constructor(
         }
         val targetL = child.left.toFloat()
         val targetR = child.right.toFloat()
-        if (!initialized || !animate) {
+        if (!initialized || !animate || FluidTouchPhysics.isReducedMotion(this)) {
             leftSpring.snap(targetL)
             rightSpring.snap(targetR)
             initialized = true
@@ -156,17 +156,20 @@ class FluidSegmentRow @JvmOverloads constructor(
     }
 
     private fun updateChildHoverScales(px: Float, active: Boolean) {
+        if (FluidTouchPhysics.isReducedMotion(this)) return
         for (i in 0 until childCount) {
             val child = getChildAt(i) ?: continue
             val isHit = active && px >= child.left && px <= child.right
-            val targetScale = if (isHit) 1.045f else 1.0f
-            val targetLift = if (isHit) -dp(1.2f) else 0f
+            val targetScale = if (isHit) 1.035f else 1.0f
+            val targetLift = if (isHit) -dp(1.0f) else 0f
+            child.animate().cancel()
             child.animate()
                 .scaleX(targetScale)
                 .scaleY(targetScale)
                 .translationY(targetLift)
-                .setDuration(150L)
-                .setInterpolator(FluidTouchPhysics.iosFluidInterpolator)
+                .setDuration(180L)
+                .setInterpolator(FluidTouchPhysics.iosDecelInterpolator)
+                .withLayer()
                 .start()
         }
     }

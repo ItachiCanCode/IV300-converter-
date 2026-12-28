@@ -49,7 +49,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
     badge: 'v2.5.0 · APK',
     download: {
-      label: 'Download Android v2.5.0 (547 KB)',
+      label: 'Download Android v2.5.0 (548 KB)',
       href: './downloads/IV300-Android-v2.5.0.zip',
       filename: 'IV300-Android-v2.5.0.zip',
       secondaryLabel: 'Direct APK (.apk)',
@@ -633,7 +633,7 @@ export function InstallationGuide({
                 void playPs5Sound('select');
                 setSelectedId(p.id);
               }}
-              className="apple-glass-subtle group text-left rounded-[18px] p-4 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 flex items-center gap-3.5"
+              className="apple-glass-subtle group text-left rounded-[18px] p-4 cursor-pointer transition-[transform,border-color,background-color,box-shadow] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 flex items-center gap-3.5"
               style={{
                 borderColor:
                   isSelected || isHot ? 'var(--accent-color)' : undefined,
@@ -659,15 +659,15 @@ export function InstallationGuide({
       </div>
 
       {/* Active Platform Interactive Emblem + Numbered Install Steps */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={active.id}
           role="tabpanel"
-          initial={canAnimate ? { opacity: 0 } : false}
-          animate={{ opacity: 1 }}
-          exit={canAnimate ? { opacity: 0 } : undefined}
-          transition={{ duration: 0.16, ease: AERO_EASE }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch"
+          initial={canAnimate ? { opacity: 0, y: 10 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          exit={canAnimate ? { opacity: 0, y: -6 } : undefined}
+          transition={{ duration: 0.24, ease: AERO_EASE }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch will-change-transform"
         >
           {/* Left: Mouse-Interactive Animated Device Icon Stage */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-3">

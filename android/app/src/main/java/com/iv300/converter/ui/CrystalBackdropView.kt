@@ -243,9 +243,9 @@ class CrystalBackdropView @JvmOverloads constructor(
 
         val minIntervalNanos = when (performancePreset) {
             PerformancePreset.LOW -> Long.MAX_VALUE
-            PerformancePreset.MEDIUM -> 33_000_000L // ~30Hz
-            PerformancePreset.HIGH -> 16_000_000L // ~60Hz
-            PerformancePreset.EXTREME -> 0L // Full native 120Hz OLED
+            PerformancePreset.MEDIUM -> 29_000_000L // ~30Hz (avoids skipping to 20Hz)
+            PerformancePreset.HIGH -> 14_000_000L // ~60Hz (avoids skipping to 30Hz)
+            PerformancePreset.EXTREME -> 0L // Full native 90/120/144Hz OLED
         }
 
         if (lastDrawNanos == 0L || (frameTimeNanos - lastDrawNanos) >= minIntervalNanos) {

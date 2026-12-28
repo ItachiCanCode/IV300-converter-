@@ -228,7 +228,7 @@ export function VfdPanel({
                 return (
                   <span
                     key={ch}
-                    className={`inline-flex items-center justify-center w-10 h-6 rounded-[1px] font-mono text-[11px] tracking-[0.06em] border transition-all duration-300 ease-out ${
+                    className={`inline-flex items-center justify-center w-10 h-6 rounded-[1px] font-mono text-[11px] tracking-[0.06em] border transition-[background-color,border-color,color,box-shadow] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       lit
                         ? 'bg-[#161B24] border-[#FFFFFF] text-[#FFFFFF] shadow-[0_0_12px_rgba(255,255,255,0.34)]'
                         : 'bg-[#07080B] border-[#181C24] text-[#4A525C]'
@@ -244,7 +244,7 @@ export function VfdPanel({
           {/* Right: Large Tabular VFD Digits + Speed */}
           <div className="md:col-span-4 md:text-right flex md:flex-col items-baseline md:items-end justify-between gap-2">
             <div
-              className={`px-3 py-1.5 rounded-[1px] border transition-all duration-300 ${
+              className={`px-3 py-1.5 rounded-[1px] border transition-[background-color,border-color,box-shadow] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 isSimulating
                   ? 'bg-[#101319] border-[#7E8898] shadow-[0_0_16px_rgba(255,255,255,0.14)]'
                   : 'bg-[#040507] border-[#181C24]'
@@ -253,7 +253,7 @@ export function VfdPanel({
               <div
                 ref={readoutRef}
                 data-testid="desktop-vfd-readout"
-                className={`font-mono text-3xl sm:text-4xl font-light tracking-wider tabular-nums leading-none transition-colors duration-300 ${
+                className={`font-mono text-3xl sm:text-4xl font-light tracking-wider tabular-nums leading-none transition-colors duration-[320ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   isSimulating ? 'text-[#FFFFFF]' : 'text-[#9AA3AE]'
                 }`}
               />
@@ -286,7 +286,7 @@ export function VfdPanel({
               return (
                 <span
                   key={idx}
-                  className={`h-[4px] rounded-[1px] transition-all duration-300 ease-out ${
+                  className={`h-[4px] rounded-[1px] transition-[background-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     head
                       ? 'bg-[#FFFFFF] shadow-[0_0_8px_#FFFFFF]'
                       : on

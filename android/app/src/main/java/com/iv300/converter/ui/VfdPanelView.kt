@@ -39,6 +39,8 @@ class VfdPanelView @JvmOverloads constructor(
     private var lastFrameNanos = 0L
     private var lastDrawNanos = 0L
     private var vsyncRunning = false
+    private val channelLabels = arrayOf("L", "C", "R", "LS", "LFE", "RS")
+    private val channelGlow = FloatArray(6) { i -> if (i < 2) 0.45f else 0.45f }
     private var animTier = UiAnimationTier.FULL_120HZ
     private var perfPreset = PerformancePreset.HIGH
 
@@ -174,9 +176,9 @@ class VfdPanelView @JvmOverloads constructor(
                 stopVsync()
                 return
             }
-            PerformancePreset.MEDIUM -> 33_000_000L // ~30Hz
-            PerformancePreset.HIGH -> if (state.isRunning) 16_000_000L else 33_000_000L
-            PerformancePreset.EXTREME -> if (state.isRunning && animTier == UiAnimationTier.FULL_120HZ) 0L else 16_000_000L
+            PerformancePreset.MEDIUM -> 29_000_000L // ~30Hz (avoids vsync drop)
+            PerformancePreset.HIGH -> if (state.isRunning) 14_000_000L else 29_000_000L
+            PerformancePreset.EXTREME -> if (state.isRunning && animTier == UiAnimationTier.FULL_120HZ) 0L else 14_000_000L
         }
         if (lastDrawNanos == 0L || (frameTimeNanos - lastDrawNanos) >= minIntervalNanos) {
             if (lastFrameNanos != 0L) {
@@ -187,10 +189,10 @@ class VfdPanelView @JvmOverloads constructor(
                 if (vuPhase > (200f * PI.toFloat())) vuPhase -= (200f * PI.toFloat())
 
                 val diff = state.progressPct - displayProgressPct
-                displayProgressPct = if (abs(diff) < 0.05f) {
+                displayProgressPct = if (abs(diff) < 0.04f) {
                     state.progressPct
                 } else {
-                    displayProgressPct + diff * min(1f, dt * 10f)
+                    displayProgressPct + diff * min(1f, dt * 11f)
                 }
 
                 val targetVu = if (state.isRunning) {
@@ -201,7 +203,20 @@ class VfdPanelView @JvmOverloads constructor(
                 } else {
                     1.8f + 1.1f * (0.5f + 0.5f * sin(vuPhase))
                 }
-                smoothedVuFill += (targetVu - smoothedVuFill) * min(1f, dt * 8f)
+                smoothedVuFill += (targetVu - smoothedVuFill) * min(1f, dt * 9f)
+
+                val litCount = if (state.activeChannels <= 2) 2 else 6
+                val chTick = ((frameTimeNanos / 333_000_000L) % 6L).toInt()
+                for (i in 0 until 6) {
+                    val allowed = i < litCount
+                    val target = when {
+                        !allowed -> 0f
+                        state.isRunning && (i == chTick || i == (chTick + 1) % 6 || (i <= 2 && chTick % 2 == 0)) -> 1f
+                        state.isRunning -> 0.42f
+                        else -> 0.45f
+                    }
+                    channelGlow[i] += (target - channelGlow[i]) * min(1f, dt * 10f)
+                }
             }
             lastFrameNanos = frameTimeNanos
             lastDrawNanos = frameTimeNanos
@@ -270,28 +285,28 @@ class VfdPanelView @JvmOverloads constructor(
         } else state.subLabel
         canvas.drawText(subTrunc, w * 0.5f, dp(67f), subPaint)
 
-        // Row 3: 5.1ch Channel Lamps (dedicated y=76..90dp row — zero collision!)
-        val channels = listOf("L", "C", "R", "LS", "LFE", "RS")
-        val litCount = if (state.activeChannels <= 2) 2 else 6
+        // Row 3: 5.1ch Channel Lamps with smooth phosphor decay (dedicated y=76..90dp row)
         var cx = pad
         val cy = dp(76f)
         val boxH = dp(14.5f)
-        for ((i, ch) in channels.withIndex()) {
+        for (i in channelLabels.indices) {
+            val ch = channelLabels[i]
             val boxW = if (ch.length == 3) dp(24f) else dp(18f)
-            val lit = i < litCount
+            val glow = channelGlow[i].coerceIn(0f, 1f)
             chBoxPaint.style = Paint.Style.STROKE
             chBoxPaint.strokeWidth = dp(0.9f)
-            chBoxPaint.color = if (lit) {
-                if (state.isRunning) Color.argb(225, 238, 244, 252) else Color.argb(105, 212, 220, 230)
-            } else {
-                Color.argb(40, 154, 163, 174)
-            }
+            chBoxPaint.color = Color.argb(
+                (40 + (185 * glow)).toInt().coerceIn(0, 255),
+                (154 + (84 * glow)).toInt().coerceIn(0, 255),
+                (163 + (81 * glow)).toInt().coerceIn(0, 255),
+                (174 + (78 * glow)).toInt().coerceIn(0, 255)
+            )
             canvas.drawRect(cx, cy, cx + boxW, cy + boxH, chBoxPaint)
-            chTextPaint.color = if (lit) {
-                if (state.isRunning) Color.WHITE else Color.rgb(185, 195, 208)
-            } else {
-                Color.rgb(74, 82, 92)
-            }
+            chTextPaint.color = Color.rgb(
+                (74 + (181 * glow)).toInt().coerceIn(0, 255),
+                (82 + (173 * glow)).toInt().coerceIn(0, 255),
+                (92 + (163 * glow)).toInt().coerceIn(0, 255)
+            )
             canvas.drawText(ch, cx + boxW * 0.5f, cy + dp(10.2f), chTextPaint)
             cx += boxW + dp(3f)
         }

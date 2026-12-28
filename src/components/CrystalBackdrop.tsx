@@ -13,54 +13,42 @@ export const CrystalBackdrop = memo(function CrystalBackdrop() {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(circle at 18% 18%, #172554 0%, #091128 45%, #050814 100%)',
-        }}
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#000000]"
       >
         <div
-          className="absolute"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[440px]"
           style={{
-            top: '-12%',
-            left: '-8%',
-            width: '58vw',
-            height: '58vw',
-            maxWidth: '720px',
-            maxHeight: '720px',
-            borderRadius: '9999px',
             background:
-              'radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, rgba(99, 102, 241, 0.18) 48%, rgba(0,0,0,0) 72%)',
+              'radial-gradient(60% 100% at 50% 0%, rgba(120, 155, 220, 0.09) 0%, rgba(0, 0, 0, 0) 100%)',
           }}
         />
-        <div
-          className="absolute"
-          style={{
-            top: '22%',
-            right: '-10%',
-            width: '54vw',
-            height: '54vw',
-            maxWidth: '680px',
-            maxHeight: '680px',
-            borderRadius: '9999px',
-            background:
-              'radial-gradient(circle, rgba(168, 85, 247, 0.32) 0%, rgba(236, 72, 153, 0.16) 48%, rgba(0,0,0,0) 72%)',
-          }}
-        />
-        <div
-          className="absolute"
-          style={{
-            bottom: '-16%',
-            left: '24%',
-            width: '52vw',
-            height: '52vw',
-            maxWidth: '640px',
-            maxHeight: '640px',
-            borderRadius: '9999px',
-            background:
-              'radial-gradient(circle, rgba(45, 212, 191, 0.28) 0%, rgba(59, 130, 246, 0.14) 50%, rgba(0,0,0,0) 74%)',
-          }}
-        />
+        <svg
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="xMidYMid slice"
+          shapeRendering="geometricPrecision"
+          className="w-full h-full opacity-45"
+        >
+          <defs>
+            <linearGradient id="iv300ObsidianRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+              <stop offset="35%" stopColor="rgba(212,220,230,0.08)" />
+              <stop offset="68%" stopColor="rgba(255,255,255,0.11)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+            </linearGradient>
+          </defs>
+          <g className="xmb-ribbon-flow">
+            <path
+              d="M-120,410 C280,245 640,510 1080,310 C1280,220 1460,275 1720,235 L1720,310 C1450,340 1270,300 1050,395 C620,575 270,330 -120,465 Z"
+              fill="url(#iv300ObsidianRibbon)"
+            />
+            <path
+              d="M-120,408 C280,255 640,492 1080,310 C1280,226 1460,276 1720,238"
+              fill="none"
+              stroke="rgba(232,238,245,0.16)"
+              strokeWidth="1"
+            />
+          </g>
+        </svg>
       </div>
     );
   }

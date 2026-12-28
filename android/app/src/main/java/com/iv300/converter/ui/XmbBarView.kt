@@ -49,16 +49,18 @@ class XmbBarView @JvmOverloads constructor(
         invalidate()
     }
 
-    private val posSpring = Spring1D(0f, stiffness = 390f, dampingRatio = 0.76f)
+    private val posSpring = Spring1D(0f, stiffness = 380f, dampingRatio = 0.86f)
     private val scaleSprings = Array(tabCount) { i ->
-        Spring1D(if (i == 0) 1.12f else 0.94f, stiffness = 430f, dampingRatio = 0.72f)
+        Spring1D(if (i == 0) 1.12f else 0.94f, stiffness = 420f, dampingRatio = 0.84f)
     }
     private val liftSprings = Array(tabCount) { i ->
-        Spring1D(if (i == 0) -2f else 0f, stiffness = 410f, dampingRatio = 0.74f)
+        Spring1D(if (i == 0) -2f else 0f, stiffness = 400f, dampingRatio = 0.85f)
     }
     private val shiftSprings = Array(tabCount) {
-        Spring1D(0f, stiffness = 360f, dampingRatio = 0.78f)
+        Spring1D(0f, stiffness = 360f, dampingRatio = 0.88f)
     }
+    private val iconRect = RectF()
+    private val iconPath = Path()
 
     private var animRunning = false
     private var lastFrameNanos = 0L
@@ -103,7 +105,7 @@ class XmbBarView @JvmOverloads constructor(
         activeIndex = nextIdx
         posSpring.target = nextIdx.toFloat()
         updateSpringTargets()
-        if (!animate) {
+        if (!animate || FluidTouchPhysics.isReducedMotion(this)) {
             posSpring.snap(nextIdx.toFloat())
             for (i in 0 until tabCount) {
                 scaleSprings[i].snap(scaleSprings[i].target)
@@ -197,7 +199,7 @@ class XmbBarView @JvmOverloads constructor(
             if (shiftSprings[i].step(dt)) anyMoving = true
         }
         invalidate()
-        if (anyMoving || pointerActive) {
+        if (anyMoving) {
             Choreographer.getInstance().postFrameCallback(this)
         } else {
             animRunning = false
@@ -352,17 +354,16 @@ class XmbBarView @JvmOverloads constructor(
         val s = dp(11.5f)
         when (tab) {
             XmbTab.VIDEO -> {
-                val r = RectF(-s, -s * 0.78f, s, s * 0.78f)
-                canvas.drawRect(r, iconPaint)
+                iconRect.set(-s, -s * 0.78f, s, s * 0.78f)
+                canvas.drawRect(iconRect, iconPaint)
                 canvas.drawLine(-s * 0.45f, -s * 0.78f, -s * 0.45f, s * 0.78f, iconPaint)
                 canvas.drawLine(s * 0.45f, -s * 0.78f, s * 0.45f, s * 0.78f, iconPaint)
-                val tri = Path().apply {
-                    moveTo(-s * 0.16f, -s * 0.34f)
-                    lineTo(s * 0.24f, 0f)
-                    lineTo(-s * 0.16f, s * 0.34f)
-                    close()
-                }
-                canvas.drawPath(tri, iconFill)
+                iconPath.reset()
+                iconPath.moveTo(-s * 0.16f, -s * 0.34f)
+                iconPath.lineTo(s * 0.24f, 0f)
+                iconPath.lineTo(-s * 0.16f, s * 0.34f)
+                iconPath.close()
+                canvas.drawPath(iconPath, iconFill)
             }
             XmbTab.AUDIO -> {
                 val stemL = -s * 0.38f
@@ -374,22 +375,21 @@ class XmbBarView @JvmOverloads constructor(
                 canvas.drawCircle(stemR - s * 0.18f, s * 0.34f, s * 0.22f, iconFill)
             }
             XmbTab.SUBTITLES -> {
-                val box = RectF(-s, -s * 0.68f, s, s * 0.68f)
-                canvas.drawRect(box, iconPaint)
+                iconRect.set(-s, -s * 0.68f, s, s * 0.68f)
+                canvas.drawRect(iconRect, iconPaint)
                 canvas.drawLine(-s * 0.6f, s * 0.05f, s * 0.25f, s * 0.05f, iconPaint)
                 canvas.drawLine(-s * 0.6f, s * 0.35f, s * 0.6f, s * 0.35f, iconPaint)
             }
             XmbTab.OUTPUT -> {
-                val p = Path().apply {
-                    moveTo(-s, -s * 0.55f)
-                    lineTo(-s * 0.3f, -s * 0.55f)
-                    lineTo(-s * 0.08f, -s * 0.3f)
-                    lineTo(s, -s * 0.3f)
-                    lineTo(s, s * 0.65f)
-                    lineTo(-s, s * 0.65f)
-                    close()
-                }
-                canvas.drawPath(p, iconPaint)
+                iconPath.reset()
+                iconPath.moveTo(-s, -s * 0.55f)
+                iconPath.lineTo(-s * 0.3f, -s * 0.55f)
+                iconPath.lineTo(-s * 0.08f, -s * 0.3f)
+                iconPath.lineTo(s, -s * 0.3f)
+                iconPath.lineTo(s, s * 0.65f)
+                iconPath.lineTo(-s, s * 0.65f)
+                iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
             }
         }
     }
