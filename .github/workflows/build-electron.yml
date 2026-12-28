@@ -33,9 +33,6 @@ jobs:
           - os: windows-latest
             target: win
             args: --win nsis msi
-          - os: macos-latest
-            target: mac
-            args: --mac dmg pkg
           - os: ubuntu-latest
             target: linux
             args: --linux AppImage deb

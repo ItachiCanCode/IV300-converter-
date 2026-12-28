@@ -53,27 +53,6 @@ msi:
 
 # macOS: DMG + PKG (Hardened Runtime + Notarization placeholders)
 # Set APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, CSC_LINK in CI secrets
-mac:
-  category: public.app-category.video
-  hardenedRuntime: true
-  gatekeeperAssess: false
-  entitlements: electron/entitlements.mac.plist
-  entitlementsInherit: electron/entitlements.mac.plist
-  target:
-    - target: dmg
-      arch: [x64, arm64]
-    - target: pkg
-      arch: [x64, arm64]
-  artifactName: "${productName}-${version}-mac-${arch}.${ext}"
-
-dmg:
-  sign: false
-
-pkg:
-  allowAnywhere: false
-  allowCurrentUserHome: true
-  isRelocatable: false
-
 # Linux: AppImage + DEB
 linux:
   icon: public/icon-512.png
