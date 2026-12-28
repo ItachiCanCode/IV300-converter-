@@ -1,0 +1,172 @@
+name: CI — Web, Electron, Python/Qt & Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version-sync:
+    name: Version Alignment Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Verify all targets share the same version
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+
+          root_ver = json.loads(pathlib.Path("package.json").read_text())["version"]
+          electron_ver = json.loads(pathlib.Path("electron/package.json").read_text())["version"]
+
+          py_init = pathlib.Path("desktop/iv300/__init__.py").read_text()
+          py_ver = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', py_init).group(1)
+
+          iss = pathlib.Path("desktop/installer.iss").read_text()
+          iss_ver = re.search(r'#define\s+MyAppVersion\s+"([^"]+)"', iss).group(1)
+
+          wxs = pathlib.Path("desktop/IV300Converter.wxs").read_text()
+          wxs_ver = re.search(r'Version="([0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+"', wxs).group(1)
+
+          gradle = pathlib.Path("android/app/build.gradle.kts").read_text()
+          android_ver = re.search(r'versionName\s*=\s*"([^"]+)"', gradle).group(1)
+
+          versions = {
+              "package.json": root_ver,
+              "electron/package.json": electron_ver,
+              "desktop/iv300/__init__.py": py_ver,
+              "desktop/installer.iss": iss_ver,
+              "desktop/IV300Converter.wxs": wxs_ver,
+              "android/app/build.gradle.kts": android_ver,
+          }
+          for k, v in versions.items():
+              print(f"{k}: {v}")
+
+          if len(set(versions.values())) != 1:
+              print("ERROR: Version mismatch detected across targets!", file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: All targets aligned at v{root_ver}")
+          PY
+
+  web-and-electron:
+    name: Web & Electron (Typecheck, Build, Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Typecheck & build web renderer
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Run unit & IPC contract tests
+        run: npx tsx --test src/utils/iv300Logic.test.ts src/utils/iv300Engine.test.ts src/utils/subtitleValidator.test.ts
+
+      - name: Typecheck & compile Electron main/preload
+        working-directory: electron
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:main
+
+  python-qt-desktop:
+    name: Python/Qt 6 Desktop (Tests & Offscreen Smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python desktop modules & run unit tests
+        run: |
+          python -m py_compile desktop/IV300Converter.pyw desktop/iv300/*.py
+          python -m unittest discover -s desktop/tests -v
+
+      - name: Install Qt system libs & PySide6
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libegl1 libfontconfig1 libdbus-1-3 libxkbcommon0 libgl1
+          python -m pip install --upgrade pip
+          pip install -r desktop/requirements.txt
+
+      - name: Run headless offscreen PySide6 smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          PYTHONPATH=desktop python - <<'PY'
+          import sys
+          from PySide6.QtWidgets import QApplication
+          from iv300.models import StudioTab
+          from iv300.window import MainWindow
+
+          app = QApplication.instance() or QApplication(sys.argv)
+          win = MainWindow()
+          for tab in StudioTab.ordered():
+              win.select_tab(tab)
+              app.processEvents()
+          win._vfd._set_mode("spectrum")
+          app.processEvents()
+          win._vfd._set_mode("waveform")
+          app.processEvents()
+          win._refresh_all()
+          app.processEvents()
+          win._force_quit = True
+          win.close()
+          print("OK: Headless PySide6 MainWindow smoke test passed")
+          PY
+
+  android-unit-tests:
+    name: Android Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Run Android debug unit tests
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest

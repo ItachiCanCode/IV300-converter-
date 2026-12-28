@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from iv300.ffmpeg import build_audio_filter, build_video_filter
+from iv300.ffmpeg import build_audio_filter, build_pipeline_command_preview, build_video_filter
 from iv300.models import (
     AudioBitrate,
     AudioFormat,
@@ -165,10 +165,13 @@ class TestV26Parity(unittest.TestCase):
         cpu = apply_cinema_preset(base, "cpu-safe")
         self.assertEqual(cpu.encoder, EncoderMode.CPU_X264)
 
-        tpl = export_profile_template(dts, name="Cinema")
+        tpl = export_profile_template(dts, name="Cinema", width=1920, height=800, primary_pipeline="GPU FAST PATH")
         self.assertEqual(tpl["schema"], "iv300-ffmpeg-profile/v1")
         self.assertEqual(tpl["appVersion"], "2.6.0")
         self.assertEqual(tpl["target"]["videoCodec"], "h264_nvenc")
+        self.assertEqual(tpl["target"]["resolution"], "1920×800")
+        self.assertIn("exportedAt", tpl)
+        self.assertEqual(tpl["pipelines"]["primary"], "GPU FAST PATH")
 
         self.assertFalse(exceeds_fat32_limit(FAT32_LIMIT_BYTES))
         self.assertTrue(exceeds_fat32_limit(FAT32_LIMIT_BYTES + 1))
@@ -184,6 +187,38 @@ class TestV26Parity(unittest.TestCase):
         imported, name = import_profile_template(_json.dumps(tpl))
         self.assertEqual(name, "Cinema")
         self.assertEqual(imported.audio_format, AudioFormat.DTS)
+
+        web_payload = _json.dumps({
+            "schema": "iv300-ffmpeg-profile/v1",
+            "name": "Web Export Test",
+            "config": {
+                "encoder": "CPU x264",
+                "preset": "Best",
+                "quality": 18,
+                "scaleMode": "Always 1080p",
+                "audioMode": "Convert and keep the original",
+                "audioFormat": "Dolby Digital Plus",
+                "audioBitrate": "Maximum",
+                "upmixMode": "Ambient Wide",
+                "dialogueBoost": "+6 dB",
+                "subtitleMode": "Burn in",
+                "nightMode": True,
+                "bassBoost": True,
+                "tonemapHdr": True,
+            },
+        })
+        w_cfg, w_name = import_profile_template(web_payload)
+        self.assertEqual(w_name, "Web Export Test")
+        self.assertEqual(w_cfg.encoder, EncoderMode.CPU_X264)
+        self.assertEqual(w_cfg.quality, 18)
+        self.assertEqual(w_cfg.scale_mode, ScaleMode.ALWAYS_1080P)
+        self.assertEqual(w_cfg.audio_format, AudioFormat.EAC3)
+        self.assertEqual(w_cfg.audio_bitrate, AudioBitrate.MAXIMUM)
+        self.assertEqual(w_cfg.upmix_mode, UpmixMode.AMBIENT_WIDE)
+        self.assertEqual(w_cfg.dialogue_boost, DialogueBoost.HIGH)
+        self.assertEqual(w_cfg.subtitle_mode, SubtitleMode.BURN_IN)
+        self.assertTrue(w_cfg.night_mode)
+        self.assertTrue(w_cfg.bass_boost)
 
         usb = batch_usb_summary([1024, FAT32_LIMIT_BYTES + 10])
         self.assertEqual(usb["overflow_count"], 1)
@@ -207,6 +242,40 @@ class TestV26Parity(unittest.TestCase):
         self.assertIn("00:00:02,500", fixed["srt"])
         self.assertTrue(any("BOM" in c for c in fixed["changes"]))
         self.assertTrue(any("overlap" in c.lower() for c in fixed["changes"]))
+
+    def test_pipeline_command_preview_matches_real_filters(self) -> None:
+        cfg = ConversionSettings(
+            quality=19,
+            tonemap_hdr=True,
+            deinterlace=True,
+            sharpen=True,
+            upmix_mode=UpmixMode.CINEMA_51,
+            dialogue_boost=DialogueBoost.HIGH,
+            bass_boost=True,
+            night_mode=True,
+            audio_delay_ms=120,
+            subtitle_mode=SubtitleMode.BURN_IN,
+        )
+        info = MediaInfo(width=3840, height=2160, fps=60.0, is_hdr=True)
+        nv_cmd = build_pipeline_command_preview(cfg, "NVENC (h264_nvenc)", info=info, input_name="demo.mkv", output_name="out.mkv")
+        self.assertIn("h264_nvenc", nv_cmd)
+        self.assertIn("-level:v 4.2", nv_cmd)
+        self.assertIn("yadif=0:-1:0", nv_cmd)
+        self.assertIn("tonemap=tonemap=hable", nv_cmd)
+        self.assertIn("unsharp=", nv_cmd)
+        self.assertIn("pan=5.1", nv_cmd)
+        self.assertIn("equalizer=f=1800", nv_cmd)
+        self.assertIn("bass=g=3.5", nv_cmd)
+        self.assertIn("dynaudnorm=", nv_cmd)
+        self.assertIn("adelay=120:all=1", nv_cmd)
+        self.assertIn("-sn", nv_cmd)
+
+        vaapi_cmd = build_pipeline_command_preview(ConversionSettings(), "VAAPI")
+        self.assertIn("h264_vaapi", vaapi_cmd)
+
+        x264_cmd = build_pipeline_command_preview(ConversionSettings(), "CPU x264 (libx264)")
+        self.assertIn("libx264", x264_cmd)
+        self.assertNotIn("-hwaccel", x264_cmd)
 
 
 if __name__ == "__main__":

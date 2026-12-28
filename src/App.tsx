@@ -532,10 +532,19 @@ export default function App() {
     tab: 'license',
   });
 
-  // Live Preview modal (Android APK / Desktop Studio)
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const isElectronApp = useMemo(
+    () => typeof window !== 'undefined' && Boolean(window.iv300Desktop?.isElectron),
+    []
+  );
+  const [electronShowOverview, setElectronShowOverview] = useState(false);
+
+  // Live Preview modal (Android APK / Desktop Studio) — opens full-bleed on boot in Electron
+  const [previewOpen, setPreviewOpen] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.iv300Desktop?.isElectron)
+  );
   const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
   const [xmbTab, setXmbTab] = useState<XmbTab>('Video');
+  const isFullBleedElectron = isElectronApp && !electronShowOverview && previewOpen;
   const [config, setConfig] = useState<WorkbenchConfig>(() => loadDesktopConfig(DEFAULT_CONFIG));
   const [queueItems, setQueueItems] = useState<BatchQueueItem[]>(() =>
     loadBatchQueue(INITIAL_QUEUE)
@@ -593,7 +602,7 @@ export default function App() {
           setLegalModal((p) => ({ ...p, open: false }));
           return;
         }
-        if (previewOpen) {
+        if (previewOpen && !isFullBleedElectron) {
           setPreviewOpen(false);
           return;
         }
@@ -618,7 +627,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [previewOpen, previewMode, settingsOpen, legalModal.open, paletteOpen, whatsNewOpen]);
+  }, [previewOpen, previewMode, settingsOpen, legalModal.open, paletteOpen, whatsNewOpen, isFullBleedElectron]);
 
   // Lock body scroll when any modal is open
   useEffect(() => {
@@ -678,6 +687,7 @@ export default function App() {
 
   const openPreview = useCallback((mode: PreviewMode) => {
     void playPs5Sound('select');
+    setElectronShowOverview(false);
     setPreviewMode(mode);
     setPreviewOpen(true);
   }, []);
@@ -745,8 +755,11 @@ export default function App() {
 
   const paletteCommands = useMemo<PaletteCommand[]>(() => {
     const jump = (id: string) => {
+      if (isElectronApp) setElectronShowOverview(true);
       setPreviewOpen(false);
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
     };
     return [
       ...XMB_TABS.map(({ id, label }, i) => ({
@@ -755,6 +768,7 @@ export default function App() {
         label: `Open ${label} tab`,
         hint: String(i + 1),
         run: () => {
+          setElectronShowOverview(false);
           setPreviewMode('desktop');
           setPreviewOpen(true);
           setXmbTab(id);
@@ -766,6 +780,7 @@ export default function App() {
         label: `Apply ${p.label} preset`,
         hint: p.description,
         run: () => {
+          setElectronShowOverview(false);
           setPreviewMode('desktop');
           setPreviewOpen(true);
           applyCinemaPreset(p.id, p.patch);
@@ -810,6 +825,7 @@ export default function App() {
         group: 'Preview',
         label: 'Open Android Preview',
         run: () => {
+          setElectronShowOverview(false);
           setPreviewMode('android');
           setPreviewOpen(true);
         },
@@ -824,7 +840,7 @@ export default function App() {
       { id: 'nav-diag', group: 'Navigate', label: 'Jump to Compatibility Diagnostics', run: () => jump('diagnostics') },
       { id: 'nav-files', group: 'Navigate', label: 'Jump to Downloads & Install Guides', run: () => jump('files') },
     ];
-  }, [applyCinemaPreset, config, isSimulating]);
+  }, [applyCinemaPreset, config, isElectronApp, isSimulating]);
 
   const hasConvertingQueueItem = queueItems.some((it) => it.status === 'converting');
   const throughputBps = useMemo(
@@ -893,19 +909,26 @@ export default function App() {
             }
           });
       } else if (action === 'open-downloads') {
+        setElectronShowOverview(true);
         setPreviewOpen(false);
-        document.getElementById('files')?.scrollIntoView({ behavior: 'smooth' });
+        window.setTimeout(() => {
+          document.getElementById('files')?.scrollIntoView({ behavior: 'smooth' });
+        }, 40);
       } else if (action === 'show-shortcuts') {
         setWhatsNewOpen(true);
       } else if (action === 'cycle-theme') {
         setSettingsOpen(true);
       } else if (action === 'new-batch') {
+        setElectronShowOverview(false);
         setPreviewMode('desktop');
         setPreviewOpen(true);
         setXmbTab('Queue');
       } else if (action === 'focus-input') {
+        setElectronShowOverview(true);
         setPreviewOpen(false);
-        document.getElementById('plex')?.scrollIntoView({ behavior: 'smooth' });
+        window.setTimeout(() => {
+          document.getElementById('plex')?.scrollIntoView({ behavior: 'smooth' });
+        }, 40);
       }
     });
   }, [config]);
@@ -932,6 +955,8 @@ export default function App() {
       <div className="min-h-screen w-full relative overflow-x-clip">
         <CrystalBackdrop />
 
+        {!isFullBleedElectron && (
+          <>
         {/* Frosted Apple Top Navigation Bar */}
         <header className="sony-brushed-rail sticky top-0 z-40">
           <div className="max-w-6xl mx-auto safe-x h-14 sm:h-16 flex items-center justify-between gap-3">
@@ -1009,6 +1034,17 @@ export default function App() {
                   icon="monitor"
                 />
               </div>
+
+              {isElectronApp && (
+                <button
+                  type="button"
+                  onClick={() => openPreview('desktop')}
+                  className="sony-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] cursor-pointer whitespace-nowrap"
+                >
+                  <Laptop className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Studio</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1401,64 +1437,63 @@ export default function App() {
             </a>
           </div>
         </footer>
+          </>
+        )}
 
-        {/* Live Preview Top-Layer Portal Modal */}
+        {/* Live Preview Top-Layer Portal Modal (Full-bleed Desktop Studio when running inside Electron) */}
         {typeof document !== 'undefined' &&
           createPortal(
             <AnimatePresence>
               {previewOpen && (
                 <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="IV300 Live Preview"
-                  initial={{ opacity: 0 }}
+                  role={isFullBleedElectron ? 'region' : 'dialog'}
+                  aria-modal={isFullBleedElectron ? undefined : true}
+                  aria-label="IV300 Desktop Studio"
+                  initial={{ opacity: isFullBleedElectron ? 1 : 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: AERO_EASE }}
-                  className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md"
+                  transition={{ duration: isFullBleedElectron ? 0.12 : 0.2, ease: AERO_EASE }}
+                  className={
+                    isFullBleedElectron
+                      ? 'fixed inset-0 z-30 flex flex-col bg-[#040507]'
+                      : 'fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md'
+                  }
                   onClick={(e) => {
-                    if (e.target === e.currentTarget) {
+                    if (!isFullBleedElectron && e.target === e.currentTarget) {
                       void playPs5Sound('back');
                       setPreviewOpen(false);
                     }
                   }}
                 >
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.96, y: 16 }}
+                    initial={isFullBleedElectron ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.96, y: 16 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.97, y: 12 }}
                     transition={AERO_SHEET_SPRING}
-                    className="sony-panel w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden"
+                    className={
+                      isFullBleedElectron
+                        ? 'w-full h-full flex flex-col overflow-hidden bg-[#040507]'
+                        : 'sony-panel w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden'
+                    }
                   >
                     {/* Preview Modal Top Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/12">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void playPs5Sound('select');
-                            setPreviewMode('android');
-                          }}
-                          className={`relative px-3.5 py-1.5 rounded-[10px] text-[12px] font-medium cursor-pointer transition-colors ${
-                            previewMode === 'android'
-                              ? 'text-[#040507] font-semibold'
-                              : 'theme-text-secondary hover:theme-text-primary'
-                          }`}
-                        >
-                          {previewMode === 'android' && (
-                            <motion.span
-                              layoutId="preview-mode-pill"
-                              transition={AERO_SNAPPY_SPRING}
-                              className="absolute inset-0 rounded-[10px] bg-white"
-                              aria-hidden="true"
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/12 bg-[#07090e]/95">
+                      <div className="flex items-center gap-2.5">
+                        {isFullBleedElectron && (
+                          <div className="flex items-center gap-2 pr-2 mr-1 border-r border-white/12">
+                            <img
+                              src="./icon-rounded.png"
+                              alt="IV300 Converter"
+                              className="w-7 h-7 rounded-[8px] object-cover border border-white/15"
                             />
-                          )}
-                          <span className="relative z-10 inline-flex items-center gap-1.5">
-                            <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
-                            Android APK
-                          </span>
-                        </button>
-
+                            <span className="font-display text-[15px] font-semibold tracking-[-0.02em] theme-text-primary">
+                              IV300
+                            </span>
+                            <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/12 theme-text-secondary">
+                              Desktop Studio · v2.6.0
+                            </span>
+                          </div>
+                        )}
                         <button
                           type="button"
                           onClick={() => {
@@ -1482,6 +1517,32 @@ export default function App() {
                           <span className="relative z-10 inline-flex items-center gap-1.5">
                             <Laptop className="w-3.5 h-3.5" aria-hidden="true" />
                             Desktop Studio
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void playPs5Sound('select');
+                            setPreviewMode('android');
+                          }}
+                          className={`relative px-3.5 py-1.5 rounded-[10px] text-[12px] font-medium cursor-pointer transition-colors ${
+                            previewMode === 'android'
+                              ? 'text-[#040507] font-semibold'
+                              : 'theme-text-secondary hover:theme-text-primary'
+                          }`}
+                        >
+                          {previewMode === 'android' && (
+                            <motion.span
+                              layoutId="preview-mode-pill"
+                              transition={AERO_SNAPPY_SPRING}
+                              className="absolute inset-0 rounded-[10px] bg-white"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center gap-1.5">
+                            <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
+                            Android APK
                           </span>
                         </button>
                       </div>
@@ -1524,7 +1585,35 @@ export default function App() {
                               type="button"
                               onClick={() => {
                                 void playPs5Sound('complete');
-                                const filename = downloadProfileTemplate(buildProfileTemplate(config));
+                                const tpl = buildProfileTemplate(config);
+                                const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+                                if (bridge?.isElectron) {
+                                  const suggestedName = `iv300-${tpl.target.videoCodec}-profile.iv300.json`;
+                                  void bridge
+                                    .exportFile({
+                                      suggestedName,
+                                      content: JSON.stringify(tpl, null, 2),
+                                      extension: '.json',
+                                    })
+                                    .then((res) => {
+                                      if (!res.canceled && res.savedPath) {
+                                        setDownloadState({
+                                          status: 'ready',
+                                          filename: res.savedPath,
+                                          message: `Exported JSON profile template: ${res.savedPath}`,
+                                        });
+                                      }
+                                    })
+                                    .catch(() => {
+                                      setDownloadState({
+                                        status: 'error',
+                                        filename: suggestedName,
+                                        message: 'Failed to export JSON profile template.',
+                                      });
+                                    });
+                                  return;
+                                }
+                                const filename = downloadProfileTemplate(tpl);
                                 setDownloadState({
                                   status: 'ready',
                                   filename,
@@ -1550,22 +1639,73 @@ export default function App() {
                             </button>
                           </>
                         )}
-                        <button
-                          type="button"
-                          aria-label="Close live preview"
-                          onClick={() => {
-                            void playPs5Sound('back');
-                            setPreviewOpen(false);
-                          }}
-                          className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer"
-                        >
-                          <X className="w-4 h-4" aria-hidden="true" />
-                        </button>
+                        {isFullBleedElectron ? (
+                          <>
+                            <button
+                              type="button"
+                              aria-label="Open appearance and performance settings"
+                              onClick={() => {
+                                void playPs5Sound('select');
+                                setSettingsOpen(true);
+                              }}
+                              className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer"
+                              title="Settings"
+                            >
+                              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void playPs5Sound('nav');
+                                setElectronShowOverview(true);
+                                setPreviewOpen(false);
+                              }}
+                              className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] cursor-pointer"
+                              title="Show overview, parser, and downloads"
+                            >
+                              <span>Overview</span>
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label="Close live preview"
+                            onClick={() => {
+                              void playPs5Sound('back');
+                              setPreviewOpen(false);
+                            }}
+                            className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer"
+                          >
+                            <X className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
                     {/* Preview Body */}
                     <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                      {downloadState.status !== 'idle' && (
+                        <div
+                          role="status"
+                          className={`mb-4 rounded-[10px] border px-3.5 py-2 flex items-center justify-between gap-3 text-[11.5px] font-mono ${
+                            downloadState.status === 'error'
+                              ? 'border-rose-400/35 bg-rose-500/12 text-rose-200'
+                              : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                          }`}
+                        >
+                          <span className="truncate">{downloadState.message}</span>
+                          <button
+                            type="button"
+                            aria-label="Dismiss status message"
+                            onClick={() =>
+                              setDownloadState({ status: 'idle', filename: '', message: '' })
+                            }
+                            className="opacity-75 hover:opacity-100 cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
                       {previewMode === 'android' ? (
                         <AndroidApkPreview />
                       ) : (

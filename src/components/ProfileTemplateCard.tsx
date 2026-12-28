@@ -25,6 +25,14 @@ function copyJsonText(text: string, onDone: () => void): void {
       // Clipboard unavailable
     }
   };
+  const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+  if (bridge?.isElectron) {
+    void bridge.writeClipboard(text).then((res) => {
+      if (res.ok) onDone();
+      else fallback();
+    }).catch(fallback);
+    return;
+  }
   if (navigator.clipboard?.writeText) {
     void navigator.clipboard.writeText(text).then(onDone).catch(fallback);
   } else {
@@ -54,6 +62,26 @@ export function ProfileTemplateCard({
 
   const handleExport = () => {
     void playPs5Sound('complete');
+    const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+    if (bridge?.isElectron) {
+      const suggestedName = `iv300-${template.target.videoCodec}-profile.iv300.json`;
+      void bridge
+        .exportFile({
+          suggestedName,
+          content: jsonPreview,
+          extension: '.json',
+        })
+        .then((res) => {
+          if (!res.canceled && res.savedPath) {
+            setFeedback({ kind: 'ok', text: `Exported ${res.savedPath}` });
+            window.setTimeout(() => setFeedback(null), 2600);
+          }
+        })
+        .catch(() => {
+          setFeedback({ kind: 'err', text: 'Failed to save profile template.' });
+        });
+      return;
+    }
     const filename = downloadProfileTemplate(template);
     setFeedback({ kind: 'ok', text: `Exported ${filename}` });
     window.setTimeout(() => setFeedback(null), 2600);

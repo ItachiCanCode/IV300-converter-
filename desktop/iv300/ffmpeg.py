@@ -522,6 +522,61 @@ def pipeline_primary_name(
     return f"AUTO → x264 · CQ {settings.quality}"
 
 
+def build_pipeline_command_preview(
+    settings: ConversionSettings,
+    pipeline_label: str,
+    info: Optional[MediaInfo] = None,
+    input_name: str = "input.mkv",
+    output_name: str = "output.mkv",
+) -> str:
+    """Build an accurate FFmpeg command string matching run_batch & web iv300Logic.ts."""
+    eff_info = info or MediaInfo(width=3840, height=1600, fps=23.976, is_hdr=settings.tonemap_hdr)
+    sample_item = QueueItem(path=Path(input_name))
+    vf, _burned = build_video_filter(sample_item, eff_info, settings)
+    in_ch = eff_info.audio_streams[0].channels if eff_info.audio_streams else 2
+    af_opt, force_ch = build_audio_filter(settings, in_ch)
+
+    q = str(max(14, min(30, settings.quality)))
+    lvl = "4.2" if eff_info.fps > 30.05 else "4.1"
+    lbl = pipeline_label.lower()
+
+    if "nvenc" in lbl:
+        venc = f"-c:v h264_nvenc -preset {settings.preset.nvenc_name()} -rc vbr -cq {q} -b:v 0 -profile:v high -level:v {lvl}"
+    elif "qsv" in lbl or "quicksync" in lbl:
+        venc = f"-c:v h264_qsv -profile:v high -level {lvl} -global_quality {q}"
+    elif "amf" in lbl:
+        venc = f"-c:v h264_amf -quality balanced -profile:v high -level {lvl} -qp_i {q} -qp_p {q}"
+    elif "videotoolbox" in lbl:
+        venc = f"-c:v h264_videotoolbox -profile:v high -level {lvl} -b:v 6M"
+    elif "vaapi" in lbl:
+        venc = f"-c:v h264_vaapi -profile:v high -level {lvl} -qp {q}"
+    else:
+        venc = f"-c:v libx264 -preset {settings.preset.x264_name()} -crf {q} -profile:v high -level:v {lvl} -pix_fmt yuv420p"
+
+    hw_flag = "-hwaccel auto " if (settings.hw_decode and "x264" not in lbl and "cpu" not in lbl) else ""
+    threads = settings.cpu_threads.ffmpeg_threads()
+    thr_flag = f"-threads {threads} " if threads is not None else ""
+
+    acodec = settings.audio_format.ffmpeg_codec()
+    ab = settings.audio_bitrate.kbps_str(settings.audio_format)
+    has_dsp = af_opt is not None or force_ch is not None
+    if settings.audio_mode == AudioMode.KEEP_ORIGINAL and not has_dsp and settings.subtitle_mode != SubtitleMode.BURN_IN:
+        amap = "-map 0:v:0 -map 0:a? -c:a copy"
+    else:
+        af_part = f' -filter:a:0 "{af_opt}"' if af_opt else ""
+        ac_part = f" -ac:a:0 {force_ch}" if force_ch is not None else ""
+        if settings.audio_mode == AudioMode.CONVERT_AND_KEEP:
+            amap = f"-map 0:v:0 -map 0:a:0 -c:a:0 {acodec} -b:a:0 {ab}{af_part}{ac_part} -map 0:a:0 -c:a:1 copy"
+        else:
+            amap = f"-map 0:v:0 -map 0:a:0 -c:a:0 {acodec} -b:a:0 {ab}{af_part}{ac_part}"
+
+    sub_flag = "-map 0:s? -c:s copy" if settings.subtitle_mode == SubtitleMode.KEEP_EXTERNAL else "-sn"
+    return (
+        f'ffmpeg -hide_banner -y {hw_flag}{thr_flag}-i "{input_name}" '
+        f'{amap} -vf "{vf}" {venc} {sub_flag} -f matroska "{output_name}"'
+    )
+
+
 def run_batch(
     pair: FfmpegPair,
     items: List[Tuple[int, QueueItem]],

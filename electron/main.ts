@@ -118,10 +118,10 @@ function buildAppMenu(): Menu {
     {
       label: 'File',
       submenu: [
-        { label: 'Focus Input', accelerator: 'CmdOrCtrl+L', click: () => sendMenuAction('focus-input') },
-        { label: 'Import Batch File...', accelerator: 'CmdOrCtrl+O', click: () => sendMenuAction('new-batch') },
-        { label: 'Export Snapshot...', accelerator: 'CmdOrCtrl+S', click: () => sendMenuAction('export-snapshot') },
+        { label: 'Open Conversion Queue', accelerator: 'CmdOrCtrl+O', click: () => sendMenuAction('new-batch') },
+        { label: 'Export Profile (.iv300.json)...', accelerator: 'CmdOrCtrl+S', click: () => sendMenuAction('export-snapshot') },
         { type: 'separator' },
+        { label: 'Batch Library Parser', accelerator: 'CmdOrCtrl+L', click: () => sendMenuAction('focus-input') },
         { label: 'Downloads & Verified Archives', click: () => sendMenuAction('open-downloads') },
         { type: 'separator' },
         isMac ? { role: 'close' } : { role: 'quit' },
@@ -130,8 +130,8 @@ function buildAppMenu(): Menu {
     {
       label: 'Edit',
       submenu: [
-        { label: 'Undo Config Change', accelerator: 'CmdOrCtrl+Z', click: () => sendMenuAction('undo') },
-        { label: 'Redo Config Change', accelerator: 'CmdOrCtrl+Shift+Z', click: () => sendMenuAction('redo') },
+        { role: 'undo' },
+        { role: 'redo' },
         { type: 'separator' },
         { role: 'cut' },
         { role: 'copy' },
@@ -143,9 +143,7 @@ function buildAppMenu(): Menu {
       label: 'View',
       submenu: [
         { label: 'Command Palette', accelerator: 'CmdOrCtrl+K', click: () => sendMenuAction('open-command-palette') },
-        { label: 'Cycle Theme (OLED / Light / High-Contrast)', accelerator: 'CmdOrCtrl+Shift+T', click: () => sendMenuAction('cycle-theme') },
-        { label: 'Toggle Density (Compact / Comfortable)', accelerator: 'CmdOrCtrl+Shift+D', click: () => sendMenuAction('toggle-density') },
-        { label: 'Toggle Read-Only Lock', accelerator: 'CmdOrCtrl+Shift+L', click: () => sendMenuAction('toggle-lock') },
+        { label: 'Display & Performance Settings...', accelerator: 'CmdOrCtrl+Shift+T', click: () => sendMenuAction('cycle-theme') },
         { type: 'separator' },
         { role: 'reload' },
         { role: 'resetZoom' },
@@ -157,7 +155,7 @@ function buildAppMenu(): Menu {
     {
       label: 'Help',
       submenu: [
-        { label: 'Keyboard Shortcuts', accelerator: 'CmdOrCtrl+/', click: () => sendMenuAction('show-shortcuts') },
+        { label: "What's New in v2.6.0", accelerator: 'CmdOrCtrl+/', click: () => sendMenuAction('show-shortcuts') },
         {
           label: 'Open Logs Folder',
           click: () => {
@@ -187,7 +185,7 @@ function setupTray(): void {
     Menu.buildFromTemplate([
       { label: `Open ${APP_NAME}`, click: () => mainWindow?.show() },
       { label: 'Command Palette (Cmd/Ctrl+K)', click: () => sendMenuAction('open-command-palette') },
-      { label: 'Import Batch File...', click: () => sendMenuAction('new-batch') },
+      { label: 'Open Conversion Queue', click: () => sendMenuAction('new-batch') },
       { type: 'separator' },
       {
         label: 'Quit',

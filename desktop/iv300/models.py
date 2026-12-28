@@ -8,7 +8,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from . import APP_NAME, APP_VERSION
 
@@ -48,11 +48,12 @@ class StudioTab(str, Enum):
     AUDIO = "audio"
     SUBTITLES = "subtitles"
     OUTPUT = "output"
+    QUEUE = "queue"
     PIPELINE = "pipeline"
 
     @classmethod
     def ordered(cls) -> List["StudioTab"]:
-        return [cls.VIDEO, cls.AUDIO, cls.SUBTITLES, cls.OUTPUT, cls.PIPELINE]
+        return [cls.VIDEO, cls.AUDIO, cls.SUBTITLES, cls.OUTPUT, cls.QUEUE, cls.PIPELINE]
 
     def title(self) -> str:
         return {
@@ -60,6 +61,7 @@ class StudioTab(str, Enum):
             StudioTab.AUDIO: "Audio",
             StudioTab.SUBTITLES: "Subtitles",
             StudioTab.OUTPUT: "Output",
+            StudioTab.QUEUE: "Queue",
             StudioTab.PIPELINE: "Pipeline",
         }[self]
 
@@ -69,6 +71,7 @@ class StudioTab(str, Enum):
             StudioTab.AUDIO: "AUDIO SETTINGS",
             StudioTab.SUBTITLES: "SUBTITLE SETTINGS",
             StudioTab.OUTPUT: "OUTPUT & LIBRARY",
+            StudioTab.QUEUE: "BATCH CONVERSION QUEUE",
             StudioTab.PIPELINE: "PIPELINE & PC PERF",
         }[self]
 
@@ -76,9 +79,10 @@ class StudioTab(str, Enum):
         return {
             StudioTab.VIDEO: "Encoder & 1080p Settings",
             StudioTab.AUDIO: "Surround 5.1, Upmix & DSP",
-            StudioTab.SUBTITLES: "Track & Embed Policy",
-            StudioTab.OUTPUT: "Folder & Media Library Naming",
-            StudioTab.PIPELINE: "Ordered FFmpeg Pipeline, GPU Backend & Threads",
+            StudioTab.SUBTITLES: "Track Policy, Validator & 1080p Burn-In Preview",
+            StudioTab.OUTPUT: "Folder, USB Preflight & Media Library Naming",
+            StudioTab.QUEUE: "Search, Filter, FAT32 Check & Batch FFmpeg Script",
+            StudioTab.PIPELINE: "JSON Profile Templates, Ordered FFmpeg Pipeline & Threads",
         }[self]
 
     def key_hint(self) -> str:
@@ -665,79 +669,133 @@ CINEMA_PRESETS: List[dict] = [
     {
         "id": "fast-usb",
         "label": "Fast USB",
-        "description": "Quick 1080p NVENC · AC-3 5.1",
+        "description": "NVENC Fast · CQ 22 · AC-3 448k",
         "patch": {
-            "encoder": EncoderMode.HARDWARE_AUTO,
+            "encoder": EncoderMode.NVENC,
             "preset": SpeedPreset.FAST,
             "quality": 22,
-            "scale_mode": ScaleMode.MAX_1080P,
+            "tonemap_hdr": False,
+            "deinterlace": False,
+            "sharpen": False,
             "audio_mode": AudioMode.CONVERT,
             "audio_format": AudioFormat.AC3,
             "audio_bitrate": AudioBitrate.STANDARD,
             "night_mode": False,
+            "bass_boost": False,
             "dialogue_boost": DialogueBoost.OFF,
+            "subtitle_mode": SubtitleMode.KEEP_EXTERNAL,
         },
     },
     {
         "id": "hdr-archival",
         "label": "HDR Archival",
-        "description": "Tone-mapped 1080p · Best CQ 17",
+        "description": "NVENC Best · CQ 18 · HDR→SDR",
         "patch": {
-            "encoder": EncoderMode.HARDWARE_AUTO,
+            "encoder": EncoderMode.NVENC,
             "preset": SpeedPreset.QUALITY,
-            "quality": 17,
+            "quality": 18,
             "tonemap_hdr": True,
-            "sharpen": False,
-            "audio_mode": AudioMode.CONVERT,
+            "sharpen": True,
+            "audio_mode": AudioMode.CONVERT_AND_KEEP,
             "audio_format": AudioFormat.EAC3,
             "audio_bitrate": AudioBitrate.MAXIMUM,
+            "subtitle_mode": SubtitleMode.KEEP_EXTERNAL,
         },
     },
     {
         "id": "late-night",
         "label": "Late Night",
-        "description": "Night Mode DRC · +6 dB Dialogue",
+        "description": "Night DRC · Dialogue +6 dB",
         "patch": {
             "audio_mode": AudioMode.CONVERT,
             "audio_format": AudioFormat.AC3,
-            "audio_bitrate": AudioBitrate.STANDARD,
-            "night_mode": True,
             "dialogue_boost": DialogueBoost.HIGH,
+            "night_mode": True,
             "bass_boost": False,
-            "upmix_mode": UpmixMode.CINEMA_51,
         },
     },
     {
         "id": "dts-cinema",
         "label": "DTS Cinema",
-        "description": "DTS 5.1 Max · Cinema Upmix",
+        "description": "DTS 1536k · Cinema 5.1 · Bass",
         "patch": {
-            "encoder": EncoderMode.HARDWARE_AUTO,
-            "preset": SpeedPreset.QUALITY,
-            "quality": 18,
             "audio_mode": AudioMode.CONVERT,
             "audio_format": AudioFormat.DTS,
             "audio_bitrate": AudioBitrate.MAXIMUM,
             "upmix_mode": UpmixMode.CINEMA_51,
             "bass_boost": True,
             "night_mode": False,
+            "dialogue_boost": DialogueBoost.OFF,
         },
     },
     {
         "id": "cpu-safe",
         "label": "CPU Safe",
-        "description": "Universal x264 · Max compatibility",
+        "description": "x264 Balanced · CRF 20",
         "patch": {
             "encoder": EncoderMode.CPU_X264,
             "preset": SpeedPreset.BALANCED,
             "quality": 20,
-            "scale_mode": ScaleMode.MAX_1080P,
-            "audio_mode": AudioMode.CONVERT,
-            "audio_format": AudioFormat.AC3,
-            "audio_bitrate": AudioBitrate.STANDARD,
+            "tonemap_hdr": True,
+            "subtitle_mode": SubtitleMode.KEEP_EXTERNAL,
         },
     },
 ]
+
+# Cross-app enum string normalization (Web/Electron preview labels -> Python enum values)
+_WEB_ENUM_NORMALIZERS: Dict[str, Dict[str, str]] = {
+    "encoder": {
+        "nvidia nvenc": EncoderMode.NVENC.value,
+        "cpu x264": EncoderMode.CPU_X264.value,
+        "auto": EncoderMode.HARDWARE_AUTO.value,
+    },
+    "preset": {
+        "fast": SpeedPreset.FAST.value,
+        "balanced": SpeedPreset.BALANCED.value,
+        "best": SpeedPreset.QUALITY.value,
+        "ultrafast": SpeedPreset.ULTRA_FAST.value,
+        "quality": SpeedPreset.QUALITY.value,
+        "archive": SpeedPreset.ARCHIVE.value,
+    },
+    "scale_mode": {
+        "max 1080p": ScaleMode.MAX_1080P.value,
+        "always 1080p": ScaleMode.ALWAYS_1080P.value,
+    },
+    "audio_mode": {
+        "keep original": AudioMode.KEEP_ORIGINAL.value,
+        "convert": AudioMode.CONVERT.value,
+        "convert and keep the original": AudioMode.CONVERT_AND_KEEP.value,
+        "keep both": AudioMode.CONVERT_AND_KEEP.value,
+    },
+    "audio_format": {
+        "dolby digital": AudioFormat.AC3.value,
+        "dolby digital plus": AudioFormat.EAC3.value,
+        "ac-3": AudioFormat.AC3.value,
+        "e-ac-3": AudioFormat.EAC3.value,
+        "dts": AudioFormat.DTS.value,
+    },
+    "audio_bitrate": {
+        "standard": AudioBitrate.STANDARD.value,
+        "maximum": AudioBitrate.MAXIMUM.value,
+    },
+    "upmix_mode": {
+        "off": UpmixMode.OFF.value,
+        "cinema 5.1": UpmixMode.CINEMA_51.value,
+        "ambient wide": UpmixMode.AMBIENT_WIDE.value,
+    },
+    "dialogue_boost": {
+        "off": DialogueBoost.OFF.value,
+        "+3 db": DialogueBoost.MEDIUM.value,
+        "+6 db": DialogueBoost.HIGH.value,
+        "medium": DialogueBoost.MEDIUM.value,
+        "high": DialogueBoost.HIGH.value,
+    },
+    "subtitle_mode": {
+        "keep + add external": SubtitleMode.KEEP_EXTERNAL.value,
+        "keep + external": SubtitleMode.KEEP_EXTERNAL.value,
+        "burn in": SubtitleMode.BURN_IN.value,
+    },
+}
 
 
 def apply_cinema_preset(settings: ConversionSettings, preset_id: str) -> ConversionSettings:
@@ -753,22 +811,45 @@ def apply_cinema_preset(settings: ConversionSettings, preset_id: str) -> Convers
 
 def export_profile_template(
     settings: ConversionSettings,
-    name: str = "IV300 Desktop Profile",
+    name: str = "",
     description: str = "",
+    *,
+    width: int = 1920,
+    height: int = 1080,
+    primary_pipeline: str = "GPU FAST PATH",
+    pipeline_commands: Optional[Dict[str, str]] = None,
 ) -> dict:
     """Export conversion settings in the cross-app iv300-ffmpeg-profile/v1 JSON schema."""
+    from datetime import datetime, timezone
+
+    encoder_short = "x264" if settings.encoder == EncoderMode.CPU_X264 else "NVENC"
+    video_codec = "libx264" if settings.encoder == EncoderMode.CPU_X264 else "h264_nvenc"
+    video_profile = "High@L4.2" if settings.target_fps == TargetFps.FPS_60 else "High@L4.1"
+    default_name = f"HT-IV300 {encoder_short} CQ{settings.quality}"
+    default_desc = (
+        f"{width}×{height} H.264 {video_profile} · {settings.audio_summary()}"
+        + (" · HDR→SDR" if settings.tonemap_hdr else "")
+    )
     return {
         "schema": PROFILE_SCHEMA_ID,
         "appVersion": APP_VERSION,
-        "name": name,
-        "description": description or settings.audio_summary(),
+        "name": (name or "").strip() or default_name,
+        "description": (description or "").strip() or default_desc,
+        "exportedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "target": {
+            "resolution": f"{width}×{height}",
+            "width": width,
+            "height": height,
             "container": "matroska",
-            "videoCodec": "libx264" if settings.encoder == EncoderMode.CPU_X264 else "h264_nvenc",
-            "videoProfile": "High@L4.2" if settings.target_fps == TargetFps.FPS_60 else "High@L4.1",
+            "videoCodec": video_codec,
+            "videoProfile": video_profile,
             "audioSummary": settings.audio_summary(),
         },
         "config": settings.to_dict(),
+        "pipelines": {
+            "primary": primary_pipeline,
+            "commands": dict(pipeline_commands or {}),
+        },
     }
 
 
@@ -800,5 +881,12 @@ def import_profile_template(raw_json: str) -> Tuple[ConversionSettings, str]:
     for src_k, dst_k in key_map.items():
         if src_k in mapped and dst_k not in mapped:
             mapped[dst_k] = mapped[src_k]
+    # Normalize human-readable web/Electron enum strings to Python enum values
+    for field_key, mapping in _WEB_ENUM_NORMALIZERS.items():
+        val = mapped.get(field_key)
+        if isinstance(val, str):
+            normalized = mapping.get(val.strip().lower())
+            if normalized is not None:
+                mapped[field_key] = normalized
     name = str(data.get("name") or "Imported Profile").strip() or "Imported Profile"
     return ConversionSettings.from_dict(mapped), name
