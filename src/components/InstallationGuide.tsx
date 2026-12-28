@@ -86,7 +86,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Python / Qt 6 Studio app with full Android parity, queue search/filter & context menus.',
     badge: 'v2.5.0 · WIN',
     download: {
-      label: 'Download Desktop v2.5.0 (208 KB)',
+      label: 'Download Desktop v2.5.0 (382 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
       secondaryLabel: 'Direct Setup (.exe)',
@@ -124,7 +124,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Python / Qt 6 desktop app with VideoToolbox hardware acceleration.',
     badge: 'PYTHON · QT 6',
     download: {
-      label: 'Download Source ZIP (208 KB)',
+      label: 'Download Source ZIP (382 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -158,7 +158,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Python / Qt 6 desktop app with auto GPU probing and libx264 fallback.',
     badge: 'PYTHON · QT 6',
     download: {
-      label: 'Download Source ZIP (208 KB)',
+      label: 'Download Source ZIP (382 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },

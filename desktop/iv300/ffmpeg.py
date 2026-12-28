@@ -56,10 +56,30 @@ def _popen_kwargs(low_priority: bool = False) -> dict:
 
 def _which_binary(name: str) -> Optional[Path]:
     exe_name = f"{name}.exe" if sys.platform == "win32" and not name.endswith(".exe") else name
+
+    # 1. Prefer bundled FFmpeg/FFprobe shipped inside the app (zero-setup offline use)
+    meipass = getattr(sys, "_MEIPASS", None)
+    app_root = Path(__file__).resolve().parent.parent
+    exe_dir = Path(sys.executable).resolve().parent
+    bundled_dirs: List[Path] = []
+    if meipass:
+        bundled_dirs.append(Path(meipass) / "assets" / "bin")
+    bundled_dirs.extend([
+        app_root / "assets" / "bin",
+        exe_dir / "assets" / "bin",
+        exe_dir / "bin",
+    ])
+    for d in bundled_dirs:
+        cand = d / exe_name
+        if cand.is_file():
+            return cand
+
+    # 2. Fall back to system PATH
     found = shutil.which(exe_name) or shutil.which(name)
     if found:
         return Path(found)
 
+    # 3. Check common user/system install locations
     extras: List[Path] = [
         local_data_dir() / "ffmpeg" / "bin",
         local_data_dir() / "ffmpeg",

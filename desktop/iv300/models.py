@@ -419,6 +419,7 @@ class ConversionSettings:
     accent_index: int = 0
     reduce_motion: bool = False
     auto_check_updates: bool = False
+    ui_sounds: bool = True
     glass_opacity: float = 0.42
     specular_intensity: float = 0.82
 
@@ -503,6 +504,7 @@ class ConversionSettings:
             accent_index=max(0, min(4, int(data.get("accent_index", defaults.accent_index)))),
             reduce_motion=bool(data.get("reduce_motion", defaults.reduce_motion)),
             auto_check_updates=bool(data.get("auto_check_updates", defaults.auto_check_updates)),
+            ui_sounds=bool(data.get("ui_sounds", defaults.ui_sounds)),
             glass_opacity=max(0.2, min(0.9, float(data.get("glass_opacity", defaults.glass_opacity)))),
             specular_intensity=max(0.0, min(1.0, float(data.get("specular_intensity", defaults.specular_intensity)))),
         )

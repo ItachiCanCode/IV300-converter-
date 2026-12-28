@@ -5,19 +5,31 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH)
 
+_BIN_DIR = ROOT / "assets" / "bin"
+_EXTRA_BINARIES = []
+if _BIN_DIR.is_dir():
+    for _exe in ("ffmpeg.exe", "ffprobe.exe", "ffmpeg", "ffprobe"):
+        _cand = _BIN_DIR / _exe
+        if _cand.is_file():
+            _EXTRA_BINARIES.append((str(_cand), "assets/bin"))
+
 a = Analysis(
     [str(ROOT / "IV300Converter.pyw")],
     pathex=[str(ROOT)],
-    binaries=[],
+    binaries=_EXTRA_BINARIES,
     datas=[
         (str(ROOT / "iv300.ico"), "."),
         (str(ROOT / "icon-256.png"), "."),
+        (str(ROOT / "LICENSE.rtf"), "."),
+        (str(ROOT / "assets" / "sounds"), "assets/sounds"),
+        (str(ROOT / "assets" / "docs"), "assets/docs"),
     ],
     hiddenimports=[
         "iv300",
         "iv300.models",
         "iv300.plex",
         "iv300.ffmpeg",
+        "iv300.sound",
         "iv300.updater",
         "iv300.theme",
         "iv300.widgets",

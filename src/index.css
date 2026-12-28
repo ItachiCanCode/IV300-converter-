@@ -2,7 +2,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Apple SF Pro Typography Stack (native SF Pro on macOS/iOS, Plus Jakarta Sans fallback elsewhere) */
   --font-apple-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", "Helvetica Neue", system-ui, sans-serif;
   --font-apple-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", "Helvetica Neue", system-ui, sans-serif;
 
@@ -17,13 +16,11 @@
   --app-text-muted: #9AA3AE;
   --app-warning-text: #FFB000;
 
-  /* Dynamic runtime tokens mutated directly by sliders at 60-120fps */
   --accent-color: #FFFFFF;
   --accent-rgb: 255, 255, 255;
   --xmb-wave-intensity: 0.68;
   --sony-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
-  /* Obsidian Glass tokens matching desktop & Android apps */
   --glass-opacity: 0.94;
   --glass-surface-rgb: 7, 9, 13;
   --glass-blur: 14px;
@@ -33,7 +30,6 @@
   --specular-rim-top: 0.14;
   --specular-rim-bottom: 0.08;
 
-  /* Dark & Light customizer tokens */
   --dark-canvas-bg: #000000;
   --dark-surface-bg: rgb(7, 9, 13);
   --dark-border-alpha: 0.12;
@@ -42,13 +38,9 @@
   --light-border-color: rgba(15, 23, 42, 0.12);
   --daylight-warmth: 0.3;
   --perf-anim-duration-scale: 1;
-
   --sony-amber: #FFB000;
 }
 
-/* ============================================================================
-   PERMANENT THEME: IV300 OBSIDIAN CRYSTAL-BLACK (1:1 WITH APP)
-   ============================================================================ */
 :root[data-theme="apple"] {
   --app-canvas: #000000;
   --app-surface: rgba(var(--glass-surface-rgb), var(--glass-opacity));
@@ -84,9 +76,6 @@
   }
 }
 
-/* ============================================================================
-   SAFE-AREA TOP HEADER (PREVENTS OS NOTIFICATION SHADE TOUCH CONFLICT)
-   ============================================================================ */
 .safe-top-rail {
   padding-top: calc(env(safe-area-inset-top, 10px) + 10px);
 }
@@ -116,9 +105,6 @@
   }
 }
 
-/* ============================================================================
-   UNIFIED SURFACE CLASSES (SOLID ON SONY/DARK/LIGHT, LIQUID GLASS ONLY ON APPLE)
-   ============================================================================ */
 .sony-panel {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
@@ -134,7 +120,6 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Obsidian crystal hardware card treatment matching IV300 desktop & Android apps */
 :root[data-theme="apple"] .sony-panel,
 :root[data-theme="apple"] .apple-glass-card {
   background: linear-gradient(
@@ -154,9 +139,6 @@
 
 :root[data-theme="apple"] .apple-glass-subtle {
   background-color: #0C1018;
-  background-image: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 12px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -174,8 +156,6 @@
     0 10px 30px rgba(0, 0, 0, 0.55);
 }
 
-
-/* Low Performance Preset strips heavy drop shadows & backdrop blur across all themes */
 :root[data-perf="low"] .sony-panel,
 :root[data-perf="low"] .sony-brushed-rail,
 :root[data-perf="low"] .apple-glass-card,
@@ -186,7 +166,6 @@
   box-shadow: none !important;
 }
 
-/* Recessed pure-black crystal VFD glass cavity (always dark instrument display for legibility) */
 .sony-vfd-window {
   background:
     linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 28%, transparent 28.5%),
@@ -199,7 +178,6 @@
   border-radius: 6px;
 }
 
-/* Theme-adaptive primary CTA */
 .sony-btn-primary-wrap {
   display: inline-flex;
   transition: filter 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -215,11 +193,6 @@
   box-shadow: inset 0 1px 0 #FFFFFF;
   transition: background 180ms ease, border-color 180ms ease;
 }
-
-.sony-btn-primary:hover {
-  background: linear-gradient(180deg, #FFFFFF 0%, #DCE3EC 100%);
-}
-
 
 :root[data-theme="apple"] .sony-btn-primary {
   border-radius: 12px;
@@ -243,7 +216,6 @@
   transform: translate3d(0, 0, 0) scale(0.975);
 }
 
-/* Theme-adaptive secondary button */
 .sony-btn-secondary {
   background: #0C1018;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -260,8 +232,6 @@
 :root[data-theme="apple"] .sony-btn-secondary {
   border-radius: 10px;
   background: #0C1018;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #F2F5F8;
   font-weight: 600;
@@ -278,24 +248,12 @@
   transform: translate3d(0, 0, 0) scale(0.975);
 }
 
-/* Theme-adaptive text utilities (avoids brittle !important inversions) */
-.theme-text-primary {
-  color: var(--app-text-primary);
-}
-.theme-text-secondary {
-  color: var(--app-text-secondary);
-}
-.theme-text-muted {
-  color: var(--app-text-muted);
-}
-.theme-border {
-  border-color: var(--app-border);
-}
-.theme-accent-text {
-  color: var(--accent-color);
-}
+.theme-text-primary { color: var(--app-text-primary); }
+.theme-text-secondary { color: var(--app-text-secondary); }
+.theme-text-muted { color: var(--app-text-muted); }
+.theme-border { border-color: var(--app-border); }
+.theme-accent-text { color: var(--accent-color); }
 
-/* 2px hardware slider + crisp thumb */
 input[type="range"].sony-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -326,9 +284,6 @@ input[type="range"].sony-slider::-moz-range-thumb {
   cursor: pointer;
 }
 
-/* ============================================================================
-   GPU-COMPOSITED AMBIENT BACKGROUND ANIMATIONS (translate3d / scale / opacity ONLY)
-   ============================================================================ */
 @keyframes xmbWaveDrift {
   0% { transform: translate3d(-22px, 0px, 0) scale(1); }
   50% { transform: translate3d(22px, -9px, 0) scale(1.02); }
@@ -383,35 +338,18 @@ input[type="range"].sony-slider::-moz-range-thumb {
   animation: crystalTwinkle calc(5.5s * var(--perf-anim-duration-scale)) ease-in-out infinite;
 }
 
-.ambient-orb-a {
-  will-change: transform, opacity;
-  animation: ambientOrbFloatA calc(15s * var(--perf-anim-duration-scale)) ease-in-out infinite;
-}
+.ambient-orb-a { will-change: transform, opacity; animation: ambientOrbFloatA calc(15s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
+.ambient-orb-b { will-change: transform, opacity; animation: ambientOrbFloatB calc(19s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
+.ambient-orb-c { will-change: transform, opacity; animation: ambientOrbFloatC calc(23s * var(--perf-anim-duration-scale)) ease-in-out infinite; }
 
-.ambient-orb-b {
-  will-change: transform, opacity;
-  animation: ambientOrbFloatB calc(19s * var(--perf-anim-duration-scale)) ease-in-out infinite;
-}
-
-.ambient-orb-c {
-  will-change: transform, opacity;
-  animation: ambientOrbFloatC calc(23s * var(--perf-anim-duration-scale)) ease-in-out infinite;
-}
-
-/* Apple SF Pro display font & refined keynote gradient ink */
 .font-display {
   font-family: var(--font-apple-display);
   letter-spacing: -0.025em;
 }
 
-/* GPU-composited hero glow: blur is rasterized ONCE on ::before, only opacity animates */
 @keyframes hero-glow-opacity {
-  0%, 100% {
-    opacity: 0.58;
-  }
-  50% {
-    opacity: 0.96;
-  }
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.96; }
 }
 
 .hero-stroke-text {
@@ -461,49 +399,16 @@ input[type="range"].sony-slider::-moz-range-thumb {
     0 0 32px rgba(212, 220, 230, 0.16);
 }
 
-/* Skip offscreen layout & paint for heavy below-the-fold bands */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 620px;
 }
 
-@media (max-width: 640px) {
-  :root {
-    --glass-blur: 10px;
-    --glass-backdrop-filter: blur(10px) saturate(140%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-stroke-text::before {
-    animation: none;
-    opacity: 0.78;
-  }
-}
-
-
-/* Keep heavy orbs disabled on low preset while letting silk ribbons drift smoothly at GPU 60-120fps */
-:root[data-perf="low"] .xmb-ribbon-flow,
-:root[data-perf="low"] .xmb-ribbon-flow-alt,
-:root[data-perf="low"] .xmb-crystal-twinkle,
-:root[data-perf="low"] .ambient-orb-a,
-:root[data-perf="low"] .ambient-orb-b,
-:root[data-perf="low"] .ambient-orb-c,
-.hero-contour-pulse,
-.hero-contour-pulse-slow {
-  animation: none !important;
-}
-
-/* Silky GPU-composited sliding nav underline */
-.nav-aero-link {
-  position: relative;
-}
+.nav-aero-link { position: relative; }
 .nav-aero-link::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 0; right: 0; bottom: 0;
   height: 1.5px;
   background-color: var(--accent-color);
   opacity: 0;
@@ -517,32 +422,16 @@ input[type="range"].sony-slider::-moz-range-thumb {
   transform: scaleX(1);
 }
 
-/* Calm hover border tint for showcase panels (GPU-only transition) */
-.aero-panel-hover {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.aero-panel-hover:hover {
-  border-color: rgba(var(--accent-rgb), 0.45);
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Freeze ambient motion cleanly on hidden tab or OS prefers-reduced-motion */
-html.doc-hidden .xmb-ribbon-flow,
-html.doc-hidden .xmb-ribbon-flow-alt,
-html.doc-hidden .xmb-crystal-twinkle,
-html.doc-hidden .ambient-orb-a,
-html.doc-hidden .ambient-orb-b,
-html.doc-hidden .ambient-orb-c,
-html.doc-hidden .hero-contour-pulse,
-html.doc-hidden .hero-contour-pulse-slow {
-  animation-play-state: paused !important;
+:root[data-perf="low"] .xmb-ribbon-flow,
+:root[data-perf="low"] .xmb-ribbon-flow-alt,
+:root[data-perf="low"] .xmb-crystal-twinkle,
+:root[data-perf="low"] .ambient-orb-a,
+:root[data-perf="low"] .ambient-orb-b,
+:root[data-perf="low"] .ambient-orb-c {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -552,18 +441,8 @@ html.doc-hidden .hero-contour-pulse-slow {
   .ambient-orb-a,
   .ambient-orb-b,
   .ambient-orb-c,
-  .hero-contour-pulse,
-  .hero-contour-pulse-slow {
+  .hero-stroke-text::before {
     animation: none !important;
-  }
-  .aero-panel-hover:hover,
-  .sony-btn-primary:hover,
-  .sony-btn-secondary:hover {
-    transform: none !important;
-  }
-  .aero-panel-hover::before,
-  .sony-btn-primary::after {
-    display: none !important;
   }
   * {
     transition-duration: 0.01ms !important;

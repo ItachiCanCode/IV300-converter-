@@ -1,0 +1,23 @@
+{
+  "name": "iv300-converter-desktop",
+  "version": "2.6.0",
+  "private": true,
+  "description": "IV300 Converter flagship Electron desktop packaging manifest",
+  "main": "dist/main.js",
+  "author": "IV300 Converter Contributors",
+  "license": "MIT",
+  "scripts": {
+    "build:main": "tsc -p tsconfig.json",
+    "package:win": "electron-builder --config ../electron-builder.yml --win nsis msi",
+    "package:mac": "electron-builder --config ../electron-builder.yml --mac dmg pkg",
+    "package:linux": "electron-builder --config ../electron-builder.yml --linux AppImage deb"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.8.2"
+  }
+}

@@ -90,6 +90,7 @@ from .plex import (
     format_byte_size,
     format_eta,
 )
+from .sound import play_ui_sound
 from .theme import ACCENT_PRESETS, ThemePalette, build_palette, build_stylesheet
 from .updater import UpdateResult, check_for_updates_blocking, is_safe_github_url
 from .widgets import (
@@ -214,6 +215,18 @@ class _SettingsDialog(QDialog):
         up_row.addWidget(up_sw)
         cl.addLayout(up_row)
 
+        # UI Sound Effects
+        snd_row = QHBoxLayout()
+        snd_txt = QVBoxLayout()
+        snd_txt.setSpacing(1)
+        snd_txt.addWidget(self._field_label("UI Sound Effects"))
+        snd_txt.addWidget(self._hint_label("Play original synthesized chimes on clicks, tabs & completion."))
+        snd_row.addLayout(snd_txt, 1)
+        snd_sw = ToggleSwitch(self._win.settings.ui_sounds, self._win.palette_data)
+        snd_sw.toggled.connect(self._on_ui_sounds)
+        snd_row.addWidget(snd_sw)
+        cl.addLayout(snd_row)
+
         root.addWidget(card)
 
         # Action row
@@ -275,6 +288,12 @@ class _SettingsDialog(QDialog):
     def _on_auto_update(self, checked: bool) -> None:
         self._win.settings.auto_check_updates = checked
         self._win.persist_settings()
+
+    def _on_ui_sounds(self, checked: bool) -> None:
+        self._win.settings.ui_sounds = checked
+        self._win.persist_settings()
+        if checked:
+            play_ui_sound("select", enabled=True)
 
 
 class _CommandPalette(QDialog):
@@ -398,6 +417,7 @@ class MainWindow(QMainWindow):
             daemon=True,
         ).start()
 
+        QTimer.singleShot(250, lambda: play_ui_sound("startup", self.settings.ui_sounds))
         if self.settings.auto_check_updates:
             QTimer.singleShot(1400, lambda: self.trigger_update_check(interactive=False))
 
@@ -1244,6 +1264,7 @@ class MainWindow(QMainWindow):
         self._tab_title_lbl.setText(tab.card_title())
         self._tab_sub_lbl.setText(tab.subtitle())
         if self._tab_stack.currentIndex() != idx:
+            play_ui_sound("nav", self.settings.ui_sounds)
             self._tab_stack.setCurrentIndex(idx)
             if not self.settings.reduce_motion:
                 self._tab_fade_anim.stop()
@@ -1654,11 +1675,13 @@ class MainWindow(QMainWindow):
             args=(pair, batch, cfg, self._stop_event, self._bridge.batch_event.emit),
             daemon=True,
         )
+        play_ui_sound("start", self.settings.ui_sounds)
         self._batch_thread.start()
         self._refresh_all()
 
     def stop_conversion(self) -> None:
         if self.converting:
+            play_ui_sound("back", self.settings.ui_sounds)
             self._stop_event.set()
             self._append_log("[engine] Stopping after current frame...")
 
@@ -1759,9 +1782,17 @@ class MainWindow(QMainWindow):
             self._start_btn.style().unpolish(self._start_btn)
             self._start_btn.style().polish(self._start_btn)
             stopped = bool(ev.get("stopped", False))
+            done_n = int(ev.get("done", 0))
+            total_n = int(ev.get("total", 0))
+            if stopped:
+                play_ui_sound("back", self.settings.ui_sounds)
+            elif total_n > 0 and done_n == 0:
+                play_ui_sound("error", self.settings.ui_sounds)
+            else:
+                play_ui_sound("complete", self.settings.ui_sounds)
             elapsed = format_eta(float(ev.get("elapsed_secs", 0.0)))
             self._pb_label.setText(
-                f"BATCH {'STOPPED' if stopped else 'COMPLETE'} // {ev.get('done', 0)}/{ev.get('total', 0)} · {elapsed}"
+                f"BATCH {'STOPPED' if stopped else 'COMPLETE'} // {done_n}/{total_n} · {elapsed}"
             )
             self._pb_cur.set_progress(0.0 if stopped else 100.0)
             if self._tray:

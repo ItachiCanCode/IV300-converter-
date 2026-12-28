@@ -131,7 +131,34 @@ jobs:
         working-directory: desktop
         run: python -m unittest discover -s tests -v
 
-      - name: Build single-file Windows EXE with PyInstaller
+      - name: Download & SHA-256 verify bundled FFmpeg + FFprobe
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $binDir = Join-Path $PWD "assets\bin"
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          $zipPath = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
+          $shaPath = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip.sha256"
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $zipPath -UseBasicParsing
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" -OutFile $shaPath -UseBasicParsing
+          $expected = (Get-Content $shaPath -Raw).Trim().Split()[0].ToLowerInvariant()
+          $actual = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -ne $actual) {
+            throw "FFmpeg SHA-256 mismatch! Expected $expected, got $actual"
+          }
+          Write-Host "FFmpeg SHA-256 verified: $actual"
+          $extractDir = Join-Path $env:RUNNER_TEMP "ffmpeg-extract"
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          $ffmpegExe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          $ffprobeExe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
+          if (-not $ffmpegExe -or -not $ffprobeExe) {
+            throw "Could not locate ffmpeg.exe or ffprobe.exe inside archive."
+          }
+          Copy-Item $ffmpegExe.FullName (Join-Path $binDir "ffmpeg.exe") -Force
+          Copy-Item $ffprobeExe.FullName (Join-Path $binDir "ffprobe.exe") -Force
+          Get-ChildItem $binDir | Select-Object Name, Length
+
+      - name: Build single-file Windows EXE with PyInstaller (Python + Qt 6 + FFmpeg)
         working-directory: desktop
         shell: pwsh
         run: |
@@ -139,6 +166,8 @@ jobs:
           if (-not (Test-Path "dist\iv300-converter.exe")) {
             throw "Expected dist\iv300-converter.exe was not created."
           }
+          $mb = [math]::Round((Get-Item "dist\iv300-converter.exe").Length / 1MB, 1)
+          Write-Host "Built self-contained iv300-converter.exe: $mb MB"
 
       - name: Install WiX v4 & Inno Setup 6 and build Windows installers
         working-directory: desktop

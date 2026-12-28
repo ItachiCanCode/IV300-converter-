@@ -1,0 +1,94 @@
+appId: studio.iv300.converter
+productName: IV300 Converter
+copyright: Copyright (c) IV300 Converter Contributors
+asar: true
+compression: normal
+
+directories:
+  output: release-electron
+  buildResources: public
+
+files:
+  - dist/**/*
+  - electron/dist/**/*
+  - electron/package.json
+  - LICENSE
+  - TERMS.md
+  - PRIVACY.md
+  - "!**/*.map"
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,test,__tests__}"
+
+extraResources:
+  - from: desktop/assets/sounds
+    to: assets/sounds
+  - from: public/downloads/checksums.json
+    to: assets/checksums.json
+
+# Windows: NSIS Setup Wizard + MSI Installer
+# Signing placeholders (supply via CI secrets):
+#   CSC_LINK / WIN_CSC_LINK, CSC_KEY_PASSWORD / WIN_CSC_KEY_PASSWORD
+win:
+  icon: desktop/iv300.ico
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: msi
+      arch: [x64]
+  verifyUpdateCodeSignature: false
+  publisherName: IV300 Converter Contributors
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  license: LICENSE
+  artifactName: "${productName}-${version}-win-${arch}-Setup.${ext}"
+
+msi:
+  oneClick: false
+  perMachine: true
+  artifactName: "${productName}-${version}-win-${arch}.${ext}"
+
+# macOS: DMG + PKG (Hardened Runtime + Notarization placeholders)
+# Set APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, CSC_LINK in CI secrets
+mac:
+  icon: public/icon-512.png
+  category: public.app-category.video
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: electron/entitlements.mac.plist
+  entitlementsInherit: electron/entitlements.mac.plist
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: pkg
+      arch: [x64, arm64]
+  artifactName: "${productName}-${version}-mac-${arch}.${ext}"
+
+dmg:
+  sign: false
+
+pkg:
+  allowAnywhere: false
+  allowCurrentUserHome: true
+  isRelocatable: false
+
+# Linux: AppImage + DEB
+linux:
+  icon: public/icon-512.png
+  category: AudioVideo
+  maintainer: IV300 Converter Contributors
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  artifactName: "${productName}-${version}-linux-${arch}.${ext}"
+
+publish:
+  provider: github
+  owner: ItachiCanCode
+  repo: IV300-converter-
+  releaseType: release

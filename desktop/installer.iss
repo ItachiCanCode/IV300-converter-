@@ -50,7 +50,7 @@ Name: "shortcuts"; Description: "Shortcuts"; Types: full custom
 Name: "shortcuts\desktop"; Description: "Create a Desktop shortcut"; Types: full custom
 Name: "shortcuts\startmenu"; Description: "Create a Start Menu shortcut"; Types: full custom
 Name: "autostart"; Description: "Start automatically when I sign in to Windows"; Types: custom
-Name: "ffmpeg"; Description: "Download & install FFmpeg media engine (requires internet & winget)"; Types: full custom
+Name: "ffmpeg"; Description: "Also install FFmpeg system-wide to PATH via winget (optional — already built into IV300 Converter)"; Types: custom
 
 [Files]
 Source: "dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; Components: core

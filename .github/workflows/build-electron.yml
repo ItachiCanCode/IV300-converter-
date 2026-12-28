@@ -1,0 +1,137 @@
+name: Build & Release IV300 Electron Desktop (v2.6.0)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub Release with all v2.6.0 Electron packages"
+        type: boolean
+        default: true
+      release_tag:
+        description: "Release tag name (e.g. v2.6.0)"
+        type: string
+        default: "v2.6.0"
+  push:
+    tags:
+      - "v2.6*"
+    paths:
+      - "electron/**"
+      - "electron-builder.yml"
+      - "src/**"
+      - ".github/workflows/build-electron.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-electron:
+    name: Electron (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            args: --win nsis msi
+          - os: macos-latest
+            target: mac
+            args: --mac dmg pkg
+          - os: ubuntu-latest
+            target: linux
+            args: --linux AppImage deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      # Signing & notarization placeholders (optional secrets)
+      CSC_LINK: ${{ secrets.CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+      WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies & build renderer
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Run unit & IPC contract tests
+        run: npx tsx --test src/utils/iv300Logic.test.ts src/utils/iv300Engine.test.ts
+
+      - name: Install Electron dependencies & compile main/preload
+        working-directory: electron
+        run: |
+          npm install
+          npm run build:main
+
+      - name: Package desktop installers
+        run: npx --prefix electron electron-builder --config electron-builder.yml ${{ matrix.args }} --publish never
+
+      - name: Print per-layer size telemetry (no fake bloat)
+        shell: bash
+        run: |
+          echo "=== IV300 Desktop Per-Layer Size Telemetry (${{ matrix.target }}) ==="
+          du_mb() {
+            if [ -e "$1" ]; then
+              node -e "const fs=require('fs'),p=require('path');function sz(d){let t=0;const s=fs.statSync(d);if(!s.isDirectory())return s.size;for(const f of fs.readdirSync(d))t+=sz(p.join(d,f));return t;}console.log((sz(process.argv[1])/1048576).toFixed(2)+' MB');" "$1"
+            else
+              echo "0.00 MB (absent)"
+            fi
+          }
+          echo "Renderer dist bundle:       $(du_mb dist)"
+          echo "Electron main/preload dist: $(du_mb electron/dist)"
+          echo "Electron runtime + deps:    $(du_mb electron/node_modules)"
+          echo "Bundled sound/doc assets:   $(du_mb desktop/assets)"
+          echo "Packaged output dir:        $(du_mb release-electron)"
+          echo "--- Individual artifacts ---"
+          node -e "const fs=require('fs'),p=require('path');const dir='release-electron';if(!fs.existsSync(dir))process.exit(0);for(const f of fs.readdirSync(dir)){const s=fs.statSync(p.join(dir,f));if(s.isFile())console.log(f+': '+(s.size/1048576).toFixed(2)+' MB');}"
+
+      - name: Upload Electron packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: iv300-electron-${{ matrix.target }}
+          path: release-electron/*
+          if-no-files-found: warn
+
+  release:
+    name: Publish v2.6.0 GitHub Release
+    needs: [build-electron]
+    if: startsWith(github.ref, 'refs/tags/v2.6') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all platform Electron artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Include legal docs & generate SHA-256 checksums
+        run: |
+          cp LICENSE TERMS.md PRIVACY.md release-assets/
+          cd release-assets
+          rm -f SHA256SUMS-electron.txt
+          find . -maxdepth 1 -type f -exec sha256sum {} + > SHA256SUMS-electron.txt
+          cat SHA256SUMS-electron.txt
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          name: "IV300 Converter ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}"
+          files: release-assets/*
+          generate_release_notes: true
