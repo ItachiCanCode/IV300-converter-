@@ -10,6 +10,18 @@ import org.junit.Test
 class PlexMediaParserTest {
 
     @Test
+    fun batchParseUsesThePlexParserForEveryName() {
+        val rows = PlexMediaParser.batchParse(
+            listOf("Inception.2010.1080p.BluRay.x264-GROUP.mkv", "", "Breaking.Bad.S02E10.mkv"),
+            maxItems = 2
+        )
+
+        assertEquals(2, rows.size)
+        assertEquals("Inception (2010)", rows[0].second.title)
+        assertEquals("Breaking Bad", rows[1].second.title)
+    }
+
+    @Test
     fun parsesAll18MovieAndTvReleaseFilenamesCleanly() {
         val cases = listOf(
             "Inception.2010.2160p.UHD.BluRay.x265.10bit.HDR.DDP5.1.Atmos-FLUX.mkv" to

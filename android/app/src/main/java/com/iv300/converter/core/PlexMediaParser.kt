@@ -275,7 +275,7 @@ object PlexMediaParser {
         for (raw in rawLines) {
             val clean = raw.trim()
             if (clean.isEmpty()) continue
-            out.add(clean to parse(clean))
+            out.add(clean to parsePlexMediaName(clean))
             if (out.size >= maxItems) break
         }
         return out
