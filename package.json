@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.6.0",
   "type": "module",
-  "description": "IV300 Converter flagship desktop application",
+  "description": "IV300 Converter v2.6.0 — Electron Desktop, Python/Qt 6, and Android (Full FFmpeg 16KB) converter for HT-IV300 USB 1080p H.264/MKV with 5.1 surround DSP, SRT/VTT Auto-Fix, and batch Plex tooling.",
   "author": "IV300 Converter Contributors",
   "main": "electron/dist/main.js",
   "scripts": {

@@ -1,6 +1,6 @@
 {
   "name": "IV300 Converter",
-  "description": "Free desktop v2.6.0 (Windows Setup/MSI & Linux AppImage/DEB) and Android converter for H.265/HEVC videos to HT-IV300 USB-compatible H.264/MKV with surround upmix & audio DSP, subtitles, library naming, and SHA-256 verification.",
+  "description": "Free v2.6.0 video converter for Electron Desktop (Windows/Linux), Python/Qt 6 Desktop, and Android (Full FFmpeg 16KB). Convert 4K HDR H.265/HEVC to HT-IV300 USB-compatible 1080p H.264/MKV with 5.1 surround DSP, live A/B audio audition, SRT/VTT validation & ±5s Auto-Fix, batch Plex parser, JSON profiles, queue backup/restore, and FAT32 4 GB USB checks.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

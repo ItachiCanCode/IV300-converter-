@@ -1,40 +1,39 @@
-# IV300 Converter v2.5.0 (Python / Qt 6 Desktop + Android v2.5.0)
+# IV300 Converter v2.6.0 (Electron Desktop · Python/Qt 6 Desktop · Android Full FFmpeg 16KB)
 
-Converts H.265/HEVC videos to **HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking, zero HTML/WebView on desktop.
+Converts H.265/HEVC videos to **HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking.
 
 ## Quick Start
 
-### Desktop (Python / PySide6 Qt 6 — v2.5.0)
-Ready-to-run Windows builds are published on GitHub Releases (**v2.5.0**):
-- **Setup Wizard Installer:** `IV300-Converter-v2.5.0-win-x64-Setup.exe` (Terms acceptance, install folder picker, optional components including FFmpeg via `winget`, and built-in uninstaller)
-- **MSI Installer:** `IV300-Converter-v2.5.0-win-x64.msi` (selectable-feature MSI installer)
-- **Standalone App:** `IV300-Converter-v2.5.0-win-x64-Standalone.exe` (single-file portable executable — no installer or `.bat` builder needed)
+### Electron Desktop (v2.6.0 — Live on GitHub Releases)
+- **Windows Setup (`.exe`):** `IV300.Converter-2.6.0-win-x64-Setup.exe` (`99.92 MB`)
+- **Windows MSI (`.msi`):** `IV300.Converter-2.6.0-win-x64.msi` (`110.29 MB`)
+- **Linux AppImage:** `IV300.Converter-2.6.0-linux-x86_64.AppImage` (`133.72 MB`)
+- **Linux Debian/Ubuntu (`.deb`):** `IV300.Converter-2.6.0-linux-amd64.deb` (`89.88 MB`)
+- **Checksums:** `SHA256SUMS-electron.txt` on the `v2.6.0` GitHub Release.
 
+### Android (v2.6.0 · Full FFmpeg 16KB)
+Install the universal APK (`IV300-Converter-v2.6.0-universal-debug.apk`, `230.43 MB`) from GitHub Releases `v2.6.0`, or open `android/` from the repository in Android Studio with JDK 17. Launches straight into the converter with bundled `ffmpeg-kit-main-full-gpl-16kb:6.1.4` and `NotoSansCJK` subtitle burn-in fonts.
+
+### Python / Qt 6 Desktop (v2.6.0 — Source Run)
 To run from source on Windows, macOS, or Linux, install [Python 3.10+](https://www.python.org/downloads/) and FFmpeg:
 - **Windows:** `winget install Gyan.FFmpeg`
 - **macOS:** `brew install ffmpeg`
 - **Linux:** `sudo apt install ffmpeg python3-pip`
 
-Then install dependencies and launch:
 ```bash
 pip install -r requirements.txt
 python3 IV300Converter.pyw
+python3 -m unittest discover -s tests -v
 ```
 - **Shortcuts:** `1–5` switch tabs (`Pipeline` on `5`), `Ctrl/Cmd+K` opens Command Palette, `Ctrl/Cmd+O` adds files, `Esc` closes drawers.
-- **Tests:** `python3 -m unittest discover -s tests -v`
 
-### Android (v2.6.0 · Full FFmpeg 16KB)
-Install the universal APK (`IV300-Converter-v2.6.0-universal-debug.apk`, 230.43 MB) from GitHub Releases `v2.6.0`, or open `android/` from the repository in Android Studio with JDK 17. Launches straight into the converter with bundled `ffmpeg-kit-main-full-gpl-16kb:6.1.4` and Noto Sans CJK subtitle fonts.
+## Highlights (v2.6.0)
 
-## Highlights
+- **Cinema Presets & Profile Templates:** One-click presets (`Fast USB`, `HDR Archival`, `Late Night`, `DTS Cinema`, `CPU Safe`) and cross-app `iv300-ffmpeg-profile/v1` `.iv300.json` **import & export** across Web, Electron, and Python/Qt 6.
+- **Video & Hardware:** H.264 High@L4.1 / L4.2 (`yuv420p`) MKV/MP4, Lanczos 1080p max, target FPS cap (`Source`/`30`/`60`), deinterlace, sharpen, HDR → SDR tone-map (`zscale` + `hable`), and NVENC / 16KB page-size verification.
+- **Audio DSP & Live Preview:** Keep original, convert, or keep both — AC-3, E-AC-3, or DTS 5.1, surround upmix, stereo 2.0 downmix, dialogue boost (`+3`/`+6 dB`), Night Mode DRC, bass boost, lip-sync offset, peak limiter, real-audio VFD bands, 6-channel sweep test tones, and live Web Audio `A·Raw`/`B·DSP` auditioning.
+- **Subtitles (SRT / VTT) Validator & Auto-Fix:** Soft-mux or burn in sidecars, validate UTF-8 BOM, overlaps, inverted cues, and long lines (>46 chars), and export **non-destructive** `±5s` time-shifted & Auto-Fix `.fixed.srt` copies.
+- **Queue, USB Preflight & Reliability:** Drag-and-drop, live search, filter chips, sorting, undo delete, **Command Palette (`Ctrl/Cmd+K`)**, `.queue.json` backup/restore, total output size with **FAT32 4 GB** (`exFAT / NTFS`) recommendation, full-queue `Batch .sh` FFmpeg script export, 60-line Plex batch parser with CSV & `.sh` rename scripts, safe atomic writes, and local-only **Copy Diagnostics**.
+- **In-App Updates & What's New:** Electron, Python/Qt 6 Desktop, and Android all ship **What's New in v2.6.0** dialogs and manual HTTPS GitHub Releases update checking.
 
-- **Separate PC & Mobile tuning:** Desktop configures GPU backend, CPU thread limit, `-hwaccel auto` decode, and background priority. Mobile configures SoC hardware (`MediaCodec`), Thermal Guard, Battery Policy, BIG.LITTLE core cap, and bitrate tier.
-- **Video:** H.264 High@L4.1 (`yuv420p`) MKV, Lanczos 1080p max, target FPS cap (`Source`/`30`/`60`), optional deinterlace, sharpen, and HDR → SDR tone-map (`zscale` + `hable`).
-- **Audio DSP:** Keep original, convert, or keep both — AC-3, E-AC-3, or DTS 5.1, surround upmix, stereo 2.0 downmix, dialogue boost (`+3`/`+6 dB`), Night Mode DRC, bass boost, lip-sync offset, and peak limiter.
-- **Subtitles:** Soft-mux embedded + sidecar `.srt`/`.ass`/`.vtt` files (`.vtt` muxed as SRT), or burn a text subtitle into the video.
-- **In-App Updates & What's New:** Both Windows and Android include an HTTPS GitHub Releases update checker inside **Settings** (with optional startup check) and a **What's New in v2.5.0** dialog.
-- **Queue & Reliability:** Drag-and-drop, live search, filter chips, sorting (`Added`/`Name`/`Size`/`Status`), undo delete, right-click context menu, **Command Palette (`Ctrl/Cmd+K`)**, live size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, concurrent FFmpeg stderr draining, safe `.mkv.part` atomic writes, and local-only **Copy Diagnostics**.
-- **Optional System Tray & Motion:** Close-to-tray background conversion (with tray-only-while-converting toggle), accent color presets, gliding XMB indicator, smooth 60fps transitions, reduced-motion accessibility, plus Android share-sheet import and launcher app shortcuts.
-- **Latest Only:** Older v2.0–v2.2 binaries have been removed for security. Only the latest clean source packages are kept here.
-
-Verify downloads with `SHA256SUMS.txt`. See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.
+Verify local archives with `SHA256SUMS.txt`. See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.
