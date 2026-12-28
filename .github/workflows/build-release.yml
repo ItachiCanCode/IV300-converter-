@@ -187,6 +187,11 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: |
+          $iss = Get-Content -Raw installer.iss
+          $wxs = Get-Content -Raw IV300Converter.wxs
+          if ($iss -notmatch 'MyAppVersion "2\.6\.0"' -or $wxs -notmatch 'Version="2\.6\.0\.0"') {
+            throw "Windows installer manifests are not aligned with v2.6.0."
+          }
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
           dotnet tool install --global wix --version 4.0.6
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"

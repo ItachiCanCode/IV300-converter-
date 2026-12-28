@@ -17,7 +17,8 @@ class PlexMediaParserTest {
         )
 
         assertEquals(2, rows.size)
-        assertEquals("Inception (2010)", rows[0].second.title)
+        assertEquals("Inception", rows[0].second.title)
+        assertEquals("2010", rows[0].second.year)
         assertEquals("Breaking Bad", rows[1].second.title)
     }
 
