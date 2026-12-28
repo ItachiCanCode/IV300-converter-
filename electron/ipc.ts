@@ -61,7 +61,7 @@ export const MAX_CLIPBOARD_CHARS = 2 * 1024 * 1024;
 
 export type TrayState = 'idle' | 'validating' | 'computing' | 'verified' | 'error';
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-export type WindowAction = 'minimize' | 'toggle-maximize' | 'close';
+export type WindowAction = 'minimize' | 'toggle-maximize' | 'toggle-fullscreen' | 'close';
 
 export type MenuAction =
   | 'open-command-palette'
@@ -154,7 +154,7 @@ export interface Iv300DesktopBridge {
 
 const VALID_TRAY_STATES = new Set<string>(['idle', 'validating', 'computing', 'verified', 'error']);
 const VALID_LOG_LEVELS = new Set<string>(['debug', 'info', 'warn', 'error']);
-const VALID_WINDOW_ACTIONS = new Set<string>(['minimize', 'toggle-maximize', 'close']);
+const VALID_WINDOW_ACTIONS = new Set<string>(['minimize', 'toggle-maximize', 'toggle-fullscreen', 'close']);
 const VALID_EXPORT_EXTS = new Set<string>(ALLOWED_EXPORT_EXTENSIONS);
 const VALID_BATCH_EXTS = new Set<string>(ALLOWED_BATCH_EXTENSIONS);
 

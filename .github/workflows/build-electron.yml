@@ -14,11 +14,6 @@ on:
   push:
     tags:
       - "v2.6*"
-    paths:
-      - "electron/**"
-      - "electron-builder.yml"
-      - "src/**"
-      - ".github/workflows/build-electron.yml"
 
 permissions:
   contents: read

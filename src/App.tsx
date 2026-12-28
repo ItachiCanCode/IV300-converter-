@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   Laptop,
+  Maximize2,
   Monitor,
   Play,
   RotateCcw,
@@ -578,6 +579,12 @@ export default function App() {
   // Keyboard shortcuts: Ctrl/Cmd+K opens Command Palette; Esc closes overlays; 1-6 switch XMB tabs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F11' && isElectronApp) {
+        e.preventDefault();
+        void window.iv300Desktop?.controlWindow('toggle-fullscreen');
+        return;
+      }
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         void playPs5Sound('select');
@@ -792,7 +799,28 @@ export default function App() {
         label: 'Export FFmpeg JSON Profile',
         hint: '.iv300.json',
         run: () => {
-          const filename = downloadProfileTemplate(buildProfileTemplate(config));
+          const tpl = buildProfileTemplate(config);
+          const bridge = typeof window !== 'undefined' ? window.iv300Desktop : undefined;
+          if (bridge?.isElectron) {
+            const suggestedName = `iv300-${tpl.target.videoCodec}-profile.iv300.json`;
+            void bridge
+              .exportFile({
+                suggestedName,
+                content: JSON.stringify(tpl, null, 2),
+                extension: '.json',
+              })
+              .then((res) => {
+                if (!res.canceled && res.savedPath) {
+                  setDownloadState({
+                    status: 'ready',
+                    filename: res.savedPath,
+                    message: `Exported JSON profile template: ${res.savedPath}`,
+                  });
+                }
+              });
+            return;
+          }
+          const filename = downloadProfileTemplate(tpl);
           setDownloadState({
             status: 'ready',
             filename,
@@ -1455,7 +1483,7 @@ export default function App() {
                   transition={{ duration: isFullBleedElectron ? 0.12 : 0.2, ease: AERO_EASE }}
                   className={
                     isFullBleedElectron
-                      ? 'fixed inset-0 z-30 flex flex-col bg-[#040507]'
+                      ? 'fixed inset-0 z-30 flex flex-col bg-black/45 backdrop-blur-sm'
                       : 'fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md'
                   }
                   onClick={(e) => {
@@ -1472,12 +1500,16 @@ export default function App() {
                     transition={AERO_SHEET_SPRING}
                     className={
                       isFullBleedElectron
-                        ? 'w-full h-full flex flex-col overflow-hidden bg-[#040507]'
+                        ? 'w-full h-full flex flex-col overflow-hidden bg-transparent'
                         : 'sony-panel w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden'
                     }
                   >
                     {/* Preview Modal Top Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/12 bg-[#07090e]/95">
+                    <div
+                      className={`flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/12 ${
+                        isFullBleedElectron ? 'bg-[#07090e]/80 backdrop-blur-xl' : 'bg-[#07090e]/95'
+                      }`}
+                    >
                       <div className="flex items-center gap-2.5">
                         {isFullBleedElectron && (
                           <div className="flex items-center gap-2 pr-2 mr-1 border-r border-white/12">
@@ -1643,6 +1675,18 @@ export default function App() {
                           <>
                             <button
                               type="button"
+                              aria-label="Toggle full screen (F11)"
+                              onClick={() => {
+                                void playPs5Sound('select');
+                                void window.iv300Desktop?.controlWindow('toggle-fullscreen');
+                              }}
+                              className="sony-btn-secondary w-8 h-8 inline-flex items-center justify-center cursor-pointer"
+                              title="Toggle Full Screen (F11)"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
                               aria-label="Open appearance and performance settings"
                               onClick={() => {
                                 void playPs5Sound('select');
@@ -1709,7 +1753,7 @@ export default function App() {
                       {previewMode === 'android' ? (
                         <AndroidApkPreview />
                       ) : (
-                        <div className="space-y-4">
+                        <div className={isFullBleedElectron ? 'max-w-6xl mx-auto space-y-4' : 'space-y-4'}>
                           {/* One-Click Cinema Preset Bar */}
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] theme-text-muted mr-1">

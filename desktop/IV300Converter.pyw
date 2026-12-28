@@ -22,7 +22,7 @@ def main() -> int:
     app.setOrganizationName("IV300")
 
     win = MainWindow()
-    win.show()
+    win.showFullScreen()
     return app.exec()
 
 

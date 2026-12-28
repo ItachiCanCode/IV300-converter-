@@ -604,6 +604,13 @@ class MainWindow(QMainWindow):
             b.clicked.connect(cb)
             tl.addWidget(b)
 
+        self._fullscreen_btn = QPushButton("⛶")
+        self._fullscreen_btn.setObjectName("RailIconBtn")
+        self._fullscreen_btn.setCursor(Qt.PointingHandCursor)
+        self._fullscreen_btn.setToolTip("Toggle Full Screen (F11)")
+        self._fullscreen_btn.clicked.connect(self.toggle_fullscreen)
+        tl.addWidget(self._fullscreen_btn)
+
         self._settings_btn = QPushButton()
         self._settings_btn.setObjectName("RailIconBtn")
         self._settings_btn.setCursor(Qt.PointingHandCursor)
@@ -1479,7 +1486,14 @@ class MainWindow(QMainWindow):
             sc.activated.connect(lambda t=tab: self._shortcut_tab(t))
         QShortcut(QKeySequence("Ctrl+K"), self).activated.connect(self.open_command_palette)
         QShortcut(QKeySequence("Ctrl+O"), self).activated.connect(self.add_files_dialog)
+        QShortcut(QKeySequence("F11"), self).activated.connect(self.toggle_fullscreen)
         QShortcut(QKeySequence("Escape"), self).activated.connect(self._handle_escape)
+
+    def toggle_fullscreen(self) -> None:
+        if self.isFullScreen():
+            self.showMaximized()
+        else:
+            self.showFullScreen()
 
     def _shortcut_tab(self, tab: StudioTab) -> None:
         focus = QApplication.focusWidget()
@@ -1514,7 +1528,10 @@ class MainWindow(QMainWindow):
         self._tray = tray
 
     def _restore_from_tray(self) -> None:
-        self.showNormal()
+        if self.isFullScreen():
+            self.showFullScreen()
+        else:
+            self.showMaximized()
         self.raise_()
         self.activateWindow()
 

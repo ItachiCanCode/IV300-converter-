@@ -82,14 +82,15 @@ function sendMenuAction(action: MenuAction): void {
 
 function resolveIconPath(): string {
   const candidates = [
-    path.join(app.getAppPath(), 'public', 'icon-512.png'),
     path.join(app.getAppPath(), 'dist', 'icon-512.png'),
-    path.join(app.getAppPath(), 'public', 'icon-192.png'),
+    path.join(app.getAppPath(), 'public', 'icon-512.png'),
     path.join(app.getAppPath(), 'dist', 'icon-192.png'),
+    path.join(app.getAppPath(), 'public', 'icon-192.png'),
+    path.join(process.resourcesPath ?? '', 'icon-512.png'),
     path.join(app.getAppPath(), 'desktop', 'icon-256.png'),
   ];
   for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
+    if (candidate && fs.existsSync(candidate)) return candidate;
   }
   return '';
 }
@@ -176,31 +177,46 @@ function buildAppMenu(): Menu {
   return Menu.buildFromTemplate(template);
 }
 
+function showAndFocusMainWindow(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
 function setupTray(): void {
-  const iconPath = resolveIconPath();
-  const icon = iconPath ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 }) : nativeImage.createEmpty();
-  tray = new Tray(icon);
-  tray.setToolTip(`${APP_NAME} — Ready`);
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: `Open ${APP_NAME}`, click: () => mainWindow?.show() },
-      { label: 'Command Palette (Cmd/Ctrl+K)', click: () => sendMenuAction('open-command-palette') },
-      { label: 'Open Conversion Queue', click: () => sendMenuAction('new-batch') },
-      { type: 'separator' },
-      {
-        label: 'Quit',
-        click: () => {
-          isQuitting = true;
-          app.quit();
+  try {
+    const iconPath = resolveIconPath();
+    const icon = iconPath ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 }) : nativeImage.createEmpty();
+    tray = new Tray(icon);
+    tray.setToolTip(`${APP_NAME} — Ready`);
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: `Open ${APP_NAME}`, click: () => showAndFocusMainWindow() },
+        { label: 'Command Palette (Cmd/Ctrl+K)', click: () => sendMenuAction('open-command-palette') },
+        { label: 'Open Conversion Queue', click: () => sendMenuAction('new-batch') },
+        { label: 'Toggle Full Screen (F11)', click: () => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.setFullScreen(!mainWindow.isFullScreen());
+          }
+        }},
+        { type: 'separator' },
+        {
+          label: 'Quit',
+          click: () => {
+            isQuitting = true;
+            app.quit();
+          },
         },
-      },
-    ])
-  );
-  tray.on('double-click', () => {
-    if (!mainWindow) return;
-    mainWindow.show();
-    mainWindow.focus();
-  });
+      ])
+    );
+    tray.on('double-click', () => showAndFocusMainWindow());
+  } catch (err) {
+    tray = null;
+    logger?.write('warn', 'tray', 'System tray unavailable on this desktop environment', {
+      reason: err instanceof Error ? err.message : 'unknown',
+    });
+  }
 }
 
 async function runUpdateCheck(): Promise<UpdaterStatus> {
@@ -373,13 +389,17 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.WINDOW_CONTROL, (_event, rawAction: unknown) => {
-    if (!mainWindow) return;
+    if (!mainWindow || mainWindow.isDestroyed()) return;
     const action = validateWindowAction(rawAction);
     if (action === 'minimize') mainWindow.minimize();
     else if (action === 'toggle-maximize') {
+      if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
       if (mainWindow.isMaximized()) mainWindow.unmaximize();
       else mainWindow.maximize();
+    } else if (action === 'toggle-fullscreen') {
+      mainWindow.setFullScreen(!mainWindow.isFullScreen());
     } else if (action === 'close') {
+      isQuitting = true;
       mainWindow.close();
     }
   });
@@ -393,6 +413,8 @@ function createMainWindow(): void {
     minWidth: 960,
     minHeight: 640,
     show: false,
+    fullscreen: true,
+    autoHideMenuBar: true,
     backgroundColor: '#000000',
     title: APP_NAME,
     icon: iconPath || undefined,
@@ -406,15 +428,17 @@ function createMainWindow(): void {
     },
   });
 
-  // Strict Content Security Policy for offline-first Electron execution
+  mainWindow.setMenuBarVisibility(false);
+
+  // Content Security Policy matching the web preview (with blob:/data: media & local fetch)
   mainWindow.webContents.session.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
         'Content-Security-Policy': [
           isDev
-            ? "default-src 'self' http://127.0.0.1:* http://localhost:* ws://localhost:* data: blob:; script-src 'self' 'unsafe-inline' http://localhost:*; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:;"
-            : "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self';",
+            ? "default-src 'self' http://127.0.0.1:* http://localhost:* ws://localhost:* data: blob:; script-src 'self' 'unsafe-inline' http://localhost:*; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://localhost:* https://api.github.com data: blob:;"
+            : "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob: https://api.github.com; object-src 'none'; base-uri 'self';",
         ],
       },
     });
@@ -438,16 +462,33 @@ function createMainWindow(): void {
     }
   });
 
-  mainWindow.once('ready-to-show', () => {
-    mainWindow?.show();
-    logger?.write('info', 'app', 'Main window ready');
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    logger?.write('error', 'renderer', 'Failed to load renderer URL', {
+      errorCode,
+      errorDescription,
+      url: validatedURL,
+    });
   });
 
-  mainWindow.on('close', (event) => {
-    if (!isQuitting && tray && process.platform !== 'darwin') {
-      event.preventDefault();
-      mainWindow?.hide();
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    logger?.write('error', 'renderer', 'Renderer process exited unexpectedly', {
+      reason: details.reason,
+      exitCode: details.exitCode,
+    });
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (!mainWindow.isFullScreen()) {
+      mainWindow.setFullScreen(true);
     }
+    mainWindow.show();
+    mainWindow.focus();
+    logger?.write('info', 'app', 'Main window ready (fullscreen)');
+  });
+
+  mainWindow.on('close', () => {
+    isQuitting = true;
   });
 
   if (isDev && process.env.VITE_DEV_SERVER_URL) {
@@ -479,11 +520,6 @@ app.whenReady().then(() => {
   registerIpcHandlers();
   createMainWindow();
   setupTray();
-
-  // Optional global summon shortcut (Cmd/Ctrl+Shift+I)
-  globalShortcut.register('CommandOrControl+Shift+I', () => {
-    sendMenuAction('open-command-palette');
-  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
