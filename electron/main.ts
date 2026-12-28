@@ -82,6 +82,8 @@ function sendMenuAction(action: MenuAction): void {
 
 function resolveIconPath(): string {
   const candidates = [
+    path.join(app.getAppPath(), 'public', 'icon-512.png'),
+    path.join(app.getAppPath(), 'dist', 'icon-512.png'),
     path.join(app.getAppPath(), 'public', 'icon-192.png'),
     path.join(app.getAppPath(), 'dist', 'icon-192.png'),
     path.join(app.getAppPath(), 'desktop', 'icon-256.png'),

@@ -1062,7 +1062,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="monospace"
-            android:text="Current version: v2.5.0"
+            android:text="Current version: v2.6.0"
             android:textColor="@color/muted_steel"
             android:textSize="10sp" />
 

@@ -1,0 +1,24 @@
+IV300 Converter Android v2.6.0 — Bundled Third-Party Licenses & Notices
+=========================================================================
+
+1. FFmpegKit Android 16KB (full-gpl)
+   Artifact: io.github.jamaismagic.ffmpeg:ffmpeg-kit-main-full-gpl-16kb:6.1.4
+   Source:   https://github.com/JamaisMagic/ffmpeg-kit-16KB
+   Upstream: https://github.com/arthenica/ffmpeg-kit
+   FFmpeg:   https://ffmpeg.org/
+   License:  GNU LGPL v3 / GPL v3 (includes GPL libraries such as x264, x265,
+             and libass compiled with Android NDK r27d for 16KB page-size support)
+   ABIs:     arm64-v8a, armeabi-v7a, x86, x86_64
+
+2. Smart Exception Java
+   Artifact: com.arthenica:smart-exception-java:0.2.1
+   License:  GNU LGPL v3
+
+3. Noto Sans CJK (Subtitle Burn-In Fonts, bundled at CI release build time)
+   Files:    assets/fonts/NotoSansCJK-Regular.ttc
+             assets/fonts/NotoSansCJK-Bold.ttc
+   Source:   https://github.com/notofonts/noto-cjk
+   License:  SIL Open Font License 1.1 (OFL-1.1)
+
+IV300 Converter itself is licensed under the MIT License (see LICENSE).
+No third-party trademarks or proprietary assets are included.

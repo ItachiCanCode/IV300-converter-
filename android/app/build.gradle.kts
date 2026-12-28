@@ -51,8 +51,8 @@ android {
         applicationId = "com.iv300.converter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.5.0"
+        versionCode = 9
+        versionName = "2.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resValue("string", "google_web_client_id", googleWebClientId.replace("\"", "\\\""))
@@ -108,6 +108,17 @@ android {
         jvmTarget = "17"
     }
 
+    packaging {
+        jniLibs {
+            // Keep 16KB-aligned FFmpeg native libraries uncompressed for direct mmap loading (Android 15/16)
+            useLegacyPackaging = false
+        }
+    }
+
+    androidResources {
+        noCompress += listOf("ttc", "ttf", "otf", "wav")
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
@@ -127,6 +138,8 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // Full-GPL FFmpeg + FFprobe native runtime (NDK r27d, 16KB page-size compatible, all 4 ABIs)
+    implementation("io.github.jamaismagic.ffmpeg:ffmpeg-kit-main-full-gpl-16kb:6.1.4")
 
     testImplementation("junit:junit:4.13.2")
 }

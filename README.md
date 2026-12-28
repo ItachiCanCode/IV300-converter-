@@ -5,83 +5,81 @@
 <h1 align="center">IV300 Converter</h1>
 
 <p align="center">
-  Convert H.265/HEVC videos so they play cleanly over USB on the <strong>HT-IV300</strong>.<br/>
-  <strong>Python / Qt 6</strong> desktop app (Windows, macOS, Linux) + native <strong>Kotlin</strong> Android app (7–17).
+  Convert 4K HDR H.265/HEVC videos into HT-IV300 USB-compatible 1080p H.264/MKV with 5.1 surround.<br/>
+  <strong>Electron v2.6.0</strong> desktop (Windows &amp; Linux; macOS CI) · <strong>Android v2.6.0</strong> (full-GPL FFmpeg 16KB) · <strong>Python / Qt 6 v2.5.0</strong> source.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/desktop-v2.5.0%20Python%20Qt6-3776ab?style=flat-square&logo=python&logoColor=white" alt="Desktop v2.5.0 Python Qt 6" />
-  <img src="https://img.shields.io/badge/android-v2.5.0%20Kotlin-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 7-17" />
+  <img src="https://img.shields.io/badge/desktop-v2.6.0%20Electron-111827?style=flat-square&logo=electron&logoColor=white" alt="Desktop v2.6.0 Electron" />
+  <img src="https://img.shields.io/badge/android-v2.6.0%20FFmpeg%2016KB-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android v2.6.0 Full FFmpeg" />
+  <img src="https://img.shields.io/badge/legacy-v2.5.0%20Python%20Qt6-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python Qt 6 v2.5.0" />
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT" />
 </p>
 
 ---
 
-## Download
+## Downloads
 
-| Platform | File | What you get |
+### Desktop v2.6.0 (Live on GitHub Releases)
+| Platform | Asset | Size |
 | --- | --- | --- |
-| Windows Setup Wizard | [`IV300-Converter-v2.5.0-win-x64-Setup.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0) | Installer with Terms, folder picker, optional FFmpeg & uninstaller |
-| Windows MSI Installer | [`IV300-Converter-v2.5.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0) | Selectable-feature MSI installer |
-| Windows Standalone | [`IV300-Converter-v2.5.0-win-x64-Standalone.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0) | Single-file portable app — no installer or `.bat` script |
-| macOS / Linux (source) | [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) | Python / Qt 6 desktop source (`PySide6`) |
-| Android (source) | [`IV300-Android-v2.5.0.zip`](public/downloads/IV300-Android-v2.5.0.zip) | Android Studio Kotlin source (v2.5.0, clean camcorder icon + original chimes) |
+| Windows Setup (`.exe`) | [`IV300.Converter-2.6.0-win-x64-Setup.exe`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe) | 99.75 MB |
+| Windows Installer (`.msi`) | [`IV300.Converter-2.6.0-win-x64.msi`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi) | 110.12 MB |
+| Linux AppImage (`.AppImage`) | [`IV300.Converter-2.6.0-linux-x86_64.AppImage`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage) | 133.44 MB |
+| Linux Debian/Ubuntu (`.deb`) | [`IV300.Converter-2.6.0-linux-amd64.deb`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb) | 89.77 MB |
+| Checksums | [`SHA256SUMS-electron.txt`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/SHA256SUMS-electron.txt) | SHA-256 |
 
-> **Building the v2.5.0 release:** Run **Actions → Build IV300 Converter v2.5 Releases** to compile the Windows Setup Wizard `.exe`, `.msi` installer, standalone `.exe`, macOS/Linux binaries, and Android APK/AAB directly in the cloud (no `.bat` builder scripts). Older v2.0–v2.2 binaries were purged for security. Checksums live in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt).
+### Android (Live v2.5.0 · Ready-to-Build v2.6.0 Full FFmpeg Workflow)
+| Variant | Asset | Notes |
+| --- | --- | --- |
+| Android APK (Debug, installable) | [`IV300-Converter-v2.5.0-universal-debug.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk) | 8.38 MB · live on v2.5.0 |
+| Android APK (Unsigned release) | [`IV300-Converter-v2.5.0-universal-unsigned.apk`](https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-unsigned.apk) | 3.00 MB · ARM64 / ARMv7 / x86 |
+| Android Source ZIP | [`IV300-Android-v2.5.0.zip`](public/downloads/IV300-Android-v2.5.0.zip) | 548 KB · SHA-256 verified |
+| Android v2.6.0 (Full FFmpeg 16KB) | Run **Actions → Build & Release IV300 Android (v2.6.0 Full FFmpeg)** | Bundles `ffmpeg-kit-main-full-gpl-16kb:6.1.4` + `NotoSansCJK` subtitle fonts (~225–230 MB universal APK, zero fake padding) |
+
+### Legacy Source (macOS / Python Qt 6 v2.5.0)
+- [`IV300-Converter.zip`](public/downloads/IV300-Converter.zip) (`382 KB`, SHA-256 in [`SHA256SUMS.txt`](public/downloads/SHA256SUMS.txt))
+- Older v2.5.0 Windows Python/Qt 6 installers remain on the [v2.5.0 release](https://github.com/ItachiCanCode/IV300-converter-/releases/tag/v2.5.0).
 
 ---
 
-## Run It
+## Website & Local Development
 
-### Desktop (Python / PySide6 Qt 6 · No `.bat` Builders)
-For Windows, just download the **Setup Wizard `.exe`**, **`.msi` installer**, or **Standalone `.exe`** from GitHub Releases `v2.5.0`.
+The live site (`https://iv300-converter.ai.studio`) uses the **Obsidian Crystal-Black** design with live **Android APK** and **Desktop Studio** previews, interactive Plex/library naming parser, platform install guides, and SHA-256-verified downloads.
 
-To run from source instead, install [Python 3.10+](https://www.python.org/downloads/) and FFmpeg, then run:
 ```bash
-# Windows
-winget install Gyan.FFmpeg
+npm install
+npm run dev        # Vite dev server on :3000
+npm run lint       # TypeScript type-check (tsc --noEmit)
+npm run build      # Production build (dist/)
+npx tsx --test src/utils/iv300Logic.test.ts src/utils/iv300Engine.test.ts
+```
 
-# macOS
-brew install ffmpeg
-
-# Ubuntu / Debian
-sudo apt install ffmpeg
-
+### Python / Qt 6 Desktop (Optional Source Run)
+```bash
 cd desktop
 pip install -r requirements.txt
 python3 IV300Converter.pyw
+python3 -m unittest discover -s tests -v
 ```
-- **Shortcuts:** `1–5` switch tabs (`Pipeline` on `5`), `Ctrl/Cmd+K` opens the Command Palette, `Ctrl/Cmd+O` adds files, `Esc` closes drawers.
-- **Tests:** `cd desktop && python3 -m unittest discover -s tests -v`
 
-### Android (Native Kotlin)
-- **Quick install:** Download the latest compiled APK from **Actions** / GitHub Releases.
-- **In-app updates:** Existing Windows & Android users can check GitHub Releases anytime from **Settings → Updates & Version** (or opt into startup update checks).
-- **Build yourself:** Open `android/` (or `IV300-Android-v2.5.0.zip`) in Android Studio with JDK 17.
-- **Launch flow:** Opens straight into the converter (no forced welcome screen), supports share-sheet video import and launcher app shortcuts, asks for media & notification permissions once on first launch, and keeps Google account sign-in optional inside **Settings**.
+### Android Build (v2.6.0 · Full FFmpeg 16KB)
+Open `android/` in Android Studio (JDK 17, `minSdk = 24`, `targetSdk = 36`, `versionCode = 9`, `versionName = "2.6.0"`).
+- Native FFmpeg runtime: `io.github.jamaismagic.ffmpeg:ffmpeg-kit-main-full-gpl-16kb:6.1.4` (NDK r27d, 16KB page-aligned across `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`).
+- Subtitle fonts: `build-android.yml` downloads `NotoSansCJK-Regular.ttc` & `NotoSansCJK-Bold.ttc` (OFL-1.1) into `android/app/src/main/assets/fonts/` for `libass` burn-in.
+- Third-party notices: [`android/app/src/main/assets/NOTICE-FFMPEG.txt`](android/app/src/main/assets/NOTICE-FFMPEG.txt).
 
 ---
 
-## Separate Performance Tuning (PC vs Mobile)
-
-- **PC / Desktop (Python / Qt 6):** GPU backend selector (`Auto GPU`, `NVENC`, `QuickSync`, `AMF`, `VideoToolbox`, `VAAPI`, `CPU x264`), CPU thread cap (`All` / `75%` / `50%` / `4`), 5-step speed presets (`UltraFast` → `Archive`), GPU decode assist (`-hwaccel auto`), and below-normal background priority.
-- **Mobile / Android (Kotlin):** SoC hardware (`MediaCodec`) vs compatibility mode, **Thermal Guard** (`Strict` / `Balanced` / `Off`), **Battery Policy** (`Charging Only` / `Pause ≤ 30%` / `Allow`), **BIG.LITTLE Core Cap**, and mobile bitrate tiers (`~4 / ~6 / ~8.5 Mbps`).
-
----
-
-## Features
-
-- **In-App Updates & What's New:** HTTPS GitHub Releases update checker (allowlisted URLs, optional startup check) and **What's New in v2.5.0** dialog on both Windows and Android.
-- **Native UI & Motion:** Built with Python + PySide6 (Qt 6) with crisp anti-aliased vector rendering, gliding XMB category ring, phosphor VFD panel, blue camcorder app icon, **Liquid Glass** default, accent color presets, Cinema Slate, Dark, Light themes, smooth 60fps transitions, and reduced-motion accessibility.
-- **Optional System Tray:** Enable in **Pipeline** or **Settings** to hide the window to the tray on close so FFmpeg keeps converting in the background (with live progress tooltip + Show / Stop / Quit menu).
-- **Video:** H.264 High@L4.1 (`yuv420p`) in MKV, Lanczos-scaled to 1080p max, target FPS cap (`Source`/`30`/`60`), optional deinterlace, sharpen, and 4K HDR → SDR tone-mapping (`zscale` + `hable`).
-- **Audio DSP:** Keeps original, converts, or keeps both — AC-3, E-AC-3, or DTS 5.1 with surround upmix, stereo 2.0 downmix, dialogue boost (`+3`/`+6 dB`), Night Mode DRC, bass boost, lip-sync offset, and peak safety limiter.
-- **Subtitles:** Keeps embedded tracks and auto-adds sidecar `.srt`/`.ass`/`.vtt` files (`.vtt` muxed as SRT), or burns a text subtitle into the video.
-- **Queue & Diagnostics:** Drag-and-drop, live search, status filter chips, sorting (`Added`/`Name`/`Size`/`Status`), undo delete, right-click context menu, **Command Palette (`Ctrl/Cmd+K`)**, live output size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, local-only **Copy Diagnostics**, and safe `.mkv.part` atomic writes.
+## CI/CD Workflows
+- **`.github/workflows/build-electron.yml`** — Builds, tests, prints per-layer size telemetry, and publishes Windows, macOS (using `public/icon-512.png`), and Linux installers.
+- **`.github/workflows/build-android.yml`** — Builds, tests, bundles Noto Sans CJK subtitle fonts, prints per-ABI FFmpeg size telemetry, and attaches Android v2.6.0 APKs/AAB to the `v2.6.0` release.
+- **`.github/workflows/build-release.yml`** — Legacy v2.5.0 release pipeline (fixed action versions).
+- **`.github/workflows/deploy-pages.yml`** — Builds and deploys the web app to GitHub Pages (fixed action versions).
 
 ---
 
 ## License
 
 MIT — see [`LICENSE`](LICENSE), [`TERMS.md`](TERMS.md), [`PRIVACY.md`](PRIVACY.md), and [`.github/SECURITY.md`](.github/SECURITY.md).
-*FFmpeg is licensed separately under LGPL/GPL. Independent open-source project; not affiliated with any hardware or media-server vendor.*
+*FFmpeg and FFmpegKit are licensed separately under LGPL/GPL v3; Noto Sans CJK is licensed under SIL OFL 1.1. Independent open-source project; not affiliated with any hardware or media-server vendor.*

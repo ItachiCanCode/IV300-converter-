@@ -738,7 +738,7 @@ export function AndroidApkPreview({
   const [vfdStatus, setVfdStatus] = useState<'STANDBY' | 'ACTIVE' | 'COMPLETE' | 'STOPPED'>('STANDBY');
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
-    '[BOOT] IV300 Converter Android v2.5.0 Universal ready (Android 7–17 · M3 + WorkManager)',
+    '[BOOT] IV300 Converter Android v2.6.0 Universal ready (Android 7–17 · M3 + WorkManager)',
     '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 

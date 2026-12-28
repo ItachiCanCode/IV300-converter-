@@ -49,25 +49,25 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     caption: 'Adaptive phone, tablet & foldable layout with 4 calm themes.',
     badge: 'v2.5.0 · APK',
     download: {
-      label: 'Download Android v2.5.0 (548 KB)',
-      href: './downloads/IV300-Android-v2.5.0.zip',
-      filename: 'IV300-Android-v2.5.0.zip',
-      secondaryLabel: 'Direct APK (.apk)',
-      secondaryHref:
-        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal.apk',
-      secondaryFilename: 'IV300-Converter-v2.5.0-universal.apk',
+      label: 'Download APK v2.5.0 (8.38 MB)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk',
+      filename: 'IV300-Converter-v2.5.0-universal-debug.apk',
+      external: true,
+      secondaryLabel: 'Source ZIP (548 KB)',
+      secondaryHref: './downloads/IV300-Android-v2.5.0.zip',
+      secondaryFilename: 'IV300-Android-v2.5.0.zip',
       secondaryExternal: false,
     },
     steps: [
       {
         num: '01',
-        title: 'Download Android v2.5.0',
-        detail: 'Click Download to grab the verified v2.5.0 package immediately, or use Direct APK once the v2.5.0 release build finishes on Actions.',
+        title: 'Download Android v2.5.0 APK',
+        detail: 'Grab the ready-to-install universal debug APK (8.38 MB) directly from GitHub Releases, or download the verified source ZIP.',
       },
       {
         num: '02',
         title: 'Allow unknown source',
-        detail: 'Open the built APK and enable "Allow from this source" when prompted.',
+        detail: 'Open the downloaded APK and enable "Allow from this source" when prompted.',
       },
       {
         num: '03',
@@ -75,45 +75,46 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Share videos straight from any app, use launcher shortcuts, and check for future updates in Settings.',
       },
     ],
-    note: 'v2.5.0 adds in-app GitHub Releases updates, Home-Theater Audio DSP, reduced-motion support, and share-sheet video import.',
+    note: 'GitHub v2.5.0 also includes the unsigned release APK (3.00 MB) and unsigned Play Store AAB (4.12 MB) with SHA256SUMS.txt.',
   },
   {
     id: 'windows',
     label: 'Windows',
     shortLabel: 'Windows',
-    subtitle: 'Desktops & laptops (x64, ARM64 & 32-bit)',
-    compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
-    caption: 'Python / Qt 6 Studio app with full Android parity, queue search/filter & context menus.',
-    badge: 'v2.5.0 · WIN',
+    subtitle: 'Desktops & laptops (x64)',
+    compatibility: 'Windows 10/11 · x64 · v2.6.0 Electron',
+    caption: 'Full desktop installer (Setup.exe & MSI) from the latest v2.6.0 GitHub Release.',
+    badge: 'v2.6.0 · WIN',
     download: {
-      label: 'Download Desktop v2.5.0 (382 KB)',
-      href: './downloads/IV300-Converter.zip',
-      filename: 'IV300-Converter.zip',
-      secondaryLabel: 'Direct Setup (.exe)',
+      label: 'Download Setup.exe v2.6.0 (99.8 MB)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe',
+      filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
+      external: true,
+      secondaryLabel: 'Windows MSI (110.1 MB)',
       secondaryHref:
-        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.5.0/IV300-Converter-v2.5.0-win-x64-Setup.exe',
-      secondaryFilename: 'IV300-Converter-v2.5.0-win-x64-Setup.exe',
-      secondaryExternal: false,
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi',
+      secondaryFilename: 'IV300.Converter-2.6.0-win-x64.msi',
+      secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
-        title: 'Choose Installer or Standalone',
-        detail: 'Download Setup.exe (or .msi) for a full wizard with Terms, folder picker & uninstaller, or Standalone.exe to run directly — no .bat builder needed.',
+        title: 'Download Setup.exe or MSI',
+        detail: 'Install IV300 Converter v2.6.0 using Setup.exe (99.75 MB) or the enterprise MSI installer (110.12 MB) from GitHub Releases.',
       },
       {
         num: '02',
         title: 'Install FFmpeg (optional)',
-        detail: 'Setup.exe can install FFmpeg for you, or install it anytime via winget.',
+        detail: 'Install FFmpeg anytime via winget for local video/audio encoding.',
         command: 'winget install Gyan.FFmpeg',
       },
       {
         num: '03',
         title: 'Launch & convert',
-        detail: 'Open IV300 Converter, drag in any H.265/HEVC video, filter your queue, and press Start.',
+        detail: 'Open IV300 Converter, drag in any H.265/HEVC video or batch CSV/JSON/TXT, and press Start.',
       },
     ],
-    note: 'Shortcuts: 1–5 switch tabs (paused while typing), Ctrl+K opens Command Palette, Ctrl+O adds files, and Esc closes drawers. Existing users can check for updates in Settings → Updates & Version.',
+    note: 'Prefer the lightweight Python / Qt 6 build? v2.5.0 Setup.exe (4.57 MB), Standalone.exe (7.01 MB), and MSI (3.19 MB) remain available under All releases.',
   },
   {
     id: 'macos',
@@ -121,8 +122,8 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'macOS',
     subtitle: 'Desktops & laptops running macOS',
     compatibility: 'macOS 12+ · ARM64 (M1–M4) & x64',
-    caption: 'Python / Qt 6 desktop app with VideoToolbox hardware acceleration.',
-    badge: 'PYTHON · QT 6',
+    caption: 'No macOS installer is published on GitHub yet — run the Python / Qt 6 app from source with VideoToolbox.',
+    badge: 'SOURCE · v2.5.0',
     download: {
       label: 'Download Source ZIP (382 KB)',
       href: './downloads/IV300-Converter.zip',
@@ -142,7 +143,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       },
       {
         num: '03',
-        title: 'Build & launch native app',
+        title: 'Run native app from source',
         detail: 'Install PySide6 and launch IV300 Converter with VideoToolbox support.',
         command: 'pip install -r requirements.txt && python3 IV300Converter.pyw',
       },
@@ -154,35 +155,40 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     label: 'Linux',
     shortLabel: 'Linux',
     subtitle: 'Ubuntu, Debian, Fedora, Arch & Steam Deck',
-    compatibility: '64-bit Linux · NVENC · QSV · AMF · VAAPI · CPU',
-    caption: 'Python / Qt 6 desktop app with auto GPU probing and libx264 fallback.',
-    badge: 'PYTHON · QT 6',
+    compatibility: '64-bit Linux (x86_64) · v2.6.0 Electron',
+    caption: 'Ready-to-run AppImage (133.44 MB) and Debian/Ubuntu .deb package (89.77 MB) from GitHub Releases.',
+    badge: 'v2.6.0 · LINUX',
     download: {
-      label: 'Download Source ZIP (382 KB)',
-      href: './downloads/IV300-Converter.zip',
-      filename: 'IV300-Converter.zip',
+      label: 'Download AppImage v2.6.0 (133.4 MB)',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage',
+      filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
+      external: true,
+      secondaryLabel: 'Debian / Ubuntu .deb (89.8 MB)',
+      secondaryHref:
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb',
+      secondaryFilename: 'IV300.Converter-2.6.0-linux-amd64.deb',
+      secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & Python pip',
-        detail: 'Ubuntu/Debian shown (or dnf / pacman equivalent).',
-        command: 'sudo apt update && sudo apt install -y ffmpeg python3-pip',
+        title: 'Download AppImage or .deb',
+        detail: 'Grab the universal x86_64 AppImage (133.44 MB) or the amd64 .deb package (89.77 MB) from GitHub Release v2.6.0.',
       },
       {
         num: '02',
-        title: 'Extract the ZIP',
-        detail: 'Unzip into your apps folder.',
-        command: 'unzip IV300-Converter.zip -d ~/Apps/IV300-Converter',
+        title: 'Install or make executable',
+        detail: 'For AppImage, mark it executable; for Ubuntu/Debian, install the .deb with apt.',
+        command: 'chmod +x IV300.Converter-2.6.0-linux-x86_64.AppImage && ./IV300.Converter-2.6.0-linux-x86_64.AppImage',
       },
       {
         num: '03',
-        title: 'Build & run natively',
-        detail: 'Install PySide6 and launch; auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
-        command: 'cd ~/Apps/IV300-Converter && pip install -r requirements.txt && python3 IV300Converter.pyw',
+        title: 'Install .deb package (optional)',
+        detail: 'Adds IV300 Converter to your desktop application menu automatically.',
+        command: 'sudo apt install ./IV300.Converter-2.6.0-linux-amd64.deb',
       },
     ],
-    note: 'Supports Wayland and X11 with native drag-and-drop and zero WebView overhead.',
+    note: 'SHA-256 digests are published in SHA256SUMS-electron.txt on the v2.6.0 GitHub Release.',
   },
 ];
 
@@ -594,7 +600,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Select your platform for Python / Qt 6 desktop v2.5.0 source, Android downloads, and setup steps."
+        subtitle="Direct GitHub release installers for Desktop v2.6.0 (Windows & Linux), Android v2.5.0 APK, and macOS source setup."
         right={
           githubUrl ? (
             <a

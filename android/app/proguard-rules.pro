@@ -34,3 +34,9 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# Keep bundled FFmpegKit 16KB full-GPL JNI classes & callbacks intact
+-keep class com.arthenica.ffmpegkit.** { *; }
+-keep class com.arthenica.smartexception.** { *; }
+-dontwarn com.arthenica.ffmpegkit.**
+-dontwarn com.arthenica.smartexception.**

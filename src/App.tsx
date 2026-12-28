@@ -82,22 +82,29 @@ interface DownloadDropdownItem {
 
 const ANDROID_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
   {
+    label: 'Android APK v2.5.0 (Debug)',
+    meta: '8.38 MB · GitHub Release · Installable APK',
+    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-universal-debug.apk`,
+    filename: 'IV300-Converter-v2.5.0-universal-debug.apk',
+    external: true,
+  },
+  {
+    label: 'Android APK v2.5.0 (Unsigned)',
+    meta: '3.00 MB · GitHub Release · ARM64 / ARMv7 / x86',
+    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-universal-unsigned.apk`,
+    filename: 'IV300-Converter-v2.5.0-universal-unsigned.apk',
+    external: true,
+  },
+  {
     label: 'Android v2.5.0 Source ZIP',
-    meta: '548 KB · SHA-256 verified',
+    meta: '548 KB · Local SHA-256 verified',
     href: './downloads/IV300-Android-v2.5.0.zip',
     filename: 'IV300-Android-v2.5.0.zip',
   },
   {
-    label: 'Direct Universal APK (v2.5.0)',
-    meta: 'GitHub Release · ARM64 / ARMv7 / x86',
-    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-universal.apk`,
-    filename: 'IV300-Converter-v2.5.0-universal.apk',
-    external: true,
-  },
-  {
     label: 'All Android Releases',
-    meta: 'Open GitHub Releases',
-    href: GITHUB_RELEASES_URL,
+    meta: 'Open GitHub Releases (v2.5.0)',
+    href: `${GITHUB_RELEASES_URL}/tag/v2.5.0`,
     filename: '',
     external: true,
   },
@@ -105,24 +112,38 @@ const ANDROID_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
 
 const DESKTOP_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
   {
-    label: 'Desktop v2.5.0 Source ZIP',
-    meta: '382 KB · Python / Qt 6 · SHA-256 verified',
+    label: 'Windows Setup (.exe) — v2.6.0',
+    meta: '99.75 MB · GitHub Release · x64 Installer',
+    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe`,
+    filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
+    external: true,
+  },
+  {
+    label: 'Windows MSI (.msi) — v2.6.0',
+    meta: '110.12 MB · GitHub Release · x64 Enterprise',
+    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi`,
+    filename: 'IV300.Converter-2.6.0-win-x64.msi',
+    external: true,
+  },
+  {
+    label: 'Linux AppImage — v2.6.0',
+    meta: '133.44 MB · GitHub Release · x86_64',
+    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage`,
+    filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
+    external: true,
+  },
+  {
+    label: 'Linux Debian (.deb) — v2.6.0',
+    meta: '89.77 MB · GitHub Release · amd64',
+    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb`,
+    filename: 'IV300.Converter-2.6.0-linux-amd64.deb',
+    external: true,
+  },
+  {
+    label: 'Desktop Source ZIP (v2.5.0)',
+    meta: '382 KB · Python / Qt 6 · macOS / Source',
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
-  },
-  {
-    label: 'Windows Setup (.exe) — v2.5.0',
-    meta: 'GitHub Release · x64 Python / Qt 6',
-    href: `${GITHUB_RELEASES_URL}/download/v2.5.0/IV300-Converter-v2.5.0-win-x64-Setup.exe`,
-    filename: 'IV300-Converter-v2.5.0-win-x64-Setup.exe',
-    external: true,
-  },
-  {
-    label: 'Desktop Electron v2.6.0 Releases',
-    meta: 'Windows · macOS · Linux installers',
-    href: `${GITHUB_RELEASES_URL}/tag/v2.6.0`,
-    filename: '',
-    external: true,
   },
 ];
 
@@ -655,7 +676,7 @@ export default function App() {
 
               <div className="hidden xl:inline-flex">
                 <VersionDownloadDropdown
-                  label="Win / Mac"
+                  label="Desktop v2.6"
                   items={DESKTOP_DOWNLOAD_ITEMS}
                   variant="secondary"
                   onDownload={handleVerifiedDownload}
@@ -687,7 +708,7 @@ export default function App() {
               <KineticLineReveal delay={0.02}>
                 <span className="inline-flex items-center gap-2 text-[12px] sm:text-[13px] font-medium tracking-[-0.01em] theme-text-secondary">
                   <span className="w-1.5 h-1.5 rounded-full bg-white/90" aria-hidden="true" />
-                  IV300 Converter · v2.5 Python / Qt 6 + Android
+                  IV300 Converter · v2.6.0 Desktop &amp; v2.5.0 Android
                 </span>
               </KineticLineReveal>
 
@@ -714,7 +735,7 @@ export default function App() {
                   </MagneticWrap>
                   <MagneticWrap>
                     <VersionDownloadDropdown
-                      label="Windows / Mac"
+                      label="Desktop v2.6 (Win / Linux)"
                       items={DESKTOP_DOWNLOAD_ITEMS}
                       variant="secondary"
                       align="left"
@@ -1008,7 +1029,7 @@ export default function App() {
 
                 <div className="apple-glass-subtle rounded-[18px] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-[12.5px] theme-text-secondary">
-                    Looking for packaged Windows, macOS, and Linux installers?
+                    Latest GitHub releases: Desktop v2.6.0 (Windows &amp; Linux) and Android v2.5.0 (APK &amp; AAB).
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <a
@@ -1017,7 +1038,16 @@ export default function App() {
                       rel="noopener noreferrer"
                       className="sony-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
                     >
-                      v2.6.0 Electron Release
+                      v2.6.0 Desktop Release
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={`${GITHUB_RELEASES_URL}/download/v2.6.0/SHA256SUMS-electron.txt`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sony-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
+                    >
+                      v2.6.0 SHA-256
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                     <a
@@ -1026,7 +1056,7 @@ export default function App() {
                       rel="noopener noreferrer"
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
                     >
-                      v2.5.0 Python / Android
+                      v2.5.0 Android &amp; Python
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                   </div>

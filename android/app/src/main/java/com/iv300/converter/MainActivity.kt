@@ -236,8 +236,8 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName?.removeSuffix("-debug") ?: "2.5.0"
-        }.getOrDefault("2.5.0")
+            info.versionName?.removeSuffix("-debug") ?: "2.6.0"
+        }.getOrDefault("2.6.0")
     }
 
     private fun showUpdateAvailableDialog(info: ReleaseUpdateInfo) {
