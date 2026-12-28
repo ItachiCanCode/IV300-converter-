@@ -54,7 +54,6 @@ msi:
 # macOS: DMG + PKG (Hardened Runtime + Notarization placeholders)
 # Set APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, CSC_LINK in CI secrets
 mac:
-  icon: public/icon-512.png
   category: public.app-category.video
   hardenedRuntime: true
   gatekeeperAssess: false
