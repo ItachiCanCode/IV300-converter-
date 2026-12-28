@@ -57,6 +57,7 @@ jobs:
           node-version: "22"
 
       - name: Install web dependencies & build renderer
+        shell: bash
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
