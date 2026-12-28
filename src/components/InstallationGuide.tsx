@@ -83,7 +83,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Windows',
     subtitle: 'Desktops & laptops (x64, ARM64 & 32-bit)',
     compatibility: 'Windows 10/11 · x64 · ARM64 · x86',
-    caption: 'Native Rust egui Studio app with full Android parity, queue search/filter & context menus.',
+    caption: 'Python / Qt 6 Studio app with full Android parity, queue search/filter & context menus.',
     badge: 'v2.5.0 · WIN',
     download: {
       label: 'Download Desktop v2.5.0 (208 KB)',
@@ -113,7 +113,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Open IV300 Converter, drag in any H.265/HEVC video, filter your queue, and press Start.',
       },
     ],
-    note: 'Shortcuts: 1–6 switch tabs (paused while typing), Ctrl+K opens Command Palette, Ctrl+O adds files, and Esc closes dialogs. Existing users can check for updates in Settings → Updates & Version.',
+    note: 'Shortcuts: 1–5 switch tabs (paused while typing), Ctrl+K opens Command Palette, Ctrl+O adds files, and Esc closes drawers. Existing users can check for updates in Settings → Updates & Version.',
   },
   {
     id: 'macos',
@@ -121,10 +121,10 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'macOS',
     subtitle: 'Desktops & laptops running macOS',
     compatibility: 'macOS 12+ · ARM64 (M1–M4) & x64',
-    caption: 'Native Rust app (zero HTML) with VideoToolbox hardware acceleration.',
-    badge: 'RUST · BREW',
+    caption: 'Python / Qt 6 desktop app with VideoToolbox hardware acceleration.',
+    badge: 'PYTHON · QT 6',
     download: {
-      label: 'Download Rust ZIP (208 KB)',
+      label: 'Download Source ZIP (208 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -143,8 +143,8 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '03',
         title: 'Build & launch native app',
-        detail: 'With Rust installed, compiles natively with VideoToolbox support.',
-        command: 'cargo run --release',
+        detail: 'Install PySide6 and launch IV300 Converter with VideoToolbox support.',
+        command: 'pip install -r requirements.txt && python3 IV300Converter.pyw',
       },
     ],
     note: 'Keep Library Naming on for clean USB folders on HT-IV300.',
@@ -155,19 +155,19 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     shortLabel: 'Linux',
     subtitle: 'Ubuntu, Debian, Fedora, Arch & Steam Deck',
     compatibility: '64-bit Linux · NVENC · QSV · AMF · VAAPI · CPU',
-    caption: 'Native Rust app (zero HTML) with auto GPU probing and libx264 fallback.',
-    badge: 'RUST · APT',
+    caption: 'Python / Qt 6 desktop app with auto GPU probing and libx264 fallback.',
+    badge: 'PYTHON · QT 6',
     download: {
-      label: 'Download Rust ZIP (208 KB)',
+      label: 'Download Source ZIP (208 KB)',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
     steps: [
       {
         num: '01',
-        title: 'Install FFmpeg & GTK build deps',
+        title: 'Install FFmpeg & Python pip',
         detail: 'Ubuntu/Debian shown (or dnf / pacman equivalent).',
-        command: 'sudo apt update && sudo apt install -y ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config',
+        command: 'sudo apt update && sudo apt install -y ffmpeg python3-pip',
       },
       {
         num: '02',
@@ -178,8 +178,8 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
       {
         num: '03',
         title: 'Build & run natively',
-        detail: 'With Rust installed, auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
-        command: 'cd ~/Apps/IV300-Converter && cargo run --release',
+        detail: 'Install PySide6 and launch; auto-detects NVENC, VAAPI, QSV, AMF, or CPU.',
+        command: 'cd ~/Apps/IV300-Converter && pip install -r requirements.txt && python3 IV300Converter.pyw',
       },
     ],
     note: 'Supports Wayland and X11 with native drag-and-drop and zero WebView overhead.',
@@ -594,7 +594,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Select your platform for native Rust desktop v2.5.0 source, Android downloads, and setup steps."
+        subtitle="Select your platform for Python / Qt 6 desktop v2.5.0 source, Android downloads, and setup steps."
         right={
           githubUrl ? (
             <a

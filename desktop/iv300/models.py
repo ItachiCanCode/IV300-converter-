@@ -1,0 +1,657 @@
+"""Data models, enums, conversion settings, and preference storage."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from . import APP_NAME, APP_VERSION
+
+VIDEO_EXTENSIONS = (
+    "mkv",
+    "mp4",
+    "avi",
+    "mov",
+    "m2ts",
+    "ts",
+    "webm",
+    "wmv",
+    "flv",
+    "m4v",
+)
+
+SUBTITLE_EXTENSIONS = ("srt", "ass", "ssa", "vtt")
+
+
+class AppTheme(str, Enum):
+    GLASS = "glass"
+    SLATE = "slate"
+    DARK = "dark"
+    LIGHT = "light"
+
+    def label(self) -> str:
+        return {
+            AppTheme.GLASS: "Liquid Glass",
+            AppTheme.SLATE: "Cinema Slate",
+            AppTheme.DARK: "Pure OLED Dark",
+            AppTheme.LIGHT: "Daylight",
+        }[self]
+
+
+class StudioTab(str, Enum):
+    VIDEO = "video"
+    AUDIO = "audio"
+    SUBTITLES = "subtitles"
+    OUTPUT = "output"
+    PIPELINE = "pipeline"
+
+    @classmethod
+    def ordered(cls) -> List["StudioTab"]:
+        return [cls.VIDEO, cls.AUDIO, cls.SUBTITLES, cls.OUTPUT, cls.PIPELINE]
+
+    def title(self) -> str:
+        return {
+            StudioTab.VIDEO: "Video",
+            StudioTab.AUDIO: "Audio",
+            StudioTab.SUBTITLES: "Subtitles",
+            StudioTab.OUTPUT: "Output",
+            StudioTab.PIPELINE: "Pipeline",
+        }[self]
+
+    def card_title(self) -> str:
+        return {
+            StudioTab.VIDEO: "VIDEO SETTINGS",
+            StudioTab.AUDIO: "AUDIO SETTINGS",
+            StudioTab.SUBTITLES: "SUBTITLE SETTINGS",
+            StudioTab.OUTPUT: "OUTPUT & LIBRARY",
+            StudioTab.PIPELINE: "PIPELINE & PC PERF",
+        }[self]
+
+    def subtitle(self) -> str:
+        return {
+            StudioTab.VIDEO: "Encoder & 1080p Settings",
+            StudioTab.AUDIO: "Surround 5.1, Upmix & DSP",
+            StudioTab.SUBTITLES: "Track & Embed Policy",
+            StudioTab.OUTPUT: "Folder & Media Library Naming",
+            StudioTab.PIPELINE: "Ordered FFmpeg Pipeline, GPU Backend & Threads",
+        }[self]
+
+    def key_hint(self) -> str:
+        return str(StudioTab.ordered().index(self) + 1)
+
+
+class EncoderMode(str, Enum):
+    HARDWARE_AUTO = "HardwareAuto"
+    NVENC = "Nvenc"
+    QUICK_SYNC = "QuickSync"
+    AMF = "Amf"
+    VIDEO_TOOLBOX = "VideoToolbox"
+    VAAPI = "Vaapi"
+    CPU_X264 = "CpuX264"
+
+    @classmethod
+    def ordered(cls) -> List["EncoderMode"]:
+        return [
+            cls.HARDWARE_AUTO,
+            cls.NVENC,
+            cls.QUICK_SYNC,
+            cls.AMF,
+            cls.VIDEO_TOOLBOX,
+            cls.VAAPI,
+            cls.CPU_X264,
+        ]
+
+    def label(self) -> str:
+        return {
+            EncoderMode.HARDWARE_AUTO: "Auto (Best GPU)",
+            EncoderMode.NVENC: "NVENC (Discrete)",
+            EncoderMode.QUICK_SYNC: "QuickSync (iGPU)",
+            EncoderMode.AMF: "AMF (GPU)",
+            EncoderMode.VIDEO_TOOLBOX: "VideoToolbox",
+            EncoderMode.VAAPI: "VAAPI (Linux)",
+            EncoderMode.CPU_X264: "CPU x264",
+        }[self]
+
+
+class CpuThreadLimit(str, Enum):
+    AUTO = "Auto"
+    THREE_QUARTER = "ThreeQuarter"
+    HALF = "Half"
+    FOUR = "Four"
+
+    @classmethod
+    def ordered(cls) -> List["CpuThreadLimit"]:
+        return [cls.AUTO, cls.THREE_QUARTER, cls.HALF, cls.FOUR]
+
+    def label(self) -> str:
+        return {
+            CpuThreadLimit.AUTO: "All Cores",
+            CpuThreadLimit.THREE_QUARTER: "75% Cores",
+            CpuThreadLimit.HALF: "50% (Quiet)",
+            CpuThreadLimit.FOUR: "4 Threads",
+        }[self]
+
+    def ffmpeg_threads(self) -> Optional[int]:
+        cores = os.cpu_count() or 4
+        if self == CpuThreadLimit.AUTO:
+            return None
+        if self == CpuThreadLimit.THREE_QUARTER:
+            return max(1, (cores * 3) // 4)
+        if self == CpuThreadLimit.HALF:
+            return max(1, cores // 2)
+        return max(1, min(4, cores))
+
+
+class SpeedPreset(str, Enum):
+    ULTRA_FAST = "UltraFast"
+    FAST = "Fast"
+    BALANCED = "Balanced"
+    QUALITY = "Quality"
+    ARCHIVE = "Archive"
+
+    @classmethod
+    def ordered(cls) -> List["SpeedPreset"]:
+        return [cls.ULTRA_FAST, cls.FAST, cls.BALANCED, cls.QUALITY, cls.ARCHIVE]
+
+    def label(self) -> str:
+        return {
+            SpeedPreset.ULTRA_FAST: "UltraFast",
+            SpeedPreset.FAST: "Fast",
+            SpeedPreset.BALANCED: "Balanced",
+            SpeedPreset.QUALITY: "Quality",
+            SpeedPreset.ARCHIVE: "Archive",
+        }[self]
+
+    def x264_name(self) -> str:
+        return {
+            SpeedPreset.ULTRA_FAST: "superfast",
+            SpeedPreset.FAST: "veryfast",
+            SpeedPreset.BALANCED: "medium",
+            SpeedPreset.QUALITY: "slow",
+            SpeedPreset.ARCHIVE: "slower",
+        }[self]
+
+    def nvenc_name(self) -> str:
+        return {
+            SpeedPreset.ULTRA_FAST: "p1",
+            SpeedPreset.FAST: "p2",
+            SpeedPreset.BALANCED: "p4",
+            SpeedPreset.QUALITY: "p6",
+            SpeedPreset.ARCHIVE: "p7",
+        }[self]
+
+    def factor(self) -> float:
+        return {
+            SpeedPreset.ULTRA_FAST: 1.25,
+            SpeedPreset.FAST: 1.12,
+            SpeedPreset.BALANCED: 1.0,
+            SpeedPreset.QUALITY: 0.94,
+            SpeedPreset.ARCHIVE: 0.88,
+        }[self]
+
+
+class ScaleMode(str, Enum):
+    MAX_1080P = "Max1080p"
+    ALWAYS_1080P = "Always1080p"
+
+    def label(self) -> str:
+        return "Max 1080p" if self == ScaleMode.MAX_1080P else "Always 1080p"
+
+
+class TargetFps(str, Enum):
+    SOURCE = "Source"
+    FPS_30 = "Fps30"
+    FPS_60 = "Fps60"
+
+    @classmethod
+    def ordered(cls) -> List["TargetFps"]:
+        return [cls.SOURCE, cls.FPS_30, cls.FPS_60]
+
+    def label(self) -> str:
+        return {
+            TargetFps.SOURCE: "Match Source",
+            TargetFps.FPS_30: "30 FPS Cap",
+            TargetFps.FPS_60: "60 FPS Cap",
+        }[self]
+
+    def cap_value(self) -> Optional[int]:
+        if self == TargetFps.FPS_30:
+            return 30
+        if self == TargetFps.FPS_60:
+            return 60
+        return None
+
+
+class QueueFilter(str, Enum):
+    ALL = "All"
+    QUEUED = "Queued"
+    DONE = "Done"
+    FAILED = "Failed"
+
+    @classmethod
+    def ordered(cls) -> List["QueueFilter"]:
+        return [cls.ALL, cls.QUEUED, cls.DONE, cls.FAILED]
+
+    def label(self) -> str:
+        return {
+            QueueFilter.ALL: "All",
+            QueueFilter.QUEUED: "Queued",
+            QueueFilter.DONE: "Done",
+            QueueFilter.FAILED: "Issues",
+        }[self]
+
+
+class QueueSort(str, Enum):
+    ADDED = "Added"
+    NAME = "Name"
+    SIZE = "Size"
+    STATUS = "Status"
+
+    @classmethod
+    def ordered(cls) -> List["QueueSort"]:
+        return [cls.ADDED, cls.NAME, cls.SIZE, cls.STATUS]
+
+    def label(self) -> str:
+        return self.value
+
+
+class AudioMode(str, Enum):
+    KEEP_ORIGINAL = "KeepOriginal"
+    CONVERT = "Convert"
+    CONVERT_AND_KEEP = "ConvertAndKeep"
+
+    def label(self) -> str:
+        return {
+            AudioMode.KEEP_ORIGINAL: "Keep Original",
+            AudioMode.CONVERT: "Convert",
+            AudioMode.CONVERT_AND_KEEP: "Keep Both",
+        }[self]
+
+
+class AudioFormat(str, Enum):
+    AC3 = "Ac3"
+    EAC3 = "Eac3"
+    DTS = "Dts"
+
+    def label(self) -> str:
+        return {
+            AudioFormat.AC3: "AC-3 5.1",
+            AudioFormat.EAC3: "E-AC-3 (DD+)",
+            AudioFormat.DTS: "DTS 5.1",
+        }[self]
+
+    def ffmpeg_codec(self) -> str:
+        return {
+            AudioFormat.AC3: "ac3",
+            AudioFormat.EAC3: "eac3",
+            AudioFormat.DTS: "dca",
+        }[self]
+
+
+class AudioBitrate(str, Enum):
+    STANDARD = "Standard"
+    MAXIMUM = "Maximum"
+
+    def label(self) -> str:
+        return self.value
+
+    def bps(self, fmt: AudioFormat) -> float:
+        return {
+            (AudioFormat.DTS, AudioBitrate.MAXIMUM): 1_509_000.0,
+            (AudioFormat.DTS, AudioBitrate.STANDARD): 768_000.0,
+            (AudioFormat.EAC3, AudioBitrate.MAXIMUM): 640_000.0,
+            (AudioFormat.EAC3, AudioBitrate.STANDARD): 384_000.0,
+            (AudioFormat.AC3, AudioBitrate.MAXIMUM): 640_000.0,
+            (AudioFormat.AC3, AudioBitrate.STANDARD): 448_000.0,
+        }[(fmt, self)]
+
+    def kbps_str(self, fmt: AudioFormat) -> str:
+        return {
+            (AudioFormat.DTS, AudioBitrate.MAXIMUM): "1509k",
+            (AudioFormat.DTS, AudioBitrate.STANDARD): "768k",
+            (AudioFormat.EAC3, AudioBitrate.MAXIMUM): "640k",
+            (AudioFormat.EAC3, AudioBitrate.STANDARD): "384k",
+            (AudioFormat.AC3, AudioBitrate.MAXIMUM): "640k",
+            (AudioFormat.AC3, AudioBitrate.STANDARD): "448k",
+        }[(fmt, self)]
+
+
+class SubtitleMode(str, Enum):
+    KEEP_EXTERNAL = "KeepExternal"
+    BURN_IN = "BurnIn"
+
+    def label(self) -> str:
+        return "Keep + External" if self == SubtitleMode.KEEP_EXTERNAL else "Burn In"
+
+
+class UpmixMode(str, Enum):
+    OFF = "Off"
+    CINEMA_51 = "Cinema51"
+    AMBIENT_WIDE = "AmbientWide"
+
+    @classmethod
+    def ordered(cls) -> List["UpmixMode"]:
+        return [cls.OFF, cls.CINEMA_51, cls.AMBIENT_WIDE]
+
+    def label(self) -> str:
+        return {
+            UpmixMode.OFF: "Off",
+            UpmixMode.CINEMA_51: "Cinema 5.1",
+            UpmixMode.AMBIENT_WIDE: "Ambient Wide",
+        }[self]
+
+
+class DialogueBoost(str, Enum):
+    OFF = "Off"
+    MEDIUM = "Medium"
+    HIGH = "High"
+
+    @classmethod
+    def ordered(cls) -> List["DialogueBoost"]:
+        return [cls.OFF, cls.MEDIUM, cls.HIGH]
+
+    def label(self) -> str:
+        return {
+            DialogueBoost.OFF: "Off",
+            DialogueBoost.MEDIUM: "+3 dB",
+            DialogueBoost.HIGH: "+6 dB",
+        }[self]
+
+    def gain_db(self) -> Optional[int]:
+        if self == DialogueBoost.MEDIUM:
+            return 3
+        if self == DialogueBoost.HIGH:
+            return 6
+        return None
+
+
+def _coerce_enum(enum_cls, value, default):
+    if isinstance(value, enum_cls):
+        return value
+    if isinstance(value, str):
+        for member in enum_cls:
+            if member.value.lower() == value.lower() or member.name.lower() == value.lower():
+                return member
+    return default
+
+
+@dataclass
+class ConversionSettings:
+    encoder: EncoderMode = EncoderMode.HARDWARE_AUTO
+    preset: SpeedPreset = SpeedPreset.BALANCED
+    quality: int = 20
+    scale_mode: ScaleMode = ScaleMode.MAX_1080P
+    target_fps: TargetFps = TargetFps.SOURCE
+    tonemap_hdr: bool = True
+    deinterlace: bool = False
+    sharpen: bool = False
+
+    cpu_threads: CpuThreadLimit = CpuThreadLimit.AUTO
+    hw_decode: bool = True
+    low_priority: bool = False
+    minimize_to_tray: bool = False
+    tray_only_when_converting: bool = True
+
+    audio_mode: AudioMode = AudioMode.CONVERT
+    audio_format: AudioFormat = AudioFormat.AC3
+    audio_bitrate: AudioBitrate = AudioBitrate.STANDARD
+    upmix_stereo: bool = False
+    downmix_stereo: bool = False
+    upmix_mode: UpmixMode = UpmixMode.OFF
+    dialogue_boost: DialogueBoost = DialogueBoost.OFF
+    night_mode: bool = False
+    bass_boost: bool = False
+    audio_delay_ms: int = 0
+    track_mode_overrides: Dict[str, AudioMode] = field(default_factory=dict)
+
+    subtitle_mode: SubtitleMode = SubtitleMode.KEEP_EXTERNAL
+    burn_source: str = "auto"
+
+    save_to_dir: str = ""
+    plex_layout: bool = True
+
+    theme: AppTheme = AppTheme.GLASS
+    accent_index: int = 0
+    reduce_motion: bool = False
+    auto_check_updates: bool = False
+    glass_opacity: float = 0.42
+    specular_intensity: float = 0.82
+
+    @staticmethod
+    def quality_label(q: int) -> str:
+        if q <= 16:
+            return "Near-Lossless"
+        if q <= 20:
+            return "Transparent"
+        if q <= 24:
+            return "Balanced"
+        return "Compact"
+
+    def audio_summary(self) -> str:
+        if self.audio_mode == AudioMode.KEEP_ORIGINAL:
+            return "KEEP ORIG"
+        base = f"{self.audio_format.label()} · {self.audio_bitrate.kbps_str(self.audio_format)}"
+        if self.audio_mode == AudioMode.CONVERT_AND_KEEP:
+            base += " + ORIG"
+        return base
+
+    def to_dict(self) -> dict:
+        raw = asdict(self)
+        for key, val in list(raw.items()):
+            if isinstance(val, Enum):
+                raw[key] = val.value
+        raw["track_mode_overrides"] = {
+            str(k): (v.value if isinstance(v, Enum) else str(v))
+            for k, v in self.track_mode_overrides.items()
+        }
+        return raw
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ConversionSettings":
+        defaults = cls()
+        if not isinstance(data, dict):
+            return defaults
+        overrides_raw = data.get("track_mode_overrides", {})
+        overrides: Dict[str, AudioMode] = {}
+        if isinstance(overrides_raw, dict):
+            for k, v in overrides_raw.items():
+                overrides[str(k)] = _coerce_enum(AudioMode, v, defaults.audio_mode)
+        return cls(
+            encoder=_coerce_enum(EncoderMode, data.get("encoder"), defaults.encoder),
+            preset=_coerce_enum(SpeedPreset, data.get("preset"), defaults.preset),
+            quality=max(14, min(30, int(data.get("quality", defaults.quality)))),
+            scale_mode=_coerce_enum(ScaleMode, data.get("scale_mode"), defaults.scale_mode),
+            target_fps=_coerce_enum(TargetFps, data.get("target_fps"), defaults.target_fps),
+            tonemap_hdr=bool(data.get("tonemap_hdr", defaults.tonemap_hdr)),
+            deinterlace=bool(data.get("deinterlace", defaults.deinterlace)),
+            sharpen=bool(data.get("sharpen", defaults.sharpen)),
+            cpu_threads=_coerce_enum(CpuThreadLimit, data.get("cpu_threads"), defaults.cpu_threads),
+            hw_decode=bool(data.get("hw_decode", defaults.hw_decode)),
+            low_priority=bool(data.get("low_priority", defaults.low_priority)),
+            minimize_to_tray=bool(data.get("minimize_to_tray", defaults.minimize_to_tray)),
+            tray_only_when_converting=bool(
+                data.get("tray_only_when_converting", defaults.tray_only_when_converting)
+            ),
+            audio_mode=_coerce_enum(AudioMode, data.get("audio_mode"), defaults.audio_mode),
+            audio_format=_coerce_enum(AudioFormat, data.get("audio_format"), defaults.audio_format),
+            audio_bitrate=_coerce_enum(AudioBitrate, data.get("audio_bitrate"), defaults.audio_bitrate),
+            upmix_stereo=bool(data.get("upmix_stereo", defaults.upmix_stereo)),
+            downmix_stereo=bool(data.get("downmix_stereo", defaults.downmix_stereo)),
+            upmix_mode=(
+                UpmixMode.CINEMA_51
+                if (
+                    bool(data.get("upmix_stereo", False))
+                    and _coerce_enum(UpmixMode, data.get("upmix_mode"), UpmixMode.OFF) == UpmixMode.OFF
+                )
+                else _coerce_enum(UpmixMode, data.get("upmix_mode"), defaults.upmix_mode)
+            ),
+            dialogue_boost=_coerce_enum(DialogueBoost, data.get("dialogue_boost"), defaults.dialogue_boost),
+            night_mode=bool(data.get("night_mode", defaults.night_mode)),
+            bass_boost=bool(data.get("bass_boost", defaults.bass_boost)),
+            audio_delay_ms=max(-500, min(500, int(data.get("audio_delay_ms", defaults.audio_delay_ms)))),
+            track_mode_overrides=overrides,
+            subtitle_mode=_coerce_enum(SubtitleMode, data.get("subtitle_mode"), defaults.subtitle_mode),
+            burn_source=str(data.get("burn_source", defaults.burn_source)),
+            save_to_dir=str(data.get("save_to_dir", defaults.save_to_dir)),
+            plex_layout=bool(data.get("plex_layout", defaults.plex_layout)),
+            theme=_coerce_enum(AppTheme, data.get("theme"), defaults.theme),
+            accent_index=max(0, min(4, int(data.get("accent_index", defaults.accent_index)))),
+            reduce_motion=bool(data.get("reduce_motion", defaults.reduce_motion)),
+            auto_check_updates=bool(data.get("auto_check_updates", defaults.auto_check_updates)),
+            glass_opacity=max(0.2, min(0.9, float(data.get("glass_opacity", defaults.glass_opacity)))),
+            specular_intensity=max(0.0, min(1.0, float(data.get("specular_intensity", defaults.specular_intensity)))),
+        )
+
+
+@dataclass
+class AudioStreamInfo:
+    audio_index: int = 0
+    codec_name: str = ""
+    channels: int = 2
+    language: str = ""
+    title: str = ""
+
+
+@dataclass
+class SubtitleStreamInfo:
+    sub_index: int = 0
+    codec_name: str = ""
+    language: str = ""
+    title: str = ""
+    is_image_based: bool = False
+
+    def display_label(self) -> str:
+        parts = [f"#{self.sub_index + 1} {self.codec_name.upper()}"]
+        if self.language:
+            parts.append(self.language.upper())
+        if self.title:
+            parts.append(self.title)
+        if self.is_image_based:
+            parts.append("IMAGE")
+        return " · ".join(parts)
+
+
+@dataclass
+class ExternalSubtitleInfo:
+    path: Path
+    language: str = ""
+
+    def display_label(self) -> str:
+        name = self.path.name
+        return f"{name} ({self.language.upper()})" if self.language else name
+
+
+@dataclass
+class MediaInfo:
+    duration_secs: float = 0.0
+    video_codec: str = ""
+    width: int = 0
+    height: int = 0
+    fps: float = 24.0
+    is_hdr: bool = False
+    audio_streams: List[AudioStreamInfo] = field(default_factory=list)
+    subtitle_streams: List[SubtitleStreamInfo] = field(default_factory=list)
+
+
+class QueueStatusKind(str, Enum):
+    QUEUED = "queued"
+    CONVERTING = "converting"
+    DONE = "done"
+    SKIPPED = "skipped"
+    STOPPED = "stopped"
+    ERROR = "error"
+
+
+@dataclass
+class QueueItem:
+    path: Path
+    status: QueueStatusKind = QueueStatusKind.QUEUED
+    error_message: str = ""
+    progress_pct: float = 0.0
+    speed: str = ""
+    pipeline: str = ""
+    output_path: Optional[Path] = None
+    info: Optional[MediaInfo] = None
+    external_subs: List[ExternalSubtitleInfo] = field(default_factory=list)
+    file_size_bytes: int = 0
+
+    @property
+    def file_name(self) -> str:
+        return self.path.name or "video"
+
+    def status_label(self) -> str:
+        if self.status == QueueStatusKind.QUEUED:
+            return "QUEUED"
+        if self.status == QueueStatusKind.CONVERTING:
+            return f"{self.progress_pct:.1f}%"
+        if self.status == QueueStatusKind.DONE:
+            return "DONE"
+        if self.status == QueueStatusKind.SKIPPED:
+            return "SKIPPED"
+        if self.status == QueueStatusKind.STOPPED:
+            return "STOPPED"
+        return "ERROR"
+
+    @property
+    def is_failed_or_stopped(self) -> bool:
+        return self.status in (QueueStatusKind.ERROR, QueueStatusKind.STOPPED)
+
+    @property
+    def is_completed(self) -> bool:
+        return self.status in (QueueStatusKind.DONE, QueueStatusKind.SKIPPED)
+
+
+def config_dir() -> Path:
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
+        return Path(base) / "iv300" / "IV300 Converter" / "config"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "com.iv300.IV300 Converter"
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "iv300converter"
+
+
+def local_data_dir() -> Path:
+    if sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        return Path(base) / "IV300 Converter"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "com.iv300.IV300 Converter"
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / "iv300converter"
+
+
+def load_prefs() -> ConversionSettings:
+    p = config_dir() / "settings.json"
+    try:
+        if p.is_file():
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            return ConversionSettings.from_dict(raw)
+    except Exception:
+        pass
+    return ConversionSettings()
+
+
+def save_prefs(settings: ConversionSettings) -> None:
+    try:
+        d = config_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / "settings.json"
+        p.write_text(json.dumps(settings.to_dict(), indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def export_queue_payload(settings: ConversionSettings, items: List[QueueItem]) -> dict:
+    return {
+        "schemaVersion": 1,
+        "appName": APP_NAME,
+        "appVersion": APP_VERSION,
+        "settings": settings.to_dict(),
+        "items": [str(item.path) for item in items],
+    }

@@ -150,7 +150,7 @@ const WINDOWS_VERSION_GROUPS: readonly DownloadVersionGroup[] = [
     items: [
       {
         name: 'IV300-Converter.zip',
-        label: 'Desktop v2.5.0 Source ZIP (Cargo)',
+        label: 'Desktop v2.5.0 Source ZIP (Python / Qt 6)',
         href: './downloads/IV300-Converter.zip',
         meta: '208 KB · Direct SHA-256 verified download · Win / macOS / Linux',
         badge: 'DIRECT',
@@ -958,7 +958,7 @@ export default function App() {
               <div className="flex flex-col items-center gap-6">
                 <KineticLineReveal delay={0.04}>
                   <div className="text-[13px] sm:text-[14px] font-medium tracking-[-0.01em] text-[#D4DCE6]">
-                    IV300 Converter · v2.5 Rust + Android
+                    IV300 Converter · v2.5 Python / Qt 6 + Android
                   </div>
                 </KineticLineReveal>
 
@@ -1046,7 +1046,7 @@ export default function App() {
             <SectionHeaderEditorial
               eyebrow="Interactive Preview"
               title="See it before you install."
-              subtitle="Open the Android or Rust Desktop Studio preview anytime in its own view so page scrolling stays effortless."
+              subtitle="Open the Android or Python / Qt 6 Desktop Studio preview anytime in its own view so page scrolling stays effortless."
             />
 
             <div className="apple-glass-card p-7 sm:p-10 flex flex-col items-center text-center gap-7">
@@ -1086,7 +1086,7 @@ export default function App() {
                     className="sony-btn-secondary inline-flex items-center gap-2 px-6 py-3 text-[14px] whitespace-nowrap cursor-pointer"
                   >
                     <Monitor className="w-4 h-4 theme-accent-text" strokeWidth={1.75} aria-hidden="true" />
-                    Open Rust Studio
+                    Open Desktop Studio
                   </button>
                 </MagneticWrap>
               </div>
@@ -1127,7 +1127,7 @@ export default function App() {
                           {(
                             [
                               { id: 'android', label: 'Android APK' },
-                              { id: 'desktop', label: 'Rust Studio' },
+                              { id: 'desktop', label: 'Desktop Studio' },
                             ] as const
                           ).map((mode) => {
                             const active = previewMode === mode.id;
@@ -1222,7 +1222,7 @@ export default function App() {
                       { big: 'Glass', label: 'Liquid Finish', sub: 'Frosted sapphire translucency' },
                       { big: '0%', label: 'VFD Flicker', sub: 'Damped monotonic progress' },
                       { big: '7–17', label: 'Android OS', sub: 'ARM64 · ARMv7 · x86' },
-                      { big: 'v2.5.0', label: 'Native Rust', sub: 'Win · macOS · Linux · full parity' },
+                      { big: 'v2.5.0', label: 'Python / Qt 6', sub: 'Win · macOS · Linux · full parity' },
                     ].map((stat, idx) => (
                       <div
                         key={stat.label}
@@ -1432,13 +1432,21 @@ export default function App() {
                               className="group relative flex flex-col items-center gap-2 pb-2 cursor-pointer focus:outline-none"
                             >
                               <span
-                                className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-transform duration-150 ${
+                                className={`relative inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 ${
                                   active
-                                    ? 'scale-105 bg-white/10 border border-white/60 text-white shadow-[0_0_20px_rgba(255,255,255,0.16)]'
-                                    : 'text-[#9aa3ae] border border-transparent group-hover:scale-105 group-hover:bg-white/[0.06] group-hover:text-[#f2f5f8]'
+                                    ? 'text-white'
+                                    : 'text-[#9aa3ae] group-hover:bg-white/[0.06] group-hover:text-[#f2f5f8]'
                                 }`}
                               >
-                                <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
+                                {active && (
+                                  <motion.span
+                                    layoutId="desktop-xmb-ring"
+                                    transition={AERO_SPRING}
+                                    className="pointer-events-none absolute inset-0 rounded-full bg-white/10 border border-white/60 shadow-[0_0_20px_rgba(255,255,255,0.16)]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <Icon className="relative z-10 w-[18px] h-[18px]" strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
                               </span>
                               <span
                                 className={`text-[11px] sm:text-[11.5px] tracking-[0.04em] transition-colors ${
@@ -1450,7 +1458,9 @@ export default function App() {
                                 {label}
                               </span>
                               {active && (
-                                <span
+                                <motion.span
+                                  layoutId="desktop-xmb-underline"
+                                  transition={AERO_SPRING}
                                   className="absolute bottom-0 h-[2px] w-14 rounded-full bg-white"
                                   aria-hidden="true"
                                 />
@@ -2311,7 +2321,7 @@ export default function App() {
           <div className="border-t border-white/10">
             <div className="max-w-5xl mx-auto safe-x py-4 flex flex-wrap items-center justify-between gap-3 text-[12px] theme-text-muted">
               <span>HT-IV300 · H.264 High@L4.1 · 1080p</span>
-              <span>v2.5.0 Rust · Android v2.5.0</span>
+              <span>v2.5.0 Python / Qt 6 · Android v2.5.0</span>
             </div>
           </div>
         </footer>

@@ -53,7 +53,7 @@ Name: "autostart"; Description: "Start automatically when I sign in to Windows";
 Name: "ffmpeg"; Description: "Download & install FFmpeg media engine (requires internet & winget)"; Types: full custom
 
 [Files]
-Source: "target\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; Components: core
+Source: "dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion; Components: core
 Source: "iv300.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: core
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion; Components: core
 Source: "TERMS.md"; DestDir: "{app}"; Flags: ignoreversion; Components: core

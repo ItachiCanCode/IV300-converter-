@@ -1,26 +1,27 @@
-# IV300 Converter v2.5.0 (Native Rust Desktop + Android v2.5.0)
+# IV300 Converter v2.5.0 (Python / Qt 6 Desktop + Android v2.5.0)
 
 Converts H.265/HEVC videos to **HT-IV300** USB-compatible H.264/MKV. 100% local, zero tracking, zero HTML/WebView on desktop.
 
 ## Quick Start
 
-### Desktop (Native Rust — v2.5.0)
+### Desktop (Python / PySide6 Qt 6 — v2.5.0)
 Ready-to-run Windows builds are published on GitHub Releases (**v2.5.0**):
 - **Setup Wizard Installer:** `IV300-Converter-v2.5.0-win-x64-Setup.exe` (Terms acceptance, install folder picker, optional components including FFmpeg via `winget`, and built-in uninstaller)
 - **MSI Installer:** `IV300-Converter-v2.5.0-win-x64.msi` (selectable-feature MSI installer)
 - **Standalone App:** `IV300-Converter-v2.5.0-win-x64-Standalone.exe` (single-file portable executable — no installer or `.bat` builder needed)
 
-To build from source on Windows, macOS, or Linux, install [Rust](https://rustup.rs/) and FFmpeg:
+To run from source on Windows, macOS, or Linux, install [Python 3.10+](https://www.python.org/downloads/) and FFmpeg:
 - **Windows:** `winget install Gyan.FFmpeg`
 - **macOS:** `brew install ffmpeg`
-- **Linux:** `sudo apt install ffmpeg libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev libayatana-appindicator3-dev pkg-config`
+- **Linux:** `sudo apt install ffmpeg python3-pip`
 
-Then run directly with Cargo:
+Then install dependencies and launch:
 ```bash
-cargo run --release
+pip install -r requirements.txt
+python3 IV300Converter.pyw
 ```
-- **Shortcuts:** `1–6` switch tabs (`PC Perf` on `3`), `Ctrl/Cmd+O` add files, `Esc` close modals.
-- **Tests:** `cargo test`
+- **Shortcuts:** `1–5` switch tabs (`Pipeline` on `5`), `Ctrl/Cmd+K` opens Command Palette, `Ctrl/Cmd+O` adds files, `Esc` closes drawers.
+- **Tests:** `python3 -m unittest discover -s tests -v`
 
 ### Android (Native Kotlin)
 Open `android/` (`IV300-Android-v2.5.0.zip`) in Android Studio with JDK 17, or install a compiled APK from GitHub Releases. Launches straight into the converter, requests media & notification permissions once on startup, and keeps Google sign-in optional inside **Settings**.
@@ -33,8 +34,7 @@ Open `android/` (`IV300-Android-v2.5.0.zip`) in Android Studio with JDK 17, or i
 - **Subtitles:** Soft-mux embedded + sidecar `.srt`/`.ass`/`.vtt` files (`.vtt` muxed as SRT), or burn a text subtitle into the video.
 - **In-App Updates & What's New:** Both Windows and Android include an HTTPS GitHub Releases update checker inside **Settings** (with optional startup check) and a **What's New in v2.5.0** dialog.
 - **Queue & Reliability:** Drag-and-drop, live search, filter chips, sorting (`Added`/`Name`/`Size`/`Status`), undo delete, right-click context menu, **Command Palette (`Ctrl/Cmd+K`)**, live size estimates, **Retry Failed**, **Clear Done**, JSON **Export / Import**, concurrent FFmpeg stderr draining, safe `.mkv.part` atomic writes, and local-only **Copy Diagnostics**.
-- **Optional System Tray & Motion:** Close-to-tray background conversion, accent color presets, unified `180ms` transitions, reduced-motion accessibility, plus Android share-sheet import and launcher app shortcuts.
-- **UI & Audio:** Blue camcorder app icon across Web, PC, and Android with **Liquid Glass** default (`#2997FF`) + Cinema Slate, Dark, and Light themes, and 100% original synthesized UI chimes.
+- **Optional System Tray & Motion:** Close-to-tray background conversion (with tray-only-while-converting toggle), accent color presets, gliding XMB indicator, smooth 60fps transitions, reduced-motion accessibility, plus Android share-sheet import and launcher app shortcuts.
 - **Latest Only:** Older v2.0–v2.2 binaries have been removed for security. Only the latest clean source packages are kept here.
 
 Verify downloads with `SHA256SUMS.txt`. See `LICENSE`, `TERMS.md`, and `PRIVACY.md` for legal info.

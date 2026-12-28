@@ -13,11 +13,12 @@ npm run build     # Production build -> dist/
 ```
 
 ### Desktop App (Windows / macOS / Linux)
-Requires Python 3.10+ (with `tkinter`) and FFmpeg:
+Requires Python 3.10+ (`PySide6`) and FFmpeg:
 ```bash
+pip install -r desktop/requirements.txt
 python3 desktop/IV300Converter.pyw
-python3 -m py_compile desktop/IV300Converter.pyw
-python3 -m unittest discover -s tests -v
+python3 -m py_compile desktop/IV300Converter.pyw desktop/iv300/*.py
+python3 -m unittest discover -s desktop/tests -v
 ```
 
 ### Android App (`android/`)
