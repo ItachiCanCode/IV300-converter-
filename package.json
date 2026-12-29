@@ -5,6 +5,7 @@
   "type": "module",
   "description": "IV300 Converter v2.7.0 — Electron Desktop, Python/Qt 6, and Android (Full FFmpeg 16KB) converter for HT-IV300 USB 1080p H.264/MKV with 5.1 surround DSP, SRT/VTT Auto-Fix, and batch Plex tooling.",
   "author": "IV300 Converter Contributors",
+  "homepage": "https://github.com/ItachiCanCode/IV300-converter-",
   "main": "electron/dist/main.js",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
+    "electron-updater": "^6.3.9",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
@@ -30,5 +32,10 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    }
   }
 }

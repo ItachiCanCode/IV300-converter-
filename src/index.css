@@ -103,6 +103,28 @@
     padding-left: max(2rem, env(safe-area-inset-left, 0px));
     padding-right: max(2rem, env(safe-area-inset-right, 0px));
   }
+
+  .desktop-apk-workspace [class~="text-[7.5px]"],
+  .desktop-apk-workspace [class~="text-[8px]"],
+  .desktop-apk-workspace [class~="text-[8.5px]"],
+  .desktop-apk-workspace [class~="text-[9px]"] {
+    font-size: 0.6875rem;
+  }
+
+  .desktop-apk-workspace [class~="text-[9.5px]"],
+  .desktop-apk-workspace [class~="text-[10px]"] {
+    font-size: 0.75rem;
+  }
+
+  .desktop-apk-workspace [class~="text-[10.5px]"],
+  .desktop-apk-workspace [class~="text-[11px]"] {
+    font-size: 0.8125rem;
+  }
+
+  .desktop-apk-workspace [class~="text-[11.5px]"],
+  .desktop-apk-workspace [class~="text-[12px]"] {
+    font-size: 0.875rem;
+  }
 }
 
 .sony-panel {

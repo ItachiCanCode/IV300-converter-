@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, CheckCircle2, Cloud, Copy, Cpu, Settings, Upload, X, Zap } from 'lucide-react';
+import { Check, CheckCircle2, Cloud, Copy, Cpu, Laptop, Settings, Upload, X, Zap } from 'lucide-react';
 import { parsePlexMediaName } from '../utils/iv300Logic';
 import { playPs5Sound, setPs5SfxEnabled, isPs5SfxEnabled } from '../utils/ps5Audio';
 import { useThemePerf } from '../context/ThemePerfContext';
@@ -666,9 +666,13 @@ const ApkFluidSegmentRow = memo(function ApkFluidSegmentRow<T extends string>({
 export function AndroidApkPreview({
   sfxEnabled,
   onSfxGlobalSync,
+  desktopMode = false,
+  onOpenDesktopTools,
 }: {
   sfxEnabled?: boolean;
   onSfxGlobalSync?: (enabled: boolean) => void;
+  desktopMode?: boolean;
+  onOpenDesktopTools?: () => void;
 }) {
   const {
     theme: globalTheme,
@@ -1246,14 +1250,19 @@ export function AndroidApkPreview({
   return (
     <div
       data-testid="apk-phone-frame"
-      className="relative mx-auto w-full max-w-[392px] h-[680px] sm:h-[760px] lg:h-[810px] max-h-[86svh] min-h-[560px] border theme-border rounded-[24px] sm:rounded-[26px] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col select-none"
+      data-desktop-ui={desktopMode ? 'true' : undefined}
+      className={
+        desktopMode
+          ? 'desktop-apk-shell relative w-full h-full min-h-0 min-w-0 overflow-hidden flex flex-col select-none'
+          : 'relative mx-auto w-full max-w-[392px] h-[680px] sm:h-[760px] lg:h-[810px] max-h-[86svh] min-h-[560px] border theme-border rounded-[24px] sm:rounded-[26px] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.65)] flex flex-col select-none'
+      }
       style={{ backgroundColor: 'var(--app-canvas)' }}
     >
       {/* Theme-Adaptive Full-Viewport Animated Ambient Background */}
       <ApkPhoneBackdrop />
 
       {/* Realistic Safe-Area Top Inset + Unobstructed 48x48dp Settings Gear Header */}
-      <div className="relative z-10 sony-brushed-rail pt-[34px] pb-2 px-3.5 shrink-0">
+      <div className="relative z-10 sony-brushed-rail pt-[34px] pb-2 px-3.5 shrink-0 lg:pt-5 lg:pb-3 lg:px-8">
         {/* Simulated Android Status Bar Safe Zone (visualizes clearance above Settings button) */}
         <div
           aria-hidden="true"
@@ -1273,6 +1282,23 @@ export function AndroidApkPreview({
             />
             <span>IV300 CONVERTER</span>
           </span>
+          {desktopMode && onOpenDesktopTools && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.035, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={IOS_SPRING}
+              onClick={() => {
+                void playPs5Sound('select');
+                onOpenDesktopTools();
+              }}
+              className="sony-btn-secondary h-10 px-3 inline-flex items-center gap-2 rounded-[10px] font-mono text-[9.5px] uppercase tracking-[0.08em] cursor-pointer"
+              title="Open desktop tools"
+            >
+              <Laptop className="w-4 h-4" aria-hidden="true" />
+              <span>Desktop Tools</span>
+            </motion.button>
+          )}
           {/* Unobstructed 48x48px/dp Touch Target clear of system top edge */}
           <motion.button
             type="button"
@@ -1296,22 +1322,30 @@ export function AndroidApkPreview({
       </div>
 
       {/* Scrollable Android Workbench Body */}
-      <div className="relative z-10 flex-1 overflow-y-auto px-3 pt-2.5 pb-4 space-y-2.5">
+      <div
+        className={
+          desktopMode
+            ? 'desktop-apk-workspace relative z-10 grid flex-1 min-h-0 overflow-y-auto grid-cols-1 content-start gap-3 px-4 pt-4 pb-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-5 lg:px-8 lg:pt-6 lg:pb-7'
+            : 'relative z-10 flex-1 overflow-y-auto px-3 pt-2.5 pb-4 space-y-2.5'
+        }
+      >
         {/* Zero-Jitter Isolated HT-IV300 Front-Panel VFD Display */}
-        <ApkVfdDisplay
-          audioSummary={vfdAudioSummary}
-          encoderMode={encoderMode}
-          lock120Hz={lock120Hz}
-          isRunning={isRunning}
-          vfdStatus={vfdStatus}
-          vfdSubLabel={vfdSubLabel}
-          vfdPct={vfdPct}
-          downmixStereo={downmixStereo}
-          fpsCap={presetSpec.bgFrameCapFps}
-        />
+        <div className={desktopMode ? 'lg:col-span-2 lg:row-start-1' : undefined}>
+          <ApkVfdDisplay
+            audioSummary={vfdAudioSummary}
+            encoderMode={encoderMode}
+            lock120Hz={lock120Hz}
+            isRunning={isRunning}
+            vfdStatus={vfdStatus}
+            vfdSubLabel={vfdSubLabel}
+            vfdPct={vfdPct}
+            downmixStereo={downmixStereo}
+            fpsCap={presetSpec.bgFrameCapFps}
+          />
+        </div>
 
         {/* PROMINENT PRIMARY CALL-TO-ACTION: Material 3 Hero Upload Card */}
-        <div className="sony-panel p-2.5 space-y-2">
+        <div className={`sony-panel p-2.5 lg:p-4 space-y-2 ${desktopMode ? 'lg:col-start-1 lg:row-start-2' : ''}`}>
           <input
             ref={videoFileInputRef}
             type="file"
@@ -1362,7 +1396,7 @@ export function AndroidApkPreview({
           onPointerDown={handleDockPointerDown}
           onPointerUp={handleDockPointerUp}
           onPointerLeave={handleDockPointerLeave}
-          className="relative h-[86px] touch-none cursor-pointer"
+          className={`relative h-[86px] touch-none cursor-pointer ${desktopMode ? 'lg:col-start-2 lg:row-start-2 lg:self-center' : ''}`}
         >
           <div
             aria-hidden="true"
@@ -1435,7 +1469,7 @@ export function AndroidApkPreview({
         </div>
 
         {/* Material Design 3 Settings Card (Solid on Slate/Dark/Light, Liquid Glass on Glass) */}
-        <div className="sony-panel p-3 space-y-2.5 overflow-hidden">
+        <div className={`sony-panel p-3 lg:p-5 space-y-2.5 overflow-hidden ${desktopMode ? 'lg:col-start-1 lg:row-start-3' : ''}`}>
           <div className="border-b theme-border pb-2">
             <div className="text-[10.5px] tracking-[0.12em] uppercase theme-text-primary font-semibold">
               {activeTabMeta.title} SETTINGS
@@ -1664,7 +1698,7 @@ export function AndroidApkPreview({
         </div>
 
         {/* Zero-Lag Material 3 DiffUtil Conversion Queue Card */}
-        <div className="sony-panel p-3 space-y-2">
+        <div className={`sony-panel p-3 lg:p-5 space-y-2 ${desktopMode ? 'lg:col-start-2 lg:row-start-3' : ''}`}>
           <div className="flex items-center justify-between gap-2 border-b theme-border pb-2">
             <span className="text-[10.5px] tracking-[0.12em] uppercase theme-text-primary font-semibold">
               CONVERSION QUEUE {queue.length > 0 ? `(${queue.length})` : ''}
@@ -1795,7 +1829,7 @@ export function AndroidApkPreview({
       </div>
 
       {/* Smooth GPU-Transform Current File + Batch Progress Strip (Zero Jitter) */}
-      <div className="relative z-10 sony-brushed-rail border-t theme-border px-3 py-1.5 space-y-1 shrink-0">
+      <div className="relative z-10 sony-brushed-rail border-t theme-border px-3 py-1.5 space-y-1 shrink-0 lg:px-8 lg:py-3">
         <div className="flex items-center justify-between font-mono text-[8.5px]">
           <span className="theme-text-secondary truncate pr-2">
             {isRunning
@@ -1835,7 +1869,7 @@ export function AndroidApkPreview({
       </div>
 
       {/* Bottom Hardware Transport Rail */}
-      <div className="relative z-10 h-[56px] sony-brushed-rail border-t theme-border px-3 flex items-center gap-2 shrink-0">
+      <div className="relative z-10 h-[56px] lg:h-[68px] sony-brushed-rail border-t theme-border px-3 lg:px-8 flex items-center gap-2 lg:gap-3 shrink-0">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03, y: -1 }}

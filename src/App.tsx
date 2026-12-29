@@ -543,7 +543,9 @@ export default function App() {
   const [previewOpen, setPreviewOpen] = useState(
     () => typeof window !== 'undefined' && Boolean(window.iv300Desktop?.isElectron)
   );
-  const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
+  const [previewMode, setPreviewMode] = useState<PreviewMode>(() =>
+    typeof window !== 'undefined' && window.iv300Desktop?.isElectron ? 'android' : 'desktop'
+  );
   const [xmbTab, setXmbTab] = useState<XmbTab>('Video');
   const isFullBleedElectron = isElectronApp && !electronShowOverview && previewOpen;
   const [config, setConfig] = useState<WorkbenchConfig>(() => loadDesktopConfig(DEFAULT_CONFIG));
@@ -1507,7 +1509,11 @@ export default function App() {
                     {/* Preview Modal Top Header */}
                     <div
                       className={`flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/12 ${
-                        isFullBleedElectron ? 'bg-[#07090e]/80 backdrop-blur-xl' : 'bg-[#07090e]/95'
+                        isFullBleedElectron && previewMode === 'android'
+                          ? 'hidden'
+                          : isFullBleedElectron
+                            ? 'bg-[#07090e]/80 backdrop-blur-xl'
+                            : 'bg-[#07090e]/95'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -1727,7 +1733,13 @@ export default function App() {
                     </div>
 
                     {/* Preview Body */}
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                    <div
+                      className={
+                        isFullBleedElectron && previewMode === 'android'
+                          ? 'flex-1 min-h-0 overflow-hidden'
+                          : 'flex-1 overflow-y-auto p-4 sm:p-6'
+                      }
+                    >
                       {downloadState.status !== 'idle' && (
                         <div
                           role="status"
@@ -1751,7 +1763,12 @@ export default function App() {
                         </div>
                       )}
                       {previewMode === 'android' ? (
-                        <AndroidApkPreview />
+                        <AndroidApkPreview
+                          sfxEnabled={sfxEnabled}
+                          onSfxGlobalSync={setSfxEnabled}
+                          desktopMode={isFullBleedElectron}
+                          onOpenDesktopTools={() => setPreviewMode('desktop')}
+                        />
                       ) : (
                         <div className={isFullBleedElectron ? 'max-w-6xl mx-auto space-y-4' : 'space-y-4'}>
                           {/* One-Click Cinema Preset Bar */}

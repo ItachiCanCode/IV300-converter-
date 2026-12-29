@@ -3,6 +3,7 @@
   "version": "2.7.0",
   "private": true,
   "description": "IV300 Converter flagship Electron desktop packaging manifest",
+  "homepage": "https://github.com/ItachiCanCode/IV300-converter-",
   "main": "dist/main.js",
   "author": "IV300 Converter Contributors",
   "license": "MIT",

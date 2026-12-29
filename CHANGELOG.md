@@ -1,10 +1,12 @@
 # Changelog
 
 ## 2.7.0 (Maintenance Release) — 2026-12-29
+- Reworked the Electron default screen into an expanded desktop layout using the Android preview's animated VFD, XMB navigation, settings, queue, and transport controls; Desktop Studio remains available from the UI.
+- Fixed Linux Debian metadata, included Electron's auto-updater runtime in packaged builds, and pinned its semver dependency to a patched release.
 - Removed unused root Node dependencies and a stale duplicate lockfile while retaining the Electron runtime required by packaging; refreshed the root lockfile.
 - Aligned Android, Electron, Python/Qt, and desktop package versions at v2.7.0 (Android versionCode 10).
 - Updated Android and Electron release workflows to build and publish v2.7.0 artifacts.
-- Verified the web typecheck, production build, and all 17 TypeScript tests.
+- Verified the web typecheck, production build, Linux AppImage/DEB packaging, and all 17 TypeScript tests.
 
 ## 2.6.0 (Electron Desktop, Android Full FFmpeg 16KB, Restored Obsidian Website & CI Fixes) — 2026-12-27
 - **Electron desktop packaging (`v2.6.0` live on GitHub):** Added hardened Electron shell (`electron/main.ts`, `electron/preload.ts`, `electron/ipc.ts`, `electron/logger.ts`), `electron-builder.yml` targets for Windows (NSIS/MSI), macOS (DMG/PKG), and Linux (AppImage/DEB), and CI per-layer size telemetry (`build-electron.yml`). Windows (`Setup.exe` 99.75 MB, `.msi` 110.12 MB) and Linux (`AppImage` 133.44 MB, `.deb` 89.77 MB) are published on GitHub Releases.
