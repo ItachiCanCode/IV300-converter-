@@ -167,7 +167,7 @@ class TestV26Parity(unittest.TestCase):
 
         tpl = export_profile_template(dts, name="Cinema", width=1920, height=800, primary_pipeline="GPU FAST PATH")
         self.assertEqual(tpl["schema"], "iv300-ffmpeg-profile/v1")
-        self.assertEqual(tpl["appVersion"], "2.6.0")
+        self.assertEqual(tpl["appVersion"], "2.7.0")
         self.assertEqual(tpl["target"]["videoCodec"], "h264_nvenc")
         self.assertEqual(tpl["target"]["resolution"], "1920×800")
         self.assertIn("exportedAt", tpl)

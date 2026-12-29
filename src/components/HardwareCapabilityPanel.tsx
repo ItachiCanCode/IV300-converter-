@@ -296,7 +296,7 @@ export function HardwareCapabilityPanel() {
                   </div>
                 </div>
               </div>
-              <StatusChip status="pass" label="v2.6.0 16KB-Aligned" />
+              <StatusChip status="pass" label="v2.7.0 16KB-Aligned" />
             </div>
 
             <div className="apple-glass-subtle rounded-[14px] p-3.5 space-y-2.5 text-[12px]">
@@ -336,7 +336,7 @@ export function HardwareCapabilityPanel() {
 
             <p className="text-[12.5px] leading-relaxed theme-text-secondary">
               {platform?.pageSizeRiskNote ??
-                'IV300 Android v2.6.0 ships 16 KB ELF-aligned FFmpegKit libraries uncompressed for direct mmap loading on Android 15/16+.'}
+                'IV300 Android v2.7.0 ships 16 KB ELF-aligned FFmpegKit libraries uncompressed for direct mmap loading on Android 15/16+.'}
             </p>
           </div>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IV300 Converter v2.6.0 — Python / PySide6 Desktop Entry Point."""
+"""IV300 Converter v2.7.0 — Python / PySide6 Desktop Entry Point."""
 
 from __future__ import annotations
 

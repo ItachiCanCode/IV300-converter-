@@ -1,4 +1,4 @@
-IV300 Converter Android v2.6.0 — Bundled Third-Party Licenses & Notices
+IV300 Converter Android v2.7.0 — Bundled Third-Party Licenses & Notices
 =========================================================================
 
 1. FFmpegKit Android 16KB (full-gpl)

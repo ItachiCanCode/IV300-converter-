@@ -47,18 +47,18 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Phones, tablets, foldables & Chromebooks',
     compatibility: 'Android 7.0–17 · API 24–36 · ARM64 / ARMv7 / x86 · 16KB-aligned',
     caption: 'Bundled full-GPL FFmpegKit 16KB runtime + Noto Sans CJK subtitle burn-in fonts.',
-    badge: 'v2.6.0 · APK',
+    badge: 'v2.7.0 · APK',
     download: {
-      label: 'Download APK v2.6.0 (230.4 MB)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk',
-      filename: 'IV300-Converter-v2.6.0-universal-debug.apk',
+      label: 'Download APK v2.7.0',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.7.0/IV300-Converter-v2.7.0-universal-debug.apk',
+      filename: 'IV300-Converter-v2.7.0-universal-debug.apk',
       external: true,
     },
     steps: [
       {
         num: '01',
-        title: 'Download Android v2.6.0 APK',
-        detail: 'Grab the ready-to-install universal APK (230.43 MB) with bundled full-GPL FFmpeg 16KB and Noto Sans CJK subtitle burn-in fonts.',
+        title: 'Download Android v2.7.0 APK',
+        detail: 'Grab the ready-to-install universal APK with bundled full-GPL FFmpeg 16KB and Noto Sans CJK subtitle burn-in fonts.',
       },
       {
         num: '02',
@@ -78,25 +78,25 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     label: 'Windows',
     shortLabel: 'Windows',
     subtitle: 'Desktops & laptops (x64)',
-    compatibility: 'Windows 10/11 · x64 · v2.6.0 Electron',
-    caption: 'Full desktop installer (Setup.exe & MSI) from the latest v2.6.0 GitHub Release.',
-    badge: 'v2.6.0 · WIN',
+    compatibility: 'Windows 10/11 · x64 · v2.7.0 Electron',
+    caption: 'Full desktop installer (Setup.exe & MSI) from the latest v2.7.0 GitHub Release.',
+    badge: 'v2.7.0 · WIN',
     download: {
-      label: 'Download Setup.exe v2.6.0 (99.9 MB)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe',
-      filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
+      label: 'Download Setup.exe v2.7.0',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.7.0/IV300%20Converter-2.7.0-win-x64-Setup.exe',
+      filename: 'IV300 Converter-2.7.0-win-x64-Setup.exe',
       external: true,
-      secondaryLabel: 'Windows MSI (110.3 MB)',
+      secondaryLabel: 'Windows MSI',
       secondaryHref:
-        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi',
-      secondaryFilename: 'IV300.Converter-2.6.0-win-x64.msi',
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.7.0/IV300%20Converter-2.7.0-win-x64.msi',
+      secondaryFilename: 'IV300 Converter-2.7.0-win-x64.msi',
       secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
         title: 'Download Setup.exe or MSI',
-        detail: 'Install IV300 Converter v2.6.0 using Setup.exe (99.92 MB) or the enterprise MSI installer (110.29 MB) from GitHub Releases.',
+        detail: 'Install IV300 Converter v2.7.0 using Setup.exe or the enterprise MSI installer from GitHub Releases.',
       },
       {
         num: '02',
@@ -110,7 +110,7 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
         detail: 'Open IV300 Converter, drag in any H.265/HEVC video or batch CSV/JSON/TXT, and press Start.',
       },
     ],
-    note: 'Prefer running from source? Download the Python / Qt 6 v2.6.0 source archive from the Downloads section.',
+    note: 'Prefer running from source? Download the Python / Qt 6 v2.7.0 source archive from the Downloads section.',
   },
   {
     id: 'macos',
@@ -119,9 +119,9 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     subtitle: 'Desktops & laptops running macOS',
     compatibility: 'macOS 12+ · ARM64 (M1–M4) & x64',
     caption: 'No macOS installer is published on GitHub yet — run the Python / Qt 6 app from source with VideoToolbox.',
-    badge: 'SOURCE · v2.6.0',
+    badge: 'SOURCE · v2.7.0',
     download: {
-      label: 'Download Source ZIP (407 KB)',
+      label: 'Download Source ZIP',
       href: './downloads/IV300-Converter.zip',
       filename: 'IV300-Converter.zip',
     },
@@ -151,40 +151,40 @@ const PLATFORM_GUIDES: readonly PlatformGuideSpec[] = [
     label: 'Linux',
     shortLabel: 'Linux',
     subtitle: 'Ubuntu, Debian, Fedora, Arch & Steam Deck',
-    compatibility: '64-bit Linux (x86_64) · v2.6.0 Electron',
-    caption: 'Ready-to-run AppImage (133.72 MB) and Debian/Ubuntu .deb package (89.88 MB) from GitHub Releases.',
-    badge: 'v2.6.0 · LINUX',
+    compatibility: '64-bit Linux (x86_64) · v2.7.0 Electron',
+    caption: 'Ready-to-run AppImage and Debian/Ubuntu .deb package from GitHub Releases.',
+    badge: 'v2.7.0 · LINUX',
     download: {
-      label: 'Download AppImage v2.6.0 (133.7 MB)',
-      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage',
-      filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
+      label: 'Download AppImage v2.7.0',
+      href: 'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.7.0/IV300%20Converter-2.7.0-linux-x86_64.AppImage',
+      filename: 'IV300 Converter-2.7.0-linux-x86_64.AppImage',
       external: true,
-      secondaryLabel: 'Debian / Ubuntu .deb (89.9 MB)',
+      secondaryLabel: 'Debian / Ubuntu .deb',
       secondaryHref:
-        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb',
-      secondaryFilename: 'IV300.Converter-2.6.0-linux-amd64.deb',
+        'https://github.com/ItachiCanCode/IV300-converter-/releases/download/v2.7.0/IV300%20Converter-2.7.0-linux-amd64.deb',
+      secondaryFilename: 'IV300 Converter-2.7.0-linux-amd64.deb',
       secondaryExternal: true,
     },
     steps: [
       {
         num: '01',
         title: 'Download AppImage or .deb',
-        detail: 'Grab the universal x86_64 AppImage (133.72 MB) or the amd64 .deb package (89.88 MB) from GitHub Release v2.6.0.',
+        detail: 'Grab the universal x86_64 AppImage or the amd64 .deb package from GitHub Release v2.7.0.',
       },
       {
         num: '02',
         title: 'Install or make executable',
         detail: 'For AppImage, mark it executable; for Ubuntu/Debian, install the .deb with apt.',
-        command: 'chmod +x IV300.Converter-2.6.0-linux-x86_64.AppImage && ./IV300.Converter-2.6.0-linux-x86_64.AppImage',
+        command: 'chmod +x "IV300 Converter-2.7.0-linux-x86_64.AppImage" && "./IV300 Converter-2.7.0-linux-x86_64.AppImage"',
       },
       {
         num: '03',
         title: 'Install .deb package (optional)',
         detail: 'Adds IV300 Converter to your desktop application menu automatically.',
-        command: 'sudo apt install ./IV300.Converter-2.6.0-linux-amd64.deb',
+        command: 'sudo apt install "./IV300 Converter-2.7.0-linux-amd64.deb"',
       },
     ],
-    note: 'SHA-256 digests are published in SHA256SUMS-electron.txt on the v2.6.0 GitHub Release.',
+    note: 'SHA-256 digests are published in SHA256SUMS-electron.txt on the v2.7.0 GitHub Release.',
   },
 ];
 
@@ -596,7 +596,7 @@ export function InstallationGuide({
       <SectionHeaderEditorial
         eyebrow="Downloads"
         title="Install on every device."
-        subtitle="Direct GitHub release installers for v2.6.0 — Android (Full FFmpeg APK), Windows, Linux, and macOS source setup."
+        subtitle="Direct GitHub release installers for v2.7.0 — Android (Full FFmpeg APK), Windows, Linux, and macOS source setup."
         right={
           githubUrl ? (
             <a

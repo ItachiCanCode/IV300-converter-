@@ -1,9 +1,9 @@
 {
   "name": "iv300-converter-web",
   "private": true,
-  "version": "2.6.0",
+  "version": "2.7.0",
   "type": "module",
-  "description": "IV300 Converter v2.6.0 — Electron Desktop, Python/Qt 6, and Android (Full FFmpeg 16KB) converter for HT-IV300 USB 1080p H.264/MKV with 5.1 surround DSP, SRT/VTT Auto-Fix, and batch Plex tooling.",
+  "description": "IV300 Converter v2.7.0 — Electron Desktop, Python/Qt 6, and Android (Full FFmpeg 16KB) converter for HT-IV300 USB 1080p H.264/MKV with 5.1 surround DSP, SRT/VTT Auto-Fix, and batch Plex tooling.",
   "author": "IV300 Converter Contributors",
   "main": "electron/dist/main.js",
   "scripts": {
@@ -14,28 +14,20 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0",
-    "express": "^4.21.2",
-    "dotenv": "^17.2.3",
-    "motion": "^12.23.24"
+    "vite": "^8.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21",
-    "electron": "^35.0.0",
-    "electron-builder": "^25.1.8"
+    "typescript": "^7.0.2"
   }
 }

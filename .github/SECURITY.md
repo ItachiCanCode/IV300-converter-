@@ -4,7 +4,7 @@
 
 | Version | Supported |
 | --- | --- |
-| `v2.6.x` | Yes (active release and source) |
+| `v2.7.x` | Yes (active release and source) |
 
 ## Reporting a Vulnerability
 

@@ -7,28 +7,10 @@ import { playPs5Sound } from '../utils/ps5Audio';
 
 const RELEASE_HIGHLIGHTS = [
   {
-    tag: 'Android v2.6.0',
-    title: 'Full-GPL FFmpeg 16KB & v2.6.0 Preview Parity',
+    tag: 'Maintenance',
+    title: 'Lean dependencies and aligned releases',
     detail:
-      'Universal 4-ABI FFmpegKit (16KB page-aligned) with Noto Sans CJK fonts, FAT32 4 GB warnings, batch Plex helpers, and SRT/VTT validation with non-destructive ±5s shift & auto-fix.',
-  },
-  {
-    tag: 'Audio & VFD',
-    title: 'Real-Audio VFD, 6-Ch Sweep & Live DSP A/B',
-    detail:
-      'Live Mic/File equalizer with Sub/Mid/High sliders, Decay/Latch/Off peak hold, stereo-panned sweep tones, and A·Raw vs B·DSP audition through Web Audio EQ & Night DRC.',
-  },
-  {
-    tag: 'Queue & Subtitles',
-    title: 'Search, Backup/Restore, USB Check & Auto-Fix SRT',
-    detail:
-      'Queue search, filters, sorting, undo delete, .queue.json backup/restore, FAT32 vs exFAT/NTFS summary, Batch .sh export, and non-destructive SRT/VTT ±5s shift & Auto-Fix copy.',
-  },
-  {
-    tag: 'Profiles & Automation',
-    title: 'Import/Export JSON Profiles & Multi-Line Plex Parser',
-    detail:
-      'Round-trip iv300-ffmpeg-profile/v1 JSON presets across Web, Electron, and Python/Qt 6 Desktop, plus 60-line Plex parsing with CSV and .sh rename scripts.',
+      'Removed unused web dependencies and a duplicate lockfile, and aligned the Android, Electron, and Python/Qt release versions.',
   },
 ] as const;
 
@@ -66,7 +48,7 @@ export function WhatsNewModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="What's New in IV300 Converter v2.6.0"
+          aria-label="What's New in IV300 Converter v2.7.0"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -89,7 +71,7 @@ export function WhatsNewModal({
                 </div>
                 <div>
                   <h2 className="font-display text-[17px] font-semibold theme-text-primary leading-tight">
-                    What&apos;s New in v2.6.0
+                    What&apos;s New in v2.7.0
                   </h2>
                   <p className="text-[11.5px] theme-text-muted">
                     Electron Desktop · Python/Qt 6 Desktop · Android Full FFmpeg 16KB
@@ -137,13 +119,13 @@ export function WhatsNewModal({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={`${releasesUrl}/tag/v2.6.0`}
+                  href={`${releasesUrl}/tag/v2.7.0`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => void playPs5Sound('select')}
                   className="sony-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px]"
                 >
-                  View v2.6.0 Release
+                  View v2.7.0 Release
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
                 {isElectron && (

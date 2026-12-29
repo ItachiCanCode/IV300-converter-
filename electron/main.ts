@@ -156,7 +156,7 @@ function buildAppMenu(): Menu {
     {
       label: 'Help',
       submenu: [
-        { label: "What's New in v2.6.0", accelerator: 'CmdOrCtrl+/', click: () => sendMenuAction('show-shortcuts') },
+        { label: "What's New in v2.7.0", accelerator: 'CmdOrCtrl+/', click: () => sendMenuAction('show-shortcuts') },
         {
           label: 'Open Logs Folder',
           click: () => {

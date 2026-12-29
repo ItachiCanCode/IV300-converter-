@@ -738,7 +738,7 @@ export function AndroidApkPreview({
   const [vfdStatus, setVfdStatus] = useState<'STANDBY' | 'ACTIVE' | 'COMPLETE' | 'STOPPED'>('STANDBY');
   const [vfdPct, setVfdPct] = useState(0);
   const [logs, setLogs] = useState<string[]>([
-    '[BOOT] IV300 Converter Android v2.6.0 Universal ready (Android 7–17 · M3 + WorkManager)',
+    '[BOOT] IV300 Converter Android v2.7.0 Universal ready (Android 7–17 · M3 + WorkManager)',
     '[DEVICE] Universal Android (API 24–36) · Auto-Detected SoC · HW AVC',
   ]);
 
@@ -1621,7 +1621,7 @@ export function AndroidApkPreview({
                   className="p-2 border theme-border rounded-[6px] font-mono text-[9.5px] text-emerald-300 flex items-center justify-between gap-2"
                   style={{ backgroundColor: 'var(--app-surface-raised)' }}
                 >
-                  <span>v2.6.0 · SRT/VTT Validator Ready</span>
+                  <span>v2.7.0 · SRT/VTT Validator Ready</span>
                   <span className="theme-text-muted">BOM · Overlap · ±5s</span>
                 </div>
               </motion.div>

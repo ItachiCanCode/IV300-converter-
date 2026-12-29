@@ -1,6 +1,6 @@
 {
   "name": "iv300-converter-desktop",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "description": "IV300 Converter flagship Electron desktop packaging manifest",
   "main": "dist/main.js",

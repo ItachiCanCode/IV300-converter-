@@ -107,40 +107,40 @@ interface DownloadDropdownItem {
   external?: boolean;
 }
 
-const ANDROID_APK_URL = `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300-Converter-v2.6.0-universal-debug.apk`;
+const ANDROID_APK_URL = `${GITHUB_RELEASES_URL}/download/v2.7.0/IV300-Converter-v2.7.0-universal-debug.apk`;
 
 const DESKTOP_DOWNLOAD_ITEMS: readonly DownloadDropdownItem[] = [
   {
-    label: 'Windows Setup (.exe) — v2.6.0',
-    meta: '99.92 MB · GitHub Release · x64 Installer',
-    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64-Setup.exe`,
-    filename: 'IV300.Converter-2.6.0-win-x64-Setup.exe',
+    label: 'Windows Setup (.exe) — v2.7.0',
+    meta: 'GitHub Release · x64 Installer',
+    href: `${GITHUB_RELEASES_URL}/download/v2.7.0/IV300%20Converter-2.7.0-win-x64-Setup.exe`,
+    filename: 'IV300 Converter-2.7.0-win-x64-Setup.exe',
     external: true,
   },
   {
-    label: 'Windows MSI (.msi) — v2.6.0',
-    meta: '110.29 MB · GitHub Release · x64 Enterprise',
-    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-win-x64.msi`,
-    filename: 'IV300.Converter-2.6.0-win-x64.msi',
+    label: 'Windows MSI (.msi) — v2.7.0',
+    meta: 'GitHub Release · x64 Enterprise',
+    href: `${GITHUB_RELEASES_URL}/download/v2.7.0/IV300%20Converter-2.7.0-win-x64.msi`,
+    filename: 'IV300 Converter-2.7.0-win-x64.msi',
     external: true,
   },
   {
-    label: 'Linux AppImage — v2.6.0',
-    meta: '133.72 MB · GitHub Release · x86_64',
-    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-x86_64.AppImage`,
-    filename: 'IV300.Converter-2.6.0-linux-x86_64.AppImage',
+    label: 'Linux AppImage — v2.7.0',
+    meta: 'GitHub Release · x86_64',
+    href: `${GITHUB_RELEASES_URL}/download/v2.7.0/IV300%20Converter-2.7.0-linux-x86_64.AppImage`,
+    filename: 'IV300 Converter-2.7.0-linux-x86_64.AppImage',
     external: true,
   },
   {
-    label: 'Linux Debian (.deb) — v2.6.0',
-    meta: '89.88 MB · GitHub Release · amd64',
-    href: `${GITHUB_RELEASES_URL}/download/v2.6.0/IV300.Converter-2.6.0-linux-amd64.deb`,
-    filename: 'IV300.Converter-2.6.0-linux-amd64.deb',
+    label: 'Linux Debian (.deb) — v2.7.0',
+    meta: 'GitHub Release · amd64',
+    href: `${GITHUB_RELEASES_URL}/download/v2.7.0/IV300%20Converter-2.7.0-linux-amd64.deb`,
+    filename: 'IV300 Converter-2.7.0-linux-amd64.deb',
     external: true,
   },
   {
-    label: 'Desktop Source ZIP (v2.6.0)',
-    meta: '407 KB · Python / Qt 6 · macOS / Source',
+    label: 'Desktop Source ZIP (v2.7.0)',
+    meta: 'Python / Qt 6 · macOS / Source',
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
   },
@@ -271,7 +271,7 @@ const SAMPLE_FILENAMES: readonly { label: string; value: string }[] = [
 const VERIFIED_ARCHIVES = [
   {
     title: 'IV300-Converter.zip',
-    badge: '407 KB · v2.6.0',
+    badge: 'v2.7.0',
     desc: 'Python / Qt 6 Desktop source bundle with FFmpeg pipeline engine, tests, and build scripts.',
     href: './downloads/IV300-Converter.zip',
     filename: 'IV300-Converter.zip',
@@ -844,7 +844,7 @@ export default function App() {
       {
         id: 'action-whats-new',
         group: 'Release',
-        label: "Open What's New in v2.6.0",
+        label: "Open What's New in v2.7.0",
         hint: 'Changelog',
         run: () => setWhatsNewOpen(true),
       },
@@ -1049,13 +1049,13 @@ export default function App() {
                 className="inline-flex sony-btn-primary items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-[11.5px] sm:text-[12px] whitespace-nowrap"
               >
                 <Smartphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                <span className="sm:hidden">APK v2.6</span>
+                <span className="sm:hidden">APK v2.7</span>
                 <span className="hidden sm:inline">Download APK</span>
               </a>
 
               <div className="hidden xl:inline-flex">
                 <VersionDownloadDropdown
-                  label="Desktop v2.6"
+                  label="Desktop v2.7"
                   items={DESKTOP_DOWNLOAD_ITEMS}
                   variant="secondary"
                   onDownload={handleVerifiedDownload}
@@ -1136,7 +1136,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] px-3 py-1 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] theme-text-secondary hover:theme-text-primary transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 theme-accent-text" aria-hidden="true" />
-                  <span>IV300 Converter · v2.6.0 What&apos;s New</span>
+                  <span>IV300 Converter · v2.7.0 What&apos;s New</span>
                 </button>
               </KineticLineReveal>
 
@@ -1160,12 +1160,12 @@ export default function App() {
                       className="sony-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-[12.5px] sm:text-[12px] whitespace-nowrap"
                     >
                       <Smartphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                      <span>Download Android APK v2.6</span>
+                      <span>Download Android APK v2.7</span>
                     </a>
                   </MagneticWrap>
                   <MagneticWrap>
                     <VersionDownloadDropdown
-                      label="Desktop v2.6 (Win / Linux)"
+                      label="Desktop v2.7 (Win / Linux)"
                       items={DESKTOP_DOWNLOAD_ITEMS}
                       variant="secondary"
                       align="left"
@@ -1249,7 +1249,7 @@ export default function App() {
                 <SectionHeaderEditorial
                   eyebrow="Interactive Preview"
                   title="Test both apps right here."
-                  subtitle="Launch the Android v2.6 APK preview or the Electron v2.6 Desktop Studio with real-audio VFD feedback, 6-channel surround metering, batch queueing, and FFmpeg command output."
+                  subtitle="Launch the Android v2.7 APK preview or the Electron v2.7 Desktop Studio with real-audio VFD feedback, 6-channel surround metering, batch queueing, and FFmpeg command output."
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
@@ -1390,20 +1390,20 @@ export default function App() {
 
                 <div className="apple-glass-subtle rounded-[18px] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-[12.5px] theme-text-secondary">
-                    Latest GitHub release: v2.6.0 for Windows, Linux, and Android (Full FFmpeg 16KB).
+                    Latest GitHub release: v2.7.0 for Windows, Linux, and Android (Full FFmpeg 16KB).
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <a
-                      href={`${GITHUB_RELEASES_URL}/tag/v2.6.0`}
+                      href={`${GITHUB_RELEASES_URL}/tag/v2.7.0`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sony-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
                     >
-                      v2.6.0 All Releases
+                      v2.7.0 All Releases
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </a>
                     <a
-                      href={`${GITHUB_RELEASES_URL}/download/v2.6.0/SHA256SUMS-electron.txt`}
+                      href={`${GITHUB_RELEASES_URL}/download/v2.7.0/SHA256SUMS-electron.txt`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sony-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px]"
@@ -1522,7 +1522,7 @@ export default function App() {
                               IV300
                             </span>
                             <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/12 theme-text-secondary">
-                              Desktop Studio · v2.6.0
+                              Desktop Studio · v2.7.0
                             </span>
                           </div>
                         )}
@@ -2181,7 +2181,7 @@ export default function App() {
           onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
         />
 
-        {/* What's New in v2.6.0 Dialog */}
+        {/* What's New in v2.7.0 Dialog */}
         <WhatsNewModal
           open={whatsNewOpen}
           onClose={() => setWhatsNewOpen(false)}

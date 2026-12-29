@@ -236,8 +236,8 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 packageManager.getPackageInfo(packageName, 0)
             }
-            info.versionName?.removeSuffix("-debug") ?: "2.6.0"
-        }.getOrDefault("2.6.0")
+            info.versionName?.removeSuffix("-debug") ?: "2.7.0"
+        }.getOrDefault("2.7.0")
     }
 
     private fun showUpdateAvailableDialog(info: ReleaseUpdateInfo) {
@@ -276,10 +276,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showWhatsNewDialog() {
         val notes = """
-            • Full-GPL FFmpeg 16KB (v2.6.0): Universal 4-ABI native FFmpegKit with 16KB page-size alignment and Noto Sans CJK subtitle burn-in fonts.
-            • Subtitle Validator & Auto-Fix: SRT/VTT checks plus non-destructive ±5s time-shift, BOM stripping, overlap repair, and 2-line wrapping.
-            • Queue & USB Preflight: Total batch USB size summary (FAT32 vs exFAT/NTFS), >4GB warnings, and batch FFmpeg / Plex .sh script builders.
-            • Audio DSP & Updater: Surround 5.1 upmix, Dialogue Boost, Night Mode DRC, GitHub Releases update checker, and Copy Local Diagnostics.
+            • Maintenance release: aligned Android versioning with the v2.7.0 cross-platform release.
+            • Existing converter features and local-only processing are unchanged.
         """.trimIndent()
         AlertDialog.Builder(this)
             .setTitle("What's New in v${currentAppVersionName()}")

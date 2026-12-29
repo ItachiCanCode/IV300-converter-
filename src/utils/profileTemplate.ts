@@ -9,7 +9,7 @@ export const PROFILE_SCHEMA_ID = 'iv300-ffmpeg-profile/v1';
 
 export interface Iv300ProfileTemplate {
   schema: typeof PROFILE_SCHEMA_ID;
-  appVersion: '2.6.0';
+  appVersion: '2.7.0';
   name: string;
   description: string;
   exportedAt: string;
@@ -68,7 +68,7 @@ export function buildProfileTemplate(
 
   return {
     schema: PROFILE_SCHEMA_ID,
-    appVersion: '2.6.0',
+    appVersion: '2.7.0',
     name: (meta?.name || '').trim() || defaultName,
     description: (meta?.description || '').trim() || defaultDesc,
     exportedAt: new Date().toISOString(),

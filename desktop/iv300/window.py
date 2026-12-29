@@ -143,24 +143,9 @@ def _strip_subtitle_tags(text: str) -> str:
 
 _WHATS_NEW_HIGHLIGHTS = (
     (
-        "Android v2.6.0",
-        "Full-GPL FFmpeg 16KB & v2.6.0 Preview Parity",
-        "Universal 4-ABI FFmpegKit (16KB page-aligned) with Noto Sans CJK fonts, FAT32 4 GB warnings, batch Plex helpers, and SRT/VTT validation with non-destructive ±5s shift & auto-fix.",
-    ),
-    (
-        "Audio & VFD",
-        "Real-Audio VFD, 6-Ch Sweep & Live DSP A/B",
-        "Band-focus EQ presets (All/Sub/Mid/High), Gain toggle, Decay/Latch/Off peak hold, 6-channel surround meter with sweep animation, and A·Raw vs B·DSP comparison.",
-    ),
-    (
-        "Queue & Subtitles",
-        "Search, Backup/Restore, USB Check & Auto-Fix SRT",
-        "Queue search, filters, sorting, undo delete, .queue.json backup/restore, FAT32 vs exFAT/NTFS summary, Batch .sh export, and non-destructive SRT/VTT ±5s shift & Auto-Fix copy.",
-    ),
-    (
-        "Profiles & Automation",
-        "Import/Export JSON Profiles & Multi-Line Plex Parser",
-        "Round-trip iv300-ffmpeg-profile/v1 JSON presets across Web, Electron, and Python/Qt 6 Desktop, plus Plex naming & .sh rename scripts.",
+        "Maintenance",
+        "Lean dependencies and aligned releases",
+        "Removed unused web dependencies and a duplicate lockfile, and aligned the Android, Electron, and Python/Qt release versions.",
     ),
 )
 
@@ -482,7 +467,7 @@ class _CommandPalette(QDialog):
 
 
 class MainWindow(QMainWindow):
-    """IV300 Converter v2.6.0 — 1:1 Desktop Studio parity with the web preview."""
+    """IV300 Converter v2.7.0 — 1:1 Desktop Studio parity with the web preview."""
 
     def __init__(self) -> None:
         super().__init__()

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0 (Maintenance Release) — 2026-12-29
+- Removed unused root Node dependencies and a stale duplicate lockfile; refreshed the root lockfile.
+- Aligned Android, Electron, Python/Qt, and desktop package versions at v2.7.0 (Android versionCode 10).
+- Updated Android and Electron release workflows to build and publish v2.7.0 artifacts.
+- Verified the web typecheck, production build, and all 17 TypeScript tests.
+
 ## 2.6.0 (Electron Desktop, Android Full FFmpeg 16KB, Restored Obsidian Website & CI Fixes) — 2026-12-27
 - **Electron desktop packaging (`v2.6.0` live on GitHub):** Added hardened Electron shell (`electron/main.ts`, `electron/preload.ts`, `electron/ipc.ts`, `electron/logger.ts`), `electron-builder.yml` targets for Windows (NSIS/MSI), macOS (DMG/PKG), and Linux (AppImage/DEB), and CI per-layer size telemetry (`build-electron.yml`). Windows (`Setup.exe` 99.75 MB, `.msi` 110.12 MB) and Linux (`AppImage` 133.44 MB, `.deb` 89.77 MB) are published on GitHub Releases.
 - **Android v2.6.0 Full FFmpeg 16KB (`versionCode = 9`):** Added `io.github.jamaismagic.ffmpeg:ffmpeg-kit-main-full-gpl-16kb:6.1.4` across all 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`, NDK r27d, 16KB page-size compatible), uncompressed native library & font packaging, `FfmpegRuntime.kt` bridge, ProGuard keep rules, `NOTICE-FFMPEG.txt`, and `build-android.yml` bundling `NotoSansCJK` Regular & Bold subtitle burn-in fonts (`~225–230 MB` genuine universal APK, zero fake bloat).

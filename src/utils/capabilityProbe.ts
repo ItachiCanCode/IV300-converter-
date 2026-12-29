@@ -344,10 +344,10 @@ export async function detectRuntimePlatform(): Promise<PlatformArchInfo> {
       : 'Browser-masked';
 
   const pageSizeRiskNote = isAndroid
-    ? 'Android 15/16+ devices can use 16 KB memory pages. IV300 v2.6.0 ships 16 KB ELF-aligned FFmpegKit libraries uncompressed for direct mmap loading.'
+    ? 'Android 15/16+ devices can use 16 KB memory pages. IV300 v2.7.0 ships 16 KB ELF-aligned FFmpegKit libraries uncompressed for direct mmap loading.'
     : isMac && isArm64
     ? 'Apple Silicon uses 16 KB native pages; macOS builds run Python/Qt 6 + Homebrew FFmpeg natively.'
-    : 'Desktop x86_64 uses 4 KB host pages. Android v2.6.0 APK remains 16 KB-aligned for Android 15/16+ devices.';
+    : 'Desktop x86_64 uses 4 KB host pages. Android v2.7.0 APK remains 16 KB-aligned for Android 15/16+ devices.';
 
   return {
     osLabel,
@@ -445,7 +445,7 @@ export function verifyPastedOutput(rawText: string): ParsedVerificationItem[] {
       status: val >= 16384 ? 'pass' : 'info',
       detail:
         val >= 16384
-          ? `${val} bytes (${Math.round(val / 1024)} KB) pages — requires 16 KB-aligned native libs (included in v2.6.0).`
+          ? `${val} bytes (${Math.round(val / 1024)} KB) pages — requires 16 KB-aligned native libs (included in v2.7.0).`
           : `${val} bytes (4 KB) pages detected — compatible with both 4 KB and 16 KB-aligned builds.`,
     });
   }
