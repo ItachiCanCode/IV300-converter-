@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.7.0 (Maintenance Release) — 2026-12-29
-- Removed unused root Node dependencies and a stale duplicate lockfile; refreshed the root lockfile.
+- Removed unused root Node dependencies and a stale duplicate lockfile while retaining the Electron runtime required by packaging; refreshed the root lockfile.
 - Aligned Android, Electron, Python/Qt, and desktop package versions at v2.7.0 (Android versionCode 10).
 - Updated Android and Electron release workflows to build and publish v2.7.0 artifacts.
 - Verified the web typecheck, production build, and all 17 TypeScript tests.
