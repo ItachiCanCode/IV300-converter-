@@ -18,7 +18,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "electron-updater": "^6.3.9",
-    "lucide-react": "^0.546.0",
+    "lucide-react": "^1.97.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
