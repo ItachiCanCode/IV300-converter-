@@ -94,7 +94,7 @@ jobs:
           node -e "const fs=require('fs'),p=require('path');const dir='release-electron';if(!fs.existsSync(dir))process.exit(0);for(const f of fs.readdirSync(dir)){const s=fs.statSync(p.join(dir,f));if(s.isFile())console.log(f+': '+(s.size/1048576).toFixed(2)+' MB');}"
 
       - name: Upload Electron packages
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: iv300-electron-${{ matrix.target }}
           path: release-electron/*

@@ -121,7 +121,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/iv300-release.jks"
 
       - name: Upload Android artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: iv300-android-v2.7.0
           path: ${{ runner.temp }}/android-out/*
